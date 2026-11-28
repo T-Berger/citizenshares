@@ -12,7 +12,7 @@ With the local app running, open `/projects/mill-roof/offer`. The issuer, signat
 
 As a Feldheim resident, I can open Mill roof solar from its map pin or its entry under **Energetic Projects** and read the same fictional share offer. I can see which company I would own shares in, what four shares would cost me, and what would happen to my money if the project raised too little.
 
-1. Select the solar pin and follow **Read the share offer** in the map popup. To take the directory route with a keyboard, use **Skip to project list**, expand **Mill roof solar**, then tab to the offer link. This route also works when the street map tiles are unavailable.
+1. Select the solar pin and follow **Read the share offer** in the map popup. To take the directory route with a keyboard, use **Skip to project list**, find the **Mill roof solar** card and tab to its offer link. This route also works when the street map tiles are unavailable.
 2. Find Mill Roof Solar Company as the issuer. Four ordinary voting shares at €25 each cost €100. The company would earn money from electricity sales, and roof problems could leave shareholders with a loss.
 3. Read what happens at closing. Below €60,000, subscribers would get their money back. Between the minimum and the €100,000 target, the company would fit a smaller array and publish a revised budget.
 

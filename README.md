@@ -17,7 +17,7 @@ uv sync --locked
 uv run --locked citizenshares serve
 ```
 
-Open the URL printed in the terminal. Choose **Retail → Village grocery → Read the share offer**, or open the offer from the shop’s map pin. Choose **Compare offers** to see the shop and Mill roof solar side by side. The grocery example starts at €60 for three shares and the solar example at €100 for four. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
+Open the URL printed in the terminal. Choose **Explore projects**, filter by **Retail** and open **View project details** on the Village grocery card. From the profile, choose **Read the share offer**. The shop’s map pin also links to its profile and offer. Choose **Compare offers** to see the shop and Mill roof solar side by side. The grocery example starts at €60 for three shares and the solar example at €100 for four. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
 To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to see all three businesses together. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
 
@@ -25,7 +25,7 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
 2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The demo initializes its own SQLite database from the packaged offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
-3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. You should see the village map at `/` and the fictional share offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
+3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. The project directory opens at `/`, the village map at `/#map` and the fictional solar offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
 
 To retain resident accounts across Railway deployments, attach a volume to the service. The app uses its mount path automatically. [Railway volumes](https://docs.railway.com/volumes)
 

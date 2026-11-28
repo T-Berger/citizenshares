@@ -90,6 +90,7 @@ async function publishOffer(event) {
       return;
     }
     document.getElementById("published-offer").href = result.offer_url;
+    document.getElementById("published-project").href = "/projects/" + encodeURIComponent(project.value);
     document.getElementById("published-comparison").href = result.compare_url;
     form.hidden = true;
     document.getElementById("result").hidden = false;

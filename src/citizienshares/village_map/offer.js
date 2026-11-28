@@ -192,6 +192,8 @@ async function loadOffer() {
     status.textContent = "Open a project from the village map to read its offer.";
     return;
   }
+  element("project-profile").href = "/projects/" + encodeURIComponent(projectId);
+  element("project-profile").hidden = false;
   element("compare-offers").href = "/offers/compare?project=" + encodeURIComponent(projectId);
   element("current-offer").href = pagePath;
   const versions = new URLSearchParams(location.search).getAll("version");

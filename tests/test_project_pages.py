@@ -6,6 +6,32 @@ from werkzeug.test import Client
 from citizienshares.map_server import create_app
 
 
+def test_navigation_connects_the_public_pages_and_organizer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    monkeypatch.delenv("CITIZENSHARES_ORGANIZER_PASSWORD", raising=False)
+    client = Client(create_app(local_organizer=True))
+    for path in (
+        "/",
+        "/projects/mill-roof",
+        "/projects/mill-roof/offer?version=1",
+        "/offers/compare",
+        "/account",
+        "/ideas",
+        "/admin/offers/new",
+    ):
+        page = client.get(path, environ_base={"REMOTE_ADDR": "127.0.0.1"})
+        assert page.status_code == 200
+        html = page.get_data(as_text=True)
+        assert '<nav class="site-nav" aria-label="Main navigation">' in html
+        assert '<nav aria-label="Footer navigation">' in html
+        for target in ("/#projects", "/#map", "/offers/compare", "/ideas", "/account"):
+            assert f'href="{target}"' in html
+    home = client.get("/").get_data(as_text=True)
+    assert 'id="projects"' in home and 'id="map"' in home
+
+
 def test_every_catalog_project_has_a_public_profile(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

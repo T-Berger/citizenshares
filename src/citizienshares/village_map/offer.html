@@ -5,28 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fictional share offer · CitizenShares</title>
   <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/offer.css">
   <script src="/offer.js" type="module"></script>
 </head>
 <body>
   <a href="#offer-title" class="skip-link">Skip to offer</a>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="site-name">
-        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
-        </svg>
-        CitizenShares
-      </div>
-      <nav class="masthead-nav" aria-label="Village navigation">
-        <span class="region">Feldheim, Brandenburg, Germany</span>
-        <a href="/account">My account</a>
-      </nav>
-    </div>
-  </header>
+  <!-- site-header -->
   <main class="offer-page">
     <nav class="offer-navigation" aria-label="Village projects">
-      <a href="/" class="back-link"><span aria-hidden="true">←</span> Back to village map</a>
+      <a href="/#projects" class="back-link"><span aria-hidden="true">←</span> Explore projects</a>
+      <a id="project-profile" class="back-link" hidden>Project profile</a>
       <a id="compare-offers" href="/offers/compare" class="back-link">Compare offers</a>
     </nav>
     <header class="offer-heading">
@@ -39,22 +28,24 @@
     <noscript><p>Enable JavaScript to read the offer terms and use the share estimator.</p></noscript>
 
     <div id="offer-content" hidden>
-      <p class="offer-meta">
+      <nav class="offer-meta" aria-label="Offer version and calculator">
         <span id="edition"></span>
         <a id="permalink">Link to this version</a>
         <a href="#units">Estimate share cost</a>
-      </p>
+      </nav>
       <div class="offer-summary">
         <section class="offer-card key-terms" aria-labelledby="terms-title">
           <h2 id="terms-title">Key terms</h2>
+          <dl class="offer-figures">
+            <div><dt>Capital target</dt><dd id="target"></dd></div>
+            <div><dt>Price per share</dt><dd id="price"></dd></div>
+          </dl>
           <dl class="facts">
             <div><dt>Issuer</dt><dd id="issuer"></dd></div>
             <div><dt>Sample signatory</dt><dd id="signatory"></dd></div>
             <div><dt>Share class</dt><dd id="share-class"></dd></div>
-            <div><dt>Price per share</dt><dd id="price"></dd></div>
             <div><dt>Minimum per investor</dt><dd id="minimum"></dd></div>
             <div><dt>Minimum raise to close</dt><dd id="threshold"></dd></div>
-            <div><dt>Capital target</dt><dd id="target"></dd></div>
             <div><dt>Closing date</dt><dd id="closing-date"></dd></div>
           </dl>
         </section>
@@ -109,5 +100,6 @@
       <p class="offer-reference">Offer reference <span id="offer-id"></span></p>
     </div>
   </main>
+  <!-- site-footer -->
 </body>
 </html>

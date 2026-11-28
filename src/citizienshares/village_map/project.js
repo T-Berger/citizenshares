@@ -11,6 +11,9 @@ function locationStatus(message) {
 
 function drawProject(project) {
   get("geometry-label").textContent = project.shape;
+  get("project-village").textContent = project.village;
+  get("project-map").setAttribute("aria-label", "Project location in " + project.village +
+    ". Use arrow keys to pan and plus or minus to zoom.");
   get("location").hidden = false;
   if (!window.L) {
     locationStatus("The interactive map is unavailable.");
@@ -120,7 +123,7 @@ function showProject(project) {
   };
   for (const [id, text] of Object.entries(fields)) get(id).textContent = text;
   document.title = project.name + " · CitizenShares";
-  get("project-category").textContent = " · " + project.category_label;
+  get("project-category").textContent = project.category_label;
   for (const milestone of profile.milestones) {
     const item = document.createElement("li");
     item.textContent = milestone;

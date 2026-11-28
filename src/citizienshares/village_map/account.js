@@ -117,10 +117,21 @@ function render(state) {
   get("empty-saves").hidden = state.saved_projects.length > 0;
   for (const id of state.saved_projects) {
     const li = document.createElement("li");
+    const details = document.createElement("div");
+    details.className = "saved-project";
     const project = projects.get(id);
     const link = document.createElement(project ? "a" : "span");
     link.textContent = project ? project.name : id + " (archived)";
     if (project) link.href = "/projects/" + encodeURIComponent(id);
+    details.append(link);
+    if (project?.offer_version) {
+      const offer = document.createElement("a");
+      offer.href = "/projects/" + encodeURIComponent(id) + "/offer";
+      offer.className = "offer-link";
+      offer.textContent = "Read share offer";
+      offer.setAttribute("aria-label", "Read share offer for " + project.name);
+      details.append(offer);
+    }
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "text-action";
@@ -131,7 +142,7 @@ function render(state) {
       notify(link.textContent + " removed from your saved projects.");
       (get("saved-list").querySelector("button") || document.querySelector(".browse")).focus();
     }));
-    li.append(link, remove);
+    li.append(details, remove);
     get("saved-list").append(li);
   }
 }

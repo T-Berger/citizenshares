@@ -5,6 +5,10 @@
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
   margin-block: 1.3rem;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
 }
 
 .compare-pickers label { flex: 0 1 20rem; font-weight: 650; }
@@ -16,7 +20,7 @@
   padding: 0.4rem;
   color: var(--ink);
   border: 1px solid #82978b;
-  border-radius: 0.45rem;
+  border-radius: 0.55rem;
   background: var(--surface);
 }
 
@@ -27,6 +31,8 @@
   table-layout: fixed;
   background: var(--surface);
   font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
 }
 
 .comparison th,
@@ -43,14 +49,21 @@
   top: 0;
   z-index: 1;
   color: var(--pine);
-  background: #e7efe5;
+  background: #edf3e8;
 }
 
-.comparison thead th { border-bottom: 2px solid #9db4a5; }
-.comparison thead th:first-child { width: 22%; }
-.comparison thead a { display: block; width: fit-content; font-size: 0.85rem; font-weight: 550; }
+.comparison thead th { border-bottom: 2px solid #c2d1bd; }
+.comparison thead th:first-child { width: 22%; border-top-left-radius: 1rem; }
+.comparison thead th:last-child { border-top-right-radius: 1rem; }
+.comparison thead a { display: block; width: fit-content; }
+.comparison-project { font-size: clamp(1.05rem, 2vw, 1.45rem); font-weight: 690; line-height: 1.2; text-decoration: none; letter-spacing: -0.035em; }
+.comparison-project:hover { text-decoration: underline; }
+.comparison-version { margin-top: 0.5rem; font-size: 0.88rem; font-weight: 600; }
 .comparison tbody th, .comparison td { border-bottom: 1px solid var(--border); }
-.comparison tbody th { color: var(--muted); font-size: 0.9rem; }
+.comparison tbody th { background: #f7f9f4; color: var(--pine); font-size: 0.95rem; }
+.comparison tbody tr:last-child > * { border-bottom: 0; }
+.comparison tbody tr:last-child th { border-bottom-left-radius: 1rem; }
+.comparison tbody tr:last-child td:last-child { border-bottom-right-radius: 1rem; }
 .comparison td + td, .comparison thead th + th + th { border-left: 1px solid var(--border); }
 .comparison ul { margin: 0; padding-left: 1.15em; }
 .comparison li + li { margin-top: 0.45em; }
@@ -69,11 +82,11 @@
   }
   .comparison tbody th {
     grid-column: 1 / -1;
-    padding-bottom: 0.1rem;
-    border-bottom: 0;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--border);
     color: var(--pine);
   }
-  .comparison td { padding-top: 0.2rem; }
+  .comparison tbody tr:last-child th { border-radius: 0; }
 }
 
 @media (max-width: 760px) {
@@ -88,7 +101,7 @@
     border-left: 0;
     border-bottom-width: 1px;
   }
-  .three-offers thead a { flex-shrink: 0; }
+  .three-offers thead .comparison-version { flex-shrink: 0; margin-top: 0; }
   .three-offers tbody th {
     display: block;
     background: #e7efe5;

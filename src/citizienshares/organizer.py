@@ -9,7 +9,7 @@ from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
 from .offer_repository import TEXT_FIELDS, OfferConflictError, OfferRepository
-from .responses import json_response
+from .responses import json_response, page_response
 
 COOKIE_NAME = "citizenshares_organizer_csrf"
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -140,4 +140,6 @@ def handle_organizer(
     file = assets.get("/admin/admin.html" if path == "/admin/offers/new" else path)
     if file is None:
         raise NotFound()
+    if file.suffix == ".html":
+        return page_response(file)
     return send_file(file, request.environ)

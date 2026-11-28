@@ -18,7 +18,7 @@ from werkzeug.wrappers import Request, Response
 from citizienshares.accounts import account_database_path, handle_accounts
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
-from citizienshares.responses import json_response
+from citizienshares.responses import json_response, page_response
 
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
@@ -65,17 +65,6 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
     public_files["/account"] = public_files["/account.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
-    directory_page = (
-        public_files["/"]
-        .read_text(encoding="utf-8")
-        .replace(
-            "<!-- organizer-link -->",
-            '<a class="compare-link" href="/admin/offers/new">Create an offer</a>'
-            if organizer_enabled
-            else "",
-        )
-    )
-
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
     profiles = json.loads((PACKAGE / "project_profiles.json").read_text(encoding="utf-8"))
@@ -109,8 +98,6 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
-        if path in {"/", "/index.html"}:
-            return Response(directory_page, mimetype="text/html")
         if path in project_records:
             profile = project_records[path].copy()
             profile.pop("offer_version", None)
@@ -134,9 +121,11 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
                 and re.fullmatch("[1-9][0-9]*", version)
                 and repository.offer(match[1], version) is not None
             ):
-                return send_file(public_files["/offer.html"], request.environ)
+                return page_response(public_files["/offer.html"])
         file = public_files.get(path)
         if file is not None and file.is_file():
+            if file.suffix == ".html":
+                return page_response(file, organizer_enabled=organizer_enabled)
             return send_file(file, request.environ)
         if path == "/api" or path.startswith("/api/"):
             return json_response({"error": "Not found"}, status=404)

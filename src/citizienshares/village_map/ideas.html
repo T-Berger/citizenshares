@@ -5,28 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Village ideas · CitizenShares</title>
   <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/ideas.css">
   <script src="/ideas.js" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#ideas-title">Skip to village ideas</a>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="site-name">
-        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
-        </svg>
-        CitizenShares
-      </div>
-      <nav class="masthead-nav" aria-label="Village navigation">
-        <a href="/">Village map</a>
-        <a href="/account">My account</a>
-      </nav>
-    </div>
-  </header>
+  <!-- site-header -->
   <main class="ideas-page">
-    <h1 id="ideas-title" tabindex="-1">Village ideas</h1>
-    <p class="board-intro">Read public suggestions from neighbors or share an idea for your village.</p>
+    <header class="ideas-intro">
+      <h1 id="ideas-title" tabindex="-1">Village ideas</h1>
+      <p class="board-intro">Read public suggestions from neighbors or share an idea for your village.</p>
+    </header>
     <a class="composer-jump" href="#composer-title">Jump to share an idea</a>
     <noscript><p>Enable JavaScript to use the board or <a href="/api/v1/account/ideas">read the newest public ideas as JSON</a>.</p></noscript>
     <div class="board-layout">
@@ -57,5 +47,6 @@
       </section>
     </div>
   </main>
+  <!-- site-footer -->
 </body>
 </html>

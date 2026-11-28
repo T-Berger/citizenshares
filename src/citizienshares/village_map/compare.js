@@ -32,13 +32,19 @@ function renderComparison(offers) {
   const headings = document.getElementById("project-headings");
   headings.replaceChildren(heading("Offer terms", "col"));
   for (const offer of offers) {
-    const cell = heading(offer.project_name, "col");
+    const cell = heading("", "col");
     cell.id = "offer-" + offer.project_id;
+    const projectPath = "/projects/" + encodeURIComponent(offer.project_id);
+    const profile = document.createElement("a");
+    profile.href = projectPath;
+    profile.className = "comparison-project";
+    profile.textContent = offer.project_name;
     const link = document.createElement("a");
-    link.href = "/projects/" + encodeURIComponent(offer.project_id) + "/offer?version=" + offer.version;
+    link.href = projectPath + "/offer?version=" + offer.version;
+    link.className = "comparison-version";
     link.textContent = "Read version " + offer.version;
     link.setAttribute("aria-label", link.textContent + " of " + offer.project_name);
-    cell.append(link);
+    cell.append(profile, link);
     headings.append(cell);
   }
 

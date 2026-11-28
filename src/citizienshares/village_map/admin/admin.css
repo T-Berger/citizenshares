@@ -1,45 +1,87 @@
-.admin-page { max-width: 60rem; }
-.admin-page .offer-heading p { max-width: 66ch; margin-top: 0.7rem; line-height: 1.5; }
-.admin-page .offer-card { margin-top: 1.15rem; }
-.admin-page .offer-card h2 { margin-bottom: 1rem; }
+.admin-page {
+  width: min(59rem, 92%);
+  padding-block: clamp(2.25rem, 5.2vw, 5rem);
+  color: var(--ink);
+}
 
+.organizer-intro { margin: 0 0 clamp(1.75rem, 3.5vw, 2.75rem); }
+.organizer-intro h1 { font-size: clamp(2.55rem, 5vw, 4.7rem); letter-spacing: -0.06em; }
+.organizer-intro > p:last-child { max-width: 62ch; margin-top: 0.9rem; color: var(--muted); line-height: 1.6; }
+.organizer-label { margin-bottom: 0.55rem; color: var(--pine); font-size: 0.9rem; font-weight: 650; }
+
+.admin-page .organizer-card {
+  min-width: 0;
+  margin: 0 0 1.2rem;
+  padding: clamp(1.25rem, 3.3vw, 2.65rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+.organizer-card h2 { margin-bottom: 1.25rem; color: var(--pine); font-size: clamp(1.4rem, 2.4vw, 2rem); }
 #terms { min-width: 0; margin: 0; padding: 0; border: 0; }
 #terms:disabled { display: none; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.admin-page .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.35rem; }
-.fields .full { grid-column: 1 / -1; }
+.admin-page .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1.4rem; }
+.admin-page .fields .full { grid-column: 1 / -1; }
 .admin-page label { display: block; font-size: 0.95rem; font-weight: 650; }
-.field-hint { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.admin-page .field-hint { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 .admin-page input, .admin-page select, .admin-page textarea {
   display: block;
   width: 100%;
-  min-height: 2.75rem;
+  min-width: 0;
+  min-height: 2.9rem;
   margin-top: 0.35rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid #809489;
-  border-radius: 0.45rem;
-  background: var(--surface);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #89998c;
+  border-radius: 0.55rem;
+  background: #fcfcf8;
   color: var(--ink);
-  font-family: inherit;
+  font: inherit;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.45;
 }
+
 .admin-page textarea { resize: vertical; }
 .admin-page button {
-  min-height: 2.75rem;
+  min-height: 2.9rem;
   margin-top: 0.85rem;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.2rem;
   border: 1px solid var(--pine);
-  border-radius: 0.45rem;
+  border-radius: 2rem;
   font-weight: 650;
 }
-.secondary { background: var(--surface); color: var(--pine); }
-.primary { background: var(--pine); color: #fff; }
+.admin-page .secondary { border-color: var(--border); background: #edf1e9; color: var(--pine); }
+.admin-page .primary { background: var(--pine); color: #fff; }
+.admin-page button:hover { filter: brightness(0.94); }
 .admin-page button:disabled { cursor: wait; opacity: 0.72; }
-#context-status:not(:empty), #example-status:not(:empty), #submit-error:not(:empty) { margin-top: 0.8rem; }
-#submit-error { color: var(--route); font-weight: 600; }
-@media (max-width: 600px) {
-  .fields { grid-template-columns: minmax(0, 1fr); }
+
+#context-status:not(:empty), #example-status:not(:empty), #submit-error:not(:empty) {
+  margin: 0.9rem 0;
+  padding: 0.8rem 1rem;
+  border-inline-start: 3px solid var(--pine);
+  background: #edf1e9;
+  line-height: 1.5;
+}
+
+#submit-error:not(:empty) { border-color: var(--route); background: #f8eae2; }
+#result { background: var(--pine); color: white; }
+#result h2 { color: inherit; }
+.result-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1.3rem; }
+.result-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.8rem;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+.result-links a:first-child { padding: 0.6rem 1.15rem; border-radius: 2rem; background: #e9f27a; color: #173e31; text-decoration: none; }
+.result-links a:first-child:hover { text-decoration: underline; }
+.result-links a:focus-visible { outline-color: #e9f27a; }
+
+@media (max-width: 620px) {
+  .admin-page .fields { grid-template-columns: minmax(0, 1fr); }
 }

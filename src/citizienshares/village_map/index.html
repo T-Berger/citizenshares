@@ -5,70 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Village Infrastructure Projects in Feldheim · CitizenShares</title>
-  <link rel="stylesheet" href="./vendor/leaflet.css">
-  <link rel="stylesheet" href="./vendor/accessible-autocomplete/accessible-autocomplete.min.css">
-  <link rel="stylesheet" href="./map.css">
-  <script src="./vendor/leaflet.js" defer></script>
-  <script src="./vendor/accessible-autocomplete/accessible-autocomplete.min.js" defer></script>
-  <script src="./map.js" defer></script>
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="/vendor/accessible-autocomplete/accessible-autocomplete.min.css">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/vendor/leaflet.js" defer></script>
+  <script src="/vendor/accessible-autocomplete/accessible-autocomplete.min.js" defer></script>
+  <script src="/map.js" defer></script>
 </head>
-<body>
+<body class="home">
   <a href="#directory-title" class="skip-link">Skip to project list</a>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="site-name">
-        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
-        </svg>
-        CitizenShares
+  <!-- site-header -->
+  <svg class="home-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-energy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.6m0 14.8V22M2 12h2.6m14.8 0H22M4.9 4.9l1.9 1.9m10.4 10.4 1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></symbol>
+    <symbol id="icon-retail" viewBox="0 0 24 24"><path d="m2.5 9.5 2-6h15l2 6M3 10c0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0M4.5 13v7.5h15V13M9.5 20.5v-5h5v5"/></symbol>
+    <symbol id="icon-agriculture" viewBox="0 0 24 24"><path d="M12 21v-7m0 3C5 17 3 13 3 8c6 0 9 3 9 7m0-1c0-6 3-9 9-10 0 6-3 10-9 10"/></symbol>
+    <symbol id="icon-maritime" viewBox="0 0 24 24"><path d="M12 2v13H4.5L12 3m3 2 5.5 10H15ZM2 18h20l-4 3H6Z"/></symbol>
+    <symbol id="icon-logistics" viewBox="0 0 24 24"><path d="M2.5 5h12v12h-2m-6 0h-4V5m12 4h4.3l2.7 4v4h-2"/><circle cx="8.5" cy="17.5" r="2.2"/><circle cx="17" cy="17.5" r="2.2"/></symbol>
+    <symbol id="icon-parking" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7.5h3.5a3.3 3.3 0 1 1 0 6.6H9"/></symbol>
+    <symbol id="icon-social-events" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2ZM16 5.5a3 3 0 0 1 0 5.8m2 2.6a5 5 0 0 1 3.5 4.7V20"/></symbol>
+  </svg>
+  <main class="home-main">
+    <section class="home-hero" aria-labelledby="home-title">
+      <img class="hero-art" src="/village-panorama.jpg" width="1440" height="480" alt="Illustrated village lane with a solar roof, greenhouse and neighborhood shop.">
+      <div class="hero-copy">
+        <p class="hero-location"><svg aria-hidden="true"><use href="#icon-pin"/></svg> Feldheim, Brandenburg, Germany</p>
+        <h1 id="home-title">Explore what’s next <em>for Feldheim.</em></h1>
+        <p class="hero-summary">From a solar roof to a resident-owned shop, discover the village’s fictional project proposals and explore their share offers.</p>
+        <a class="hero-action" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
       </div>
-      <nav class="masthead-nav" aria-label="Village navigation">
-        <span class="region">Feldheim, Brandenburg, Germany</span>
-        <a href="/ideas">Village ideas</a>
-        <a href="/account" id="resident-access">Sign in</a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <div class="directory-intro">
-      <div>
-        <h1>Village Infrastructure Projects</h1>
-        <p>Explore the proposals around Feldheim and save the ones you’d like to follow.</p>
-      </div>
-      <img src="/village-panorama.jpg" width="1440" height="480" alt="Illustration of a village greenhouse, a solar roof and a shop along a shared lane.">
-    </div>
+    </section>
 
-    <div class="workspace">
-      <section class="map-panel" aria-label="Project map">
-        <div id="map" tabindex="0" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
-        <button type="button" id="reset-view" hidden>Reset view</button>
-        <p id="map-status" role="status" hidden></p>
-      </section>
-      <section class="directory" aria-labelledby="directory-title">
-        <div class="section-heading">
-          <h2 id="directory-title" tabindex="-1">Project directory</h2>
-          <span id="count" role="status"></span>
-        </div>
-        <a href="/offers/compare" class="compare-link">Compare offers</a>
-        <!-- organizer-link -->
+    <section id="projects" class="home-directory" aria-labelledby="directory-title">
+      <div class="home-section-heading">
+        <h2 id="directory-title" tabindex="-1">Explore projects</h2>
+        <div class="heading-actions"><!-- organizer-link --><a href="#map">View village map <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <div class="catalog-filters">
         <div id="village-search" hidden>
           <div class="search-heading">
             <label for="village">Search by village</label>
             <button type="button" id="clear-village" hidden>Clear search</button>
           </div>
-          <div id="village-control"><input type="text" id="village" autocomplete="off"></div>
+          <div class="village-input-wrap">
+            <svg class="search-icon" aria-hidden="true"><use href="#icon-search"/></svg>
+            <div id="village-control"><input type="text" id="village" autocomplete="off"></div>
+          </div>
         </div>
-        <label for="category">Category</label>
-        <select id="category" disabled>
-          <option value="all">All categories</option>
-        </select>
-        <p id="catalog-status" role="status" hidden></p>
-        <div id="projects"></div>
-        <noscript>
-          <p>Enable JavaScript for the interactive map or <a href="./projects.json">read the local project catalog</a>.</p>
-        </noscript>
-      </section>
-    </div>
+        <div class="category-field">
+          <label for="category">Category</label>
+          <select id="category" disabled><option value="all">All categories</option></select>
+        </div>
+        <fieldset class="desktop-categories">
+          <legend>Category</legend>
+          <div id="category-pills"></div>
+        </fieldset>
+      </div>
+      <div class="catalog-count"><span id="count" role="status"></span></div>
+      <p id="catalog-status" role="status" hidden></p>
+      <ul class="catalog-grid" id="project-cards" role="list" aria-label="Village project directory"></ul>
+      <noscript><p>Enable JavaScript for the interactive map or <a href="/projects.json">read the local project catalog</a>.</p></noscript>
+    </section>
+
+    <section class="home-map-section" aria-labelledby="map-title">
+      <div class="home-section-heading">
+        <h2 id="map-title">Village map</h2>
+        <a href="#projects">Back to projects <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="map-panel">
+        <div id="map" tabindex="0" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
+        <button type="button" id="reset-view" hidden>Reset view</button>
+        <p id="map-status" role="status" hidden></p>
+      </div>
+    </section>
   </main>
+  <!-- site-footer -->
 </body>
 </html>

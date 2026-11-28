@@ -2,9 +2,9 @@ const shapeKinds = { Point: "site", LineString: "route", Polygon: "area" };
 let projects = [];
 
 const categorySelect = document.querySelector("#category");
-const categorySections = new Map();
+const categoryPills = document.querySelector("#category-pills");
 const count = document.querySelector("#count");
-const directory = document.querySelector("#projects");
+const directory = document.querySelector("#project-cards");
 const catalogStatus = document.querySelector("#catalog-status");
 const mapStatus = document.querySelector("#map-status");
 const resetView = document.querySelector("#reset-view");
@@ -28,57 +28,100 @@ function addProjectLinks(container, project) {
   const detailLink = makeNode("a", "offer-link", "View project details");
   detailLink.href = path;
   detailLink.setAttribute("aria-label", "View project details for " + project.name);
-  container.append(document.createElement("br"), detailLink);
+  container.append(detailLink);
   if (project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
     offerLink.href = path + "/offer";
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
-    container.append(document.createElement("br"), offerLink);
+    container.append(offerLink);
   }
 }
 
-function createCard(project, list) {
-  const item = makeNode("li", "project", "");
-  const button = document.createElement("button");
-  button.type = "button";
-  const key = makeNode("span", "key key-" + shapeKinds[project.geometry.type], "");
-  key.setAttribute("aria-hidden", "true");
-  const label = document.createElement("span");
-  label.append(makeNode("span", "project-name", project.name), makeNode("span", "project-type", project.shape));
-  button.append(key, label);
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#icon-" + name);
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
 
-  const detail = makeNode("p", "project-detail", project.detail);
-  addProjectLinks(detail, project);
+function createCard(project, category) {
+  const item = makeNode("li", "project", "");
+  item.dataset.category = category.id;
+  const art = makeNode("div", "card-art", "");
+  const artIcon = document.getElementById("icon-" + category.id) ? category.id : "pin";
+  art.append(icon(artIcon), makeNode("span", "card-category", category.label));
+
+  const body = makeNode("div", "card-body", "");
+  const village = makeNode("p", "card-village", project.village);
+  village.prepend(icon("pin"));
+  const heading = makeNode("h3", "card-heading", "");
+  const button = makeNode("button", "project-name", project.name);
+  button.type = "button";
+  button.id = "card-" + project.id;
+  heading.append(button);
+  const sentenceEnd = project.detail.indexOf(". ") + 1;
+  const summary = makeNode("p", "card-summary", sentenceEnd ? project.detail.slice(0, sentenceEnd) : project.detail);
+
+  const detail = makeNode("div", "project-detail", "");
   detail.id = project.id + "-detail";
   detail.hidden = true;
+  if (sentenceEnd) detail.append(makeNode("p", "", project.detail.slice(sentenceEnd).trim()));
+  const mapLink = makeNode("a", "card-map-link", "Show on village map");
+  mapLink.href = "#map";
+  mapLink.setAttribute("aria-label", "Show " + project.name + " on the village map");
+  detail.append(mapLink);
   button.setAttribute("aria-controls", detail.id);
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => selectProject(selectedId === project.id ? null : project.id));
-  item.append(button, detail);
-  list.append(item);
-  cards.set(project.id, { item, button, detail });
+
+  const offerTerms = makeNode("dl", "card-terms", "");
+  offerTerms.hidden = true;
+  const links = makeNode("div", "card-links", "");
+  addProjectLinks(links, project);
+  body.append(village, heading, summary, detail, offerTerms, links);
+  item.append(art, body);
+  directory.append(item);
+  cards.set(project.id, { item, button, detail, offerTerms });
 }
 
-function createCategorySection(category) {
-  const section = makeNode("section", "project-group", "");
-  const heading = makeNode("h3", "", category.label);
-  heading.id = "category-" + category.id + "-title";
-  section.setAttribute("aria-labelledby", heading.id);
-  section.dataset.category = category.id;
-  section.append(heading);
-
-  const members = projects.filter(project => project.category === category.id);
-  if (members.length) {
-    const list = document.createElement("ul");
-    list.setAttribute("role", "list");
-    for (const project of members) createCard(project, list);
-    section.append(list);
-  } else {
-    section.append(makeNode("p", "empty-category", "There are no project ideas in this category yet."));
+function setUpCategories(categories) {
+  for (const category of categories) {
+    categorySelect.add(new Option(category.label, category.id));
   }
-  directory.append(section);
-  categorySections.set(category.id, section);
-  categorySelect.add(new Option(category.label, category.id));
+  for (const option of categorySelect.options) {
+    const pill = makeNode("button", "category-pill", option.label);
+    pill.type = "button";
+    pill.value = option.value;
+    pill.setAttribute("aria-pressed", "false");
+    pill.addEventListener("click", () => {
+      categorySelect.value = categorySelect.value === option.value ? "all" : option.value;
+      showProjects();
+    });
+    categoryPills.append(pill);
+  }
+}
+
+async function displayOfferTerms() {
+  try {
+    const [offers, { formatEuros }] = await Promise.all([
+      readCatalogFile("/api/v1/offers"), import("./offer-format.js"),
+    ]);
+    for (const offer of offers) {
+      const card = cards.get(offer.project_id);
+      if (!card || offer.currency !== "EUR") continue;
+      const minimum = BigInt(offer.minimum_units) * BigInt(offer.unit_price_minor);
+      for (const [label, value] of [["Minimum subscription", minimum], ["Capital target", offer.target_minor]]) {
+        const term = document.createElement("div");
+        term.append(makeNode("dt", "", label), makeNode("dd", "", formatEuros(value)));
+        card.offerTerms.append(term);
+      }
+      card.offerTerms.hidden = false;
+    }
+  } catch {
+    // Cards retain their published-offer links when the optional figures are unavailable.
+  }
 }
 
 function fitVisible() {
@@ -97,6 +140,7 @@ function selectProject(id) {
     const active = projectId === id;
     card.button.setAttribute("aria-expanded", String(active));
     card.detail.hidden = !active;
+    card.item.classList.toggle("selected-card", active);
     if (!active) layers.get(projectId)?.closeTooltip();
   }
 
@@ -111,27 +155,23 @@ function selectProject(id) {
 }
 
 function showProjects() {
-  directory.scrollTop = 0;
   group?.clearLayers();
   const selected = categorySelect.value;
-  const visibleCategories = new Set();
+  for (const pill of categoryPills.children) {
+    pill.setAttribute("aria-pressed", String(pill.value === selected));
+  }
   let total = 0;
   for (const project of projects) {
     const visible = (selected === "all" || project.category === selected) &&
       (matchingVillages === null || matchingVillages.has(project.village));
     cards.get(project.id).item.hidden = !visible;
     if (visible) {
-      visibleCategories.add(project.category);
       total++;
       if (group) group.addLayer(layers.get(project.id));
     }
   }
-  for (const [id, section] of categorySections) {
-    section.hidden = (selected !== "all" && id !== selected) ||
-      (matchingVillages !== null && !visibleCategories.has(id));
-  }
   count.textContent = total + (total === 1 ? " project" : " projects");
-  catalogStatus.hidden = total > 0 || matchingVillages === null;
+  catalogStatus.hidden = total > 0;
   catalogStatus.textContent = catalogStatus.hidden ? "" : "No projects match these filters.";
   selectProject(null);
 }
@@ -167,6 +207,7 @@ function initialiseVillageSearch() {
   }
 
   const input = control.querySelector("#village");
+  input.placeholder = "Enter a village name";
   input.addEventListener("input", () => applySearch(input.value));
   clear.addEventListener("click", () => {
     input.value = "";
@@ -218,16 +259,13 @@ function initialiseMap() {
       }),
     }).getLayers()[0];
     layer.bindTooltip(document.createTextNode(project.name), { className: "project-tip", direction: "top" });
-    layer.on("click", () => {
-      selectProject(project.id);
-      const card = cards.get(project.id).item.getBoundingClientRect();
-      const list = directory.getBoundingClientRect();
-      if (card.top < list.top) directory.scrollTop += card.top - list.top;
-      else if (card.bottom > list.bottom) directory.scrollTop += card.bottom - list.bottom;
-    });
-    const popup = document.createElement("div");
+    layer.on("click", () => selectProject(project.id));
+    const popup = makeNode("div", "map-card-popup", "");
     popup.append(makeNode("strong", "", project.name));
     addProjectLinks(popup, project);
+    const cardLink = makeNode("a", "offer-link", "Show project card");
+    cardLink.href = "#card-" + project.id;
+    popup.append(cardLink);
     layer.bindPopup(popup);
     layer.on("popupopen", () => layer.closeTooltip());
     layers.set(project.id, layer);
@@ -281,7 +319,12 @@ async function start() {
     return;
   }
 
-  categories.forEach(createCategorySection);
+  setUpCategories(categories);
+  const categoryById = new Map(categories.map(category => [category.id, category]));
+  // Begin with one project per sector so the first row shows the range of village proposals.
+  const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
+  const ordered = new Set([...firstInCategory, ...projects]);
+  for (const project of ordered) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();
   } else {
@@ -291,6 +334,7 @@ async function start() {
   categorySelect.addEventListener("change", showProjects);
   initialiseVillageSearch();
   showProjects();
+  displayOfferTerms();
 }
 
 start();
