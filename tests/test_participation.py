@@ -10,7 +10,18 @@ import pytest
 from werkzeug.test import Client
 from werkzeug.wrappers import Request, Response
 
-from citizienshares import participation
+from citizienshares import (
+    charity,
+    community,
+    cooperatives,
+    participation,
+    practice_agreements,
+    practice_closing,
+    practice_payments,
+    practice_receipts,
+    practice_register,
+    practice_register_chain,
+)
 from citizienshares.accounts import BASE, COOKIE, SCHEMA, handle_accounts
 from citizienshares.offer_repository import OfferRepository, Record
 
@@ -40,6 +51,9 @@ def resident(offers: dict[str, Record], username: str | None = None) -> Client:
     catalog = Mock(spec_set=OfferRepository)
     catalog.offer.side_effect = offers.get
     catalog.has_project.side_effect = offers.__contains__
+    catalog.project_detail.side_effect = {
+        "resident-orchard": {"source": "resident", "submitted_by": "Pine"}
+    }.get
 
     @Request.application
     def app(request: Request) -> Response:
@@ -165,7 +179,7 @@ def test_practice_is_private_idempotent_and_uses_current_published_terms(
         assert a.delete(PROJECT, json={}, headers=HEADERS).get_json() == {"investments": []}
 
 
-@pytest.mark.parametrize("previous_version", [1, 2])
+@pytest.mark.parametrize("previous_version", [1, 2, 5, 6])
 def test_account_migration_preserves_existing_resident_data(
     offers: dict[str, Record], tmp_path: Path, previous_version: int
 ) -> None:
@@ -179,11 +193,34 @@ def test_account_migration_preserves_existing_resident_data(
             "INSERT INTO sessions VALUES (?,1,?)",
             (hashlib.sha256(token.encode()).digest(), int(time.time()) + 1000),
         )
-        if previous_version == 2:
+        if previous_version >= 2:
             db.executescript(participation.SCHEMA)
             db.execute(
                 "INSERT INTO practice_investments VALUES "
                 "(1,'mill-roof','Mill roof solar',1,6,2500,15000,'EUR')"
+            )
+        if previous_version >= 5:
+            db.executescript(
+                practice_receipts.SCHEMA
+                + practice_receipts.WITHDRAWAL_SCHEMA
+                + practice_payments.SCHEMA
+                + practice_closing.SCHEMA
+                + practice_register.SCHEMA
+                + practice_register_chain.SCHEMA
+                + practice_agreements.SCHEMA
+                + community.SCHEMA
+                + charity.SCHEMA
+            )
+            db.execute(
+                "INSERT INTO ideas (user_id, title, body) VALUES (1, 'Shade trees', "
+                "'Plant shade trees beside the village hall.')"
+            )
+        if previous_version == 6:
+            db.executescript(cooperatives.SCHEMA)
+            db.execute(
+                "INSERT INTO coop_projects VALUES (?,1,'Packing shed','Orchard cooperative',"
+                "'Local growers share a packing shed.','planning','Visit the shed.')",
+                ("a" * 32,),
             )
         db.execute(f"PRAGMA user_version = {previous_version}")
     first = resident(offers)
@@ -191,8 +228,19 @@ def test_account_migration_preserves_existing_resident_data(
     expected = {"user": {"username": "Maple"}, "saved_projects": ["mill-roof"]}
     assert first.get(BASE).get_json() == expected
     assert first.get(BASE + "/practice-receipts").get_json() == {"receipts": []}
-    if previous_version == 2:
+    if previous_version >= 2:
         assert first.get(PRACTICE).get_json()["investments"][0]["amount_minor"] == 15000
+    if previous_version >= 5:
+        idea = first.get(BOARD + "/1").get_json()["idea"]
+        assert idea["username"] == "Maple" and idea["title"] == "Shade trees"
+        assert "project_id" not in idea
+        suggestions = f"{BASE}/projects/resident-orchard/suggestions"
+        assert first.get(suggestions).get_json()["suggestions"] == []
+        linked = first.put(suggestions + "/1", headers=HEADERS, json={})
+        assert linked.status_code == 200
+        assert linked.get_json()["suggestions"][0]["body"] == idea["body"]
+        public_idea = resident(offers).get(BOARD).get_json()["ideas"][0]
+        assert public_idea == idea | {"mine": False, "project_id": "resident-orchard"}
     assert first.post(BOARD, json=IDEA, headers=HEADERS).status_code == 201
     assert first.put(PROJECT, json={"version": 1, "units": 4}, headers=HEADERS).status_code == 200
     restarted = resident(offers)
@@ -201,4 +249,9 @@ def test_account_migration_preserves_existing_resident_data(
     assert restarted.get(BOARD).get_json()["ideas"][0]["mine"] is True
     assert restarted.get(PRACTICE).get_json()["investments"][0]["units"] == 4
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+        if previous_version == 6:
+            existing = db.execute(
+                "SELECT name, cooperative, manager FROM coop_projects WHERE id = ?", ("a" * 32,)
+            ).fetchone()
+            assert existing == ("Packing shed", "Orchard cooperative", 1)

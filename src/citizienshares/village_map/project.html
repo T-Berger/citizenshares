@@ -63,6 +63,29 @@
         <div class="progress-measure"><h3 id="measure-title">How to measure progress</h3><p id="metric"></p></div>
       </section>
     </div>
+    <section id="conversation" class="project-story" aria-labelledby="conversation-title" hidden>
+      <h2 id="conversation-title">Project conversation</h2>
+      <p id="conversation-status" role="status"></p>
+      <button id="conversation-retry" type="button" hidden>Retry loading suggestions</button>
+      <ul id="project-suggestions"></ul>
+      <template id="project-suggestion">
+        <li><article>
+          <h3 class="suggestion-title"></h3>
+          <p class="suggestion-author"></p>
+          <p class="suggestion-body"></p>
+          <div class="organizer-reply" hidden>
+            <h4 tabindex="-1">Organizer reply</h4>
+            <p class="reply-author"></p>
+            <p class="reply-body"></p>
+          </div>
+          <form class="reply-form" hidden>
+            <label>Reply as organizer<textarea name="body" rows="3" maxlength="1500" required></textarea></label>
+            <button type="submit">Publish reply</button>
+            <p class="reply-status" role="status"></p>
+          </form>
+        </article></li>
+      </template>
+    </section>
     <section id="community-support" class="project-story" aria-labelledby="community-title" hidden>
       <h2 id="community-title">Community support</h2>
       <p id="community-status" role="status"></p>

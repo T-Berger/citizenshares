@@ -126,4 +126,18 @@
 #community-activities button { padding: 0.45rem 0.95rem; min-height: 2.75rem; border: 0; border-radius: 2rem; background: var(--pine); color: white; font: inherit; }
 #community-status:not(:empty) { margin-block: 0.75rem; }
 
+#conversation { margin-top: 1.5rem; scroll-margin-top: 1rem; }
+#project-suggestions { margin: 0; padding: 0; list-style: none; }
+#project-suggestions li { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+#conversation h3, #conversation h4 { color: var(--pine); }
+.suggestion-author, .reply-author { color: var(--muted); font-size: 0.9rem; }
+.suggestion-body, .reply-body { max-width: 70ch; white-space: pre-wrap; }
+.organizer-reply, .reply-form { margin-top: 1rem; padding-left: 1rem; border-left: 3px solid var(--border); }
+.reply-form { display: grid; justify-items: start; gap: 0.6rem; }
+.reply-form label { width: min(100%, 38rem); font-weight: 600; }
+.reply-form textarea { display: block; width: 100%; margin-top: 0.4rem; padding: 0.55rem; border: 1px solid var(--muted); border-radius: 0.35rem; font: inherit; font-weight: 400; resize: vertical; }
+#conversation button { min-height: 2.75rem; padding: 0.45rem 0.95rem; border: 0; border-radius: 2rem; background: var(--pine); color: white; font: inherit; }
+#conversation-retry { margin-top: 0.75rem; }
+.reply-status:empty { display: none; }
+
 #decisions details p { overflow-wrap: anywhere; }

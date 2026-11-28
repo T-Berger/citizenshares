@@ -69,7 +69,64 @@ async function loadAccount() {
   }
 }
 
-function ownerActions(idea, item) {
+function conversationLink(projectId, title) {
+  const link = node("a", "conversation-link", "View project conversation");
+  link.href = "/projects/" + encodeURIComponent(projectId) + "#conversation";
+  link.setAttribute("aria-label", "View project conversation for “" + title + "”");
+  return link;
+}
+
+function projectPicker(idea, article) {
+  const details = document.createElement("details");
+  const summary = node("summary", "", "Add to a project profile");
+  const form = document.createElement("form");
+  const label = node("label", "", "Project");
+  const select = document.createElement("select");
+  select.id = "project-for-idea-" + idea.id;
+  select.required = true;
+  select.add(new Option("Choose a resident project", ""));
+  label.htmlFor = select.id;
+  const submit = node("button", "secondary-action", "Add suggestion");
+  submit.type = "submit";
+  const status = node("p", "notice", "");
+  status.setAttribute("role", "status");
+  form.append(label, select, submit);
+  details.className = "project-picker";
+  details.append(summary, form, status);
+  details.addEventListener("toggle", async () => {
+    if (!details.open || select.options.length > 1 || select.disabled) return;
+    select.disabled = submit.disabled = true;
+    try {
+      const projects = (await request("/projects.json")).filter(p => p.source === "resident");
+      for (const project of projects) select.add(new Option(project.name + " · " + project.village, project.id));
+      status.textContent = projects.length ? "" : "There are no resident projects yet.";
+    } catch {
+      status.textContent = "Projects could not be loaded. Close and reopen to retry.";
+    } finally {
+      select.disabled = false;
+      submit.disabled = select.options.length < 2;
+    }
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const projectId = select.value;
+    if (!projectId || submit.disabled) return;
+    select.disabled = submit.disabled = true;
+    try {
+      await request("/api/v1/account/projects/" + encodeURIComponent(projectId) + "/suggestions/" + idea.id, "PUT");
+      const link = conversationLink(projectId, idea.title);
+      article.querySelector(".owner-actions").before(link);
+      details.remove();
+      link.focus();
+    } catch (error) {
+      status.textContent = error.status ? error.message : "Could not confirm the link. Try again.";
+      select.disabled = submit.disabled = false;
+    }
+  });
+  return details;
+}
+
+function ownerActions(idea, item, article) {
   const controls = node("div", "owner-actions", "");
   controls.dataset.owner = idea.username;
   controls.hidden = !user || user.username !== idea.username;
@@ -120,6 +177,7 @@ function ownerActions(idea, item) {
   });
   confirm.append(question, cancel, commit);
   controls.append(develop, remove, confirm);
+  if (!idea.project_id) controls.append(projectPicker(idea, article));
   return controls;
 }
 
@@ -134,7 +192,8 @@ function showIdea(idea, prepend = false) {
   date.dateTime = idea.created_at;
   byline.append(date);
   article.append(title, byline, node("p", "idea-body", idea.body));
-  if (idea.mine) article.append(ownerActions(idea, item));
+  if (idea.project_id) article.append(conversationLink(idea.project_id, idea.title));
+  if (idea.mine) article.append(ownerActions(idea, item, article));
   item.append(article);
   if (prepend) get("ideas-list").prepend(item);
   else get("ideas-list").append(item);
