@@ -308,6 +308,14 @@
       "url": "https://cloughjordancommunityfarm.ie/our-farm/funding/",
       "additional_title": "Harvest membership and fees",
       "additional_url": "https://cloughjordancommunityfarm.ie/membership/",
+      "open_data": {
+        "publisher": "European Commission, CORDIS",
+        "title": "SOILCRATES · Horizon Europe grant 101157354",
+        "url": "https://cordis.europa.eu/project/id/101157354",
+        "license": "European Commission reuse notice",
+        "license_url": "https://data.europa.eu/eli/dec/2011/833/oj",
+        "fact": "CORDIS records €126,040 in net EU funding for Cloughjordan Community Farm’s work on SOILCRATES, a soil research project."
+      },
       "fact": "In 2025/26 the Growing Social Enterprise Fund awarded the farm €15,000 for equipment. The Gaia Foundation awarded a further £5,000 for a seed-cleaning machine. The farm lists its standard harvest membership at €69.33 per adult per month to help cover wages and running costs.",
       "location_note": "The pin marks the village of Cloughjordan in County Tipperary, Ireland. See the farm’s website for collection arrangements."
     }
@@ -429,6 +437,14 @@
       "url": "https://lesburyshop.co.uk/share-offer/",
       "additional_title": "March 2023 share prospectus (PDF)",
       "additional_url": "https://lesburyshop.co.uk/wp-content/uploads/2026/08/Lesbury-Share-Offer-Prospectus-22-Mar-23.pdf",
+      "open_data": {
+        "publisher": "The Royal Countryside Fund",
+        "title": "Community Shop Event Programme",
+        "url": "https://grantnav.threesixtygiving.org/grant/360G-RoyalCountrysideFundPCF-01414",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "fact": "On 16 December 2024, The Royal Countryside Fund awarded Lesbury Community Shop Ltd £19,365 for community events and a printed guide for other community-owned businesses."
+      },
       "fact": "When the offer closed on 24 April 2023, 140 shareholders had bought 44,300 shares. At the prospectus price of £1 each, that amounted to £44,300 in share capital. The society had budgeted about £40,000 to reopen the shop, including its first year’s rent and insurance.",
       "location_note": "The marker shows the village of Lesbury in Northumberland, England."
     }

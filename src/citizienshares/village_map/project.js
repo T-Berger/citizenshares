@@ -116,10 +116,13 @@ async function changeSavedState() {
 }
 
 function showSource(note) {
-  get("source-fact").textContent = note.fact;
+  const data = note.open_data;
+  get("source-fact").textContent = [note.fact, data?.fact].filter(Boolean).join(" ");
   const citations = get("source-citation");
   citations.append(note.publisher);
-  for (const [title, href] of [[note.title, note.url], [note.additional_title, note.additional_url]]) {
+  const sources = [[note.title, note.url], [note.additional_title, note.additional_url]];
+  if (data) sources.push([data.publisher + " · " + data.title, data.url], [data.license, data.license_url]);
+  for (const [title, href] of sources) {
     if (!title) continue;
     const url = URL.canParse(href) ? new URL(href) : null;
     const citation = document.createElement(url?.protocol === "https:" ? "a" : "span");
