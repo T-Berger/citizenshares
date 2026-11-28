@@ -83,6 +83,47 @@
             <button type="submit">Publish reply</button>
             <p class="reply-status" role="status"></p>
           </form>
+          <details class="demand-create" hidden>
+            <summary>Create a demand check</summary>
+            <form class="demand-form">
+              <label>Question<input name="question" maxlength="300" placeholder="Would you visit the café on Saturday mornings?" required></label>
+              <div class="demand-fields">
+                <label>Interest target<input name="target" type="number" min="1" max="1000000" placeholder="12" required></label>
+                <label>Response deadline<input name="deadline" type="datetime-local" required></label>
+                <label>Time zone<input name="time_zone" placeholder="Europe/Berlin" required></label>
+                <label>Expected decision date<input name="decision_date" type="date" required></label>
+              </div>
+              <button type="submit">Open demand check</button>
+            </form>
+          </details>
+          <div class="demand-check" hidden>
+            <h4 class="demand-question" tabindex="-1"></h4>
+            <p class="demand-count"></p>
+            <p class="demand-timing"></p>
+            <p class="demand-purpose">Interest is nonbinding. You can withdraw until the response deadline.</p>
+            <p class="demand-mine" hidden></p>
+            <a class="demand-login" hidden>Sign in to register interest</a>
+            <button class="demand-interest" type="button" hidden></button>
+            <p class="demand-pending" hidden>Awaiting the organizer’s decision.</p>
+            <div class="demand-result" hidden>
+              <h5 class="demand-outcome"></h5>
+              <p class="demand-reason"></p>
+              <p class="demand-next"></p>
+            </div>
+            <form class="demand-form demand-decision" hidden>
+              <label>Decision<select name="outcome" required>
+                <option value="">Choose an outcome</option>
+                <option value="proceed">Proceed</option>
+                <option value="revise">Revise</option>
+                <option value="pause">Pause</option>
+              </select></label>
+              <label>Reason<textarea name="reason" rows="2" maxlength="1500" required></textarea></label>
+              <label>Next action<textarea name="next_action" rows="2" maxlength="1500" required></textarea></label>
+              <button type="submit">Publish decision</button>
+            </form>
+          </div>
+          <p class="demand-status" role="status"></p>
+          <button class="demand-retry" type="button" hidden>Refresh demand check</button>
         </article></li>
       </template>
     </section>

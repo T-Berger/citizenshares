@@ -17,13 +17,14 @@ A neighbor can suggest what a project should do, attend a meeting, volunteer or 
 
 **Acceptance scenario.** A neighbor offers to set out chairs for the solar meeting and answers its advisory poll. The organizer sees the offer of help. The public sees the poll totals, and the neighbor receives no shares or shareholder votes.
 
-## Proposed demand check
+## Try the Saturday opening pilot
 
-Residents can already attach a suggestion to a resident project and the organizer can reply publicly. Build the first demand check on that conversation. A neighbor can take part with a resident account, before applying for membership or buying a share. [Village ideas](../../README.md#share-a-village-idea-or-try-an-investment)
+1. Sign in and publish a fictional village café through **Add a project**. On **Village ideas**, a resident can post a suggestion such as “Open on Saturday mornings” and choose **Add to a project profile** to attach it to that café. Follow **View project conversation** to open the suggestion. [Publish a resident project](../running-locally.md#publish-a-resident-project)
+2. As the resident who published the project, open **Create a demand check** under the suggestion. Ask “Would you visit on Saturday mornings?”, set a target of 12 interested neighbors, choose a response deadline and time zone, and enter the date you expect to announce a decision.
+3. Open the same project as another resident. Register your interest, reload the page to see your response, or withdraw it before the deadline. Each account contributes at most one to the total. Guests can see the question, dates and aggregate count. Each neighbor sees their own response when signed in.
+4. Once the deadline passes, the total is final. As the organizer, choose whether to proceed, revise the proposal or pause. Publish your reason and next action. Anyone following the original suggestion can see the dated decision alongside the closing total.
 
-- [ ] From the attached suggestion, let the project organizer publish one question, a target number of interested residents, a response deadline with time zone, and a date to expect a decision. Show these details and the aggregate count to guests.
-- [ ] Let a signed-in resident express or withdraw interest until the deadline. Count each account once per question, including after a retry. Close responses at the deadline and preserve the closing total. Only the resident sees their own response status.
-- [ ] Let the organizer publish a dated decision to proceed, revise or pause, with the reason and next action. Display it with the closing total on the project and make it reachable from the original idea. Reaching the target leaves the decision with the organizer.
+A response is a nonbinding expression of interest. Removing the original idea also removes its project conversation, including the demand check and its decision.
 
 **Acceptance scenario.** Eleven fictional residents have expressed interest in a Saturday café trial. One more resident responds twice and the count reaches 12. They withdraw before the deadline and the count returns to 11. After closing, another response leaves the total at 11. A signed-out neighbor follows the original idea and reads why the organizer chose to try a smaller market-day opening. The demand check can finish here, without a payment or a member ballot. [Later work on pledges, member decisions and reporting](../platform-plan.md#village-crowdsourcing-pilot)
 

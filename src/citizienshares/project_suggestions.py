@@ -3,10 +3,13 @@
 import re
 import sqlite3
 
-from . import participation
+from . import demand_checks, participation
 from .community import stamp
 
-ROUTE = re.compile(r"projects/([A-Za-z0-9_-]+)/suggestions(?:/([1-9][0-9]{0,18})(/reply)?)?")
+ROUTE = re.compile(
+    r"projects/([A-Za-z0-9_-]+)/suggestions(?:/([1-9][0-9]{0,18})"
+    r"(/reply|/demand(?:/interest|/decision)?)?)?"
+)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS project_suggestions (
     idea_id INTEGER PRIMARY KEY REFERENCES ideas(id) ON DELETE CASCADE,
@@ -19,7 +22,16 @@ CREATE INDEX IF NOT EXISTS suggestions_by_project ON project_suggestions(project
 """
 
 
-def _listing(db: sqlite3.Connection, project: str, can_reply: bool) -> participation.Result:
+def methods(route: re.Match[str]) -> tuple[str, ...]:
+    if route[3] == "/demand/interest":
+        return ("PUT", "DELETE")
+    return ("PUT",) if route[2] else ("GET", "HEAD")
+
+
+def _listing(
+    db: sqlite3.Connection, project: str, can_reply: bool, user: sqlite3.Row | None, now: int
+) -> participation.Result:
+    checks = demand_checks.for_project(db, project, user["id"] if user else None, now)
     rows = db.execute(
         """SELECT i.id, i.title, i.body, i.created_at, author.username,
                   s.reply_body, s.replied_at, responder.username AS reply_username
@@ -38,25 +50,30 @@ def _listing(db: sqlite3.Connection, project: str, can_reply: bool) -> participa
                 "body": row["reply_body"],
                 "created_at": stamp(row["replied_at"]),
             }
-        suggestions.append(
-            {key: row[key] for key in ("id", "title", "body", "created_at", "username")}
-            | {"reply": reply}
-        )
-    return {"suggestions": suggestions, "can_reply": can_reply}, 200
+        suggestion = {key: row[key] for key in ("id", "title", "body", "created_at", "username")}
+        suggestion["reply"] = reply
+        if row["id"] in checks:
+            suggestion["demand"] = checks[row["id"]]
+        suggestions.append(suggestion)
+    result: dict[str, object] = {"suggestions": suggestions, "can_reply": can_reply}
+    if checks:
+        result.update(server_now=stamp(now), viewer=user["username"] if user else None)
+    return result, 200
 
 
 def handle(
     db: sqlite3.Connection,
     route: re.Match[str],
+    method: str,
     owner: str,
     data: dict[str, object],
     user: sqlite3.Row | None,
     now: int,
 ) -> participation.Result:
-    project, idea_id, replying = route.groups()
+    project, idea_id, action = route.groups()
     can_reply = user is not None and user["username"] == owner
     if idea_id is None:
-        return _listing(db, project, can_reply)
+        return _listing(db, project, can_reply, user, now)
     if user is None:
         return {"error": "Sign in to participate."}, 401
     if int(idea_id) > participation.SQLITE_MAX_ID:
@@ -68,9 +85,15 @@ def handle(
     ).fetchone()
     if idea is None:
         return {"error": "Idea not found."}, 404
-    if replying:
-        if idea["project_id"] != project:
-            return {"error": "Suggestion not found on this project."}, 404
+    if action and idea["project_id"] != project:
+        return {"error": "Suggestion not found on this project."}, 404
+    if action and action.startswith("/demand"):
+        error = demand_checks.change(
+            db, int(idea_id), action, method, data, user["id"], can_reply, now
+        )
+        if error is not None:
+            return error
+    elif action == "/reply":
         if not can_reply:
             return {"error": "Only the project author can reply."}, 403
         body = data.get("body")
@@ -93,4 +116,4 @@ def handle(
             )
         elif idea["project_id"] != project:
             return {"error": "This idea is already linked to another project."}, 409
-    return _listing(db, project, can_reply)
+    return _listing(db, project, can_reply, user, now)

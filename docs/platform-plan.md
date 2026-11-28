@@ -1,10 +1,10 @@
 # Village Infrastructure Projects
 
-The directory groups village infrastructure projects into seven categories. The proposed café pilot starts with a question residents can help answer before a cooperative spends money. The solar investment rehearsal follows a subscription through share issuance and the first report to shareholders. Both examples are fictional.
+The directory groups village infrastructure projects into seven categories. The café pilot starts with a question residents can help answer before a cooperative spends money. The solar investment rehearsal follows a subscription through share issuance and the first report to shareholders. Both examples are fictional.
 
 ## Village crowdsourcing pilot
 
-**First release (proposed).** A resident suggests opening the village café on Saturdays and attaches the idea to the café’s project profile. The organizer asks “Would you visit on a Saturday morning?” and explains that interest from 12 neighbors by Friday would justify considering a trial. Residents can respond or withdraw, see the count, and return to the same conversation for the decision. If only eight people respond, the organizer can explain the shortfall and propose a market-day opening instead. Either outcome gives contributors an answer. [First-release tasks and acceptance scenario](specs/07-community-support.md#proposed-demand-check)
+**Available in the app.** A resident suggests opening the village café on Saturdays and attaches the idea to the café’s project profile. The organizer asks “Would you visit on a Saturday morning?” and explains that interest from 12 neighbors by Friday would justify considering a trial. Residents can respond or withdraw, see the count, and return to the same conversation for the decision. If only eight people respond, the organizer can explain the shortfall and propose a market-day opening instead. Either outcome gives contributors an answer. [First-release tasks and acceptance scenario](specs/07-community-support.md#try-the-saturday-opening-pilot)
 
 | After the demand check | Proposed next step | What the community learns |
 | --- | --- | --- |

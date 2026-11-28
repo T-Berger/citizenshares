@@ -53,7 +53,7 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
-**Proposed crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? Start with a resident’s suggestion, let neighbors register nonbinding interest until a deadline, and publish the organizer’s decision and reason on the project. A later phase would let residents pledge skills or equipment and see how the trial went. [Café crowdsourcing roadmap](docs/platform-plan.md#village-crowdsourcing-pilot)
+**Café crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? On a resident project, the organizer can open a demand check beneath a suggestion. Neighbors can register or withdraw interest until the deadline. Everyone can see the total and read the organizer’s decision, reason and next step when published. Equipment pledges and trial reports are planned. [Try the café pilot](docs/specs/07-community-support.md#try-the-saturday-opening-pilot)
 
 **Investment roadmap.** The solar pilot follows a resident from finding an offer through receiving a shareholder report. [Specs and tasks](docs/specs/README.md)
 

@@ -21,6 +21,7 @@ from . import (
     charity,
     community,
     cooperatives,
+    demand_checks,
     participation,
     practice_agreements,
     practice_closing,
@@ -123,6 +124,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
         if version < 8:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + scic_workflow.SCHEMA + "PRAGMA user_version = 8; COMMIT;"
+            )
+        if version < 9:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + demand_checks.SCHEMA + "PRAGMA user_version = 9; COMMIT;"
             )
         with db:
             yield db
@@ -353,7 +358,7 @@ def handle_accounts(
     elif cooperative_route:
         allowed = cooperatives.methods(cooperative_route)
     elif suggestion_route:
-        allowed = ("PUT",) if suggestion_route[2] else ("GET", "HEAD")
+        allowed = project_suggestions.methods(suggestion_route)
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -399,6 +404,8 @@ def handle_accounts(
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
         if cooperative_route or (suggestion_route and suggestion_route[3]):
             body_limit = 32_768
+        if suggestion_route and suggestion_route[3] == "/demand/decision":
+            body_limit = 65_536
         body = request.stream.read(body_limit + 1)
         if len(body) > body_limit:
             return _error("The account request is too large.", 413)
@@ -416,7 +423,11 @@ def handle_accounts(
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
-            elif cooperative_route or action in {"practice-settlement", "holdings"}:
+            elif (
+                cooperative_route
+                or suggestion_route
+                or action in {"practice-settlement", "holdings"}
+            ):
                 db.execute("BEGIN")
             now = int(time.time())
             if cooperative_route:
@@ -447,7 +458,13 @@ def handle_accounts(
                     if project is None or project.get("source") != "resident":
                         return _error("Resident project not found.", 404)
                     payload, status = project_suggestions.handle(
-                        db, suggestion_route, project["submitted_by"], data, user, now
+                        db,
+                        suggestion_route,
+                        request.method,
+                        project["submitted_by"],
+                        data,
+                        user,
+                        now,
                     )
                 else:
                     assert community_route is not None

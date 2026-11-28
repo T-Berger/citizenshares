@@ -147,10 +147,10 @@ async function loadAccount() {
   }
 }
 
-function conversationLink(projectId, title) {
+function conversationLink(projectId, idea) {
   const link = node("a", "conversation-link", "View project conversation");
-  link.href = "/projects/" + encodeURIComponent(projectId) + "#conversation";
-  link.setAttribute("aria-label", "View project conversation for “" + title + "”");
+  link.href = "/projects/" + encodeURIComponent(projectId) + "#suggestion-" + idea.id;
+  link.setAttribute("aria-label", "View project conversation for “" + idea.title + "”");
   return link;
 }
 
@@ -192,7 +192,7 @@ function projectPicker(idea, article) {
     select.disabled = submit.disabled = true;
     try {
       await request("/api/v1/account/projects/" + encodeURIComponent(projectId) + "/suggestions/" + idea.id, "PUT");
-      const link = conversationLink(projectId, idea.title);
+      const link = conversationLink(projectId, idea);
       article.querySelector(".owner-actions").before(link);
       details.remove();
       link.focus();
@@ -270,7 +270,7 @@ function showIdea(idea, prepend = false) {
   date.dateTime = idea.created_at;
   byline.append(date);
   article.append(title, byline, node("p", "idea-body", idea.body));
-  if (idea.project_id) article.append(conversationLink(idea.project_id, idea.title));
+  if (idea.project_id) article.append(conversationLink(idea.project_id, idea));
   if (idea.mine) article.append(ownerActions(idea, item, article));
   item.append(article);
   if (prepend) get("ideas-list").prepend(item);

@@ -140,4 +140,22 @@
 #conversation-retry { margin-top: 0.75rem; }
 .reply-status:empty { display: none; }
 
+.demand-create, .demand-check { margin-top: 1.25rem; }
+.demand-create summary { color: var(--pine); font-weight: 650; cursor: pointer; }
+.demand-check { max-width: 52rem; padding: 1rem 1.2rem; border-radius: 0.7rem; background: #eff4ea; }
+.demand-check h4 { font-size: 1.15rem; }
+.demand-count { font-weight: 650; }
+.demand-timing, .demand-purpose { color: var(--muted); }
+.demand-check button, .demand-login { margin-top: 0.75rem; }
+.demand-login { display: inline-block; color: var(--pine); }
+.demand-form { display: grid; justify-items: start; gap: 0.85rem; max-width: 42rem; margin-top: 1rem; }
+.demand-form label { display: grid; gap: 0.25rem; width: 100%; min-width: 0; font-weight: 650; }
+.demand-form :is(input, textarea, select) { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.5rem; border: 1px solid var(--muted); border-radius: 0.35rem; background: white; color: var(--ink); font: inherit; font-weight: 400; }
+.demand-form textarea { resize: vertical; }
+.demand-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.85rem; width: 100%; }
+.demand-result { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.demand-outcome { color: var(--pine); font-size: 1rem; }
+.demand-reason, .demand-next { white-space: pre-wrap; }
+.demand-status:empty { display: none; }
+
 #decisions details p { overflow-wrap: anywhere; }
