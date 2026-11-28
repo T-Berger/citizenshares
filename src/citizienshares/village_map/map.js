@@ -207,7 +207,17 @@ function addProjectLinks(container, project) {
   const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
   detailLink.setAttribute("aria-label", label + " for " + project.name);
-  container.append(detailLink);
+  const appeal = !reference && project.appeal;
+  const donate = makeNode(appeal ? "a" : "button", "offer-link donate-action", "Donate");
+  donate.setAttribute("aria-label", "Donate in practice for " + project.name);
+  if (appeal) {
+    donate.href = appeal.href;
+  } else {
+    donate.type = "button";
+    donate.disabled = true;
+    donate.title = "Donations are off for this project.";
+  }
+  container.append(donate, detailLink);
   if (reference) {
     const url = project.source_note?.url;
     if (URL.canParse(url) && new URL(url).protocol === "https:") {
@@ -217,14 +227,6 @@ function addProjectLinks(container, project) {
       container.append(source);
     }
     return;
-  }
-  if (project.appeal) {
-    const donate = makeNode("a", "offer-link donate-action", "Donate");
-    donate.href = project.appeal.href;
-    donate.setAttribute("aria-label", "Donate in practice for " + project.name);
-    container.prepend(donate);
-  } else {
-    container.append(makeNode("span", "donations-off", "Donations off"));
   }
   if (project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");

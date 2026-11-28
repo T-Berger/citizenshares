@@ -1,12 +1,12 @@
 # Optional charitable donations
 
-Mill roof solar starts with its **Donate** button active. It opens the fictional Feldheim energy assistance fund. Other project concepts and resident proposals start with donations off. Documented third-party projects link to their original sources.
+Every project shows **Donate** on its directory card, map popup and project page. Mill roof solar starts with the button active for the fictional Feldheim energy assistance fund. Other project concepts and resident proposals start with the button disabled. On documented third-party projects, **Donate** stays disabled and visitors can follow the original source link.
 
-Residents can open **My account → My published proposals** and select **Activate donations** beside their project. In organizer mode, open **Manage project donations**, select a project and choose **Activate donations**. Its directory card, map popup and project page will show a **Donate** button. Before confirming a €5 practice gift, visitors can read the fictional recipient’s name, purpose, target and refund terms. [Organizer donation settings](http://127.0.0.1:8000/admin/offers/new#project-donations)
+Residents can open **My account → My published proposals** and select **Activate donations** beside their project. In organizer mode, open **Manage project donations**, select a project and choose **Activate donations**. This enables **Donate** for that project. Before confirming a €5 practice gift, visitors can read the fictional recipient’s name, purpose, target and refund terms. [Organizer donation settings](http://127.0.0.1:8000/admin/offers/new#project-donations)
 
 Choose **Deactivate donations** to close an appeal. Existing gift records and the project statement are retained when you switch it back on.
 
-For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This hides the project link and page, and blocks new gifts. The organizer can still reconcile or return earlier gifts.
+For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This disables all **Donate** buttons, closes the appeal pages and blocks new gifts. The organizer can still reconcile or return earlier gifts.
 
 ## Try the appeal
 
