@@ -29,27 +29,19 @@ def test_donation_page_explains_the_test_mode_and_displayed_share_minimum(
 
 
 @pytest.mark.parametrize("path", ["/donate", "/donate.html"])
-def test_donation_page_links_only_to_published_practice_appeal(
+def test_mollie_page_shows_only_the_test_checkout(
     path: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("MOLLIE_TEST_API_KEY", raising=False)
     monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
     client = app_client(tmp_path, monkeypatch)
-    appeal = "/projects/mill-roof/appeal"
     page = client.get(path).get_data(as_text=True)
 
-    assert f'href="{appeal}">Try the €5 practice checkout</a>' in page
-    assert "Feldheim Neighbour Aid Association" in page
+    assert "Mollie test checkout" in page
+    assert "Practice a donation on CitizenShares" not in page
+    assert "Try the €5 practice checkout" not in page
     assert "<dd>Village Hall Repair Fund</dd>" in page
-    assert b"Start practice checkout" in client.get(appeal).data
-
-    monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
-    page = client.get(path).get_data(as_text=True)
-
-    assert appeal not in page
-    assert "Feldheim Neighbour Aid Association" not in page
     assert 'id="test-donation-form"' in page
-    assert client.get(appeal).status_code == 404
 
 
 def test_web_checkout_creates_a_fixed_test_link_and_returns_it_safely(
@@ -95,7 +87,8 @@ def test_checkout_stays_unavailable_without_server_test_key(
     response = client.post(donations.CHECKOUT_PATH, headers={"X-CSRF-Protection": "1"})
 
     assert response.status_code == 503
-    assert b"MOLLIE_TEST_API_KEY" in response.data
+    assert b"Mollie test checkout is not configured yet" in response.data
+    assert b"MOLLIE_TEST_API_KEY" not in response.data
 
 
 def test_checkout_route_rejects_get(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
