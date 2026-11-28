@@ -132,6 +132,11 @@
     .three-steps h3 { margin-bottom: .75cqw; }
     .demo-link { display: block; width: fit-content; margin-top: .6em; padding-block: .4em; color: var(--pine); font-size: 1.35cqw; font-weight: 650; }
     .funding-extras .demo-link { margin-top: 0; font-size: inherit; }
+    .funding-body { flex: 1; display: grid; grid-template-columns: minmax(0, .43fr) minmax(0, 1fr); align-items: center; gap: 2.8cqw; padding-block: 1.6cqw; }
+    .funding-body h2 { margin-bottom: 1.45cqw; font-size: 3.8cqw; }
+    .funding-body p { font-size: 1.45cqw; }
+    .walkthrough-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: .4cqw; }
+    .walkthrough-caption button { color: var(--pine); background: transparent; border: 0; padding: .45em .2em; text-decoration: underline; text-underline-offset: .2em; }
     .demo-player { width: min(1100px, 96vw); max-height: 95svh; padding: 12px; border: 1px solid var(--rule); background: var(--paper); }
     .demo-player::backdrop { background: #102e27c9; }
     .demo-player header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -234,6 +239,10 @@
       .three-steps article { border-top-width: 2px; padding-top: 12px; }
       .target { font-size: 43px; margin-bottom: 8px; }
       .demo-link { margin-top: 4px; padding-block: 10px; font-size: 16px; }
+      .funding-body { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 18px; padding-block: 24px; }
+      .funding-body h2 { margin-bottom: 12px; font-size: clamp(35px, 7.6vw, 54px); }
+      .funding-body p { font-size: 17px; }
+      .walkthrough-caption button { min-height: 44px; }
       .scenarios { font-size: 18px; }
       .scenarios caption { padding-bottom: 7px; }
       .scenarios th, .scenarios td { padding: 8px 2px; }
@@ -258,7 +267,7 @@
       .deck, .presenting .deck { width: 320mm; box-shadow: none; }
       .slide, .slide[hidden] { display: flex !important; height: 179.9mm; break-inside: avoid; break-after: page; }
       .slide:last-child { break-after: auto; }
-      .controls, dialog, .sr-only, .demo-link { display: none !important; }
+      .controls, dialog, .sr-only, .demo-link, .walkthrough-caption button { display: none !important; }
       .receipt { transform: none; }
       .ask-links { display: none; }
       .brand { font-size: 0; }
@@ -390,16 +399,18 @@
 
       <section class="slide" id="project-funding" aria-labelledby="title-funding" data-name="The garden walkthrough">
         <header class="mast"><a class="brand" href="https://citizenshares-production.up.railway.app/" aria-label="CitizenShares home"><svg class="brand-icon" aria-hidden="true"><use href="#pitch-icon"/></svg><svg class="print-wordmark" aria-hidden="true"><use href="#pitch-print-wordmark"/></svg>CitizenShares</a><span class="section-name">Product demos</span></header>
-        <div class="editorial">
-          <h2 id="title-funding">Alder Mill garden’s first share offer</h2>
-          <div class="split economics-grid">
-            <div class="argument">
-              <p>An organizer creates the garden project and publishes version 1 of its share offer at €25 per share. A neighbor opens those terms and chooses two shares.</p>
-              <a class="primary-link demo-link" href="feature-gifs/project-to-mollie.gif" data-demo-title="Alder Mill garden’s share offer and checkout" data-demo-alt="An organizer creates Alder Mill garden and publishes version 1 of its €25 share offer. A neighbor selects two shares, completes a €50 Mollie test checkout and returns to a payment marked Paid for the garden.">Watch the complete flow</a>
-            </div>
-            <div class="signal"><strong>€50</strong><p class="unit">Two €25 shares, confirmed paid in Mollie test mode</p></div>
+        <div class="funding-body">
+          <div>
+            <h2 id="title-funding">Alder Mill garden’s first share offer</h2>
+            <p>An organizer creates a fictional garden project and publishes an offer at €25 per share. A neighbor chooses two shares. Mollie confirms the €50 test payment.</p>
           </div>
-          <p class="takeaway">The walkthrough uses a fictional garden on an isolated CitizenShares instance and opens Mollie’s hosted checkout in test mode.</p>
+          <figure>
+            <picture>
+              <source id="walkthrough-still" media="print, (prefers-reduced-motion: reduce)" srcset="feature-gifs/project-to-mollie-still.gif">
+              <img id="garden-walkthrough" class="product-shot" src="feature-gifs/project-to-mollie.gif" width="1024" height="620" loading="lazy" alt="An organizer publishes version 1 of Alder Mill garden’s share offer. A neighbor completes Mollie’s hosted test checkout for two €25 shares and returns to a CitizenShares receipt marked Paid.">
+            </picture>
+            <figcaption class="caption walkthrough-caption">24-second walkthrough<button id="walkthrough-toggle" type="button" aria-controls="garden-walkthrough" hidden>Stop animation</button></figcaption>
+          </figure>
         </div>
         <nav class="sources funding-extras" aria-label="Shorter garden walkthroughs">
           <a class="demo-link" href="feature-gifs/enable-project-gifts.gif" data-demo-title="Enable the garden appeal" data-demo-alt="The garden’s organizer publishes the project and enables its separate €5 practice appeal.">Set up the garden appeal</a>
@@ -555,6 +566,25 @@
     const contentsList = contents.querySelector('ol');
     const fullscreen = document.getElementById('fullscreen');
     let currentIndex = 0;
+    const fundingSlide = document.getElementById('project-funding');
+    const walkthroughStill = document.getElementById('walkthrough-still');
+    const walkthroughToggle = document.getElementById('walkthrough-toggle');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let playWalkthrough = !motionPreference.matches;
+
+    function updateWalkthrough() {
+      walkthroughStill.media = !fundingSlide.hidden && playWalkthrough ? 'print' : 'all';
+      walkthroughToggle.textContent = playWalkthrough ? 'Stop animation' : 'Play animation';
+    }
+    walkthroughToggle.hidden = false;
+    walkthroughToggle.addEventListener('click', () => {
+      playWalkthrough = !playWalkthrough;
+      updateWalkthrough();
+    });
+    motionPreference.addEventListener('change', () => {
+      playWalkthrough = !motionPreference.matches;
+      updateWalkthrough();
+    });
 
     const menuLinks = slides.map((slide, index) => {
       const item = document.createElement('li');
@@ -579,6 +609,7 @@
         if (position === currentIndex) menuLinks[position].setAttribute('aria-current', 'page');
         else menuLinks[position].removeAttribute('aria-current');
       });
+      updateWalkthrough();
       previous.setAttribute('aria-disabled', String(currentIndex === 0));
       next.setAttribute('aria-disabled', String(currentIndex === slides.length - 1));
       document.getElementById('position').textContent = (currentIndex + 1) + ' / ' + slides.length;
