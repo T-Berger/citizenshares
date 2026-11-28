@@ -236,7 +236,12 @@ function addProjectLinks(container, project, cardFacts) {
       source = link;
     }
     if (cardFacts && source) {
-      addCardFact(cardFacts, "Source", source);
+      const citation = document.createDocumentFragment();
+      citation.append(source);
+      if (note?.title && note.publisher && note.title !== note.publisher) {
+        citation.append(" ", makeNode("cite", "card-source-title", note.title));
+      }
+      addCardFact(cardFacts, "Source", citation);
       cardFacts.hidden = false;
     }
     return;
@@ -321,7 +326,8 @@ async function toggleBookmark(project, button, status) {
 const directoryPhotos = new Map([
   ["exelby-green-dragon", {
     src: "/directory-feature.webp",
-    caption: "The Green Dragon, Exelby.",
+    caption: "The stone-fronted Green Dragon in Exelby.",
+    width: 1280, height: 852,
     photographer: "Ian S",
     source: "https://www.geograph.org.uk/photo/6619269",
     licence: "CC BY-SA 2.0",
@@ -330,6 +336,7 @@ const directoryPhotos = new Map([
   ["cloughjordan-community-farm", {
     src: "/directory-cloughjordan-community-farm.webp",
     caption: "A guided walk at Cloughjordan Community Farm.",
+    width: 752, height: 436,
     photographer: "CODECS, Practice Abstract 21, p. 4",
     source: "https://www.horizoncodecs.eu/wp-content/uploads/2026/10/CODECS-WP5_PA21_ON-FARM-DEMO_Cloughjordan-Food-Hub.pdf#page=4",
     licence: "CC BY",
@@ -342,8 +349,8 @@ function cardPhoto(photo) {
   const image = document.createElement("img");
   image.loading = "lazy";
   image.decoding = "async";
-  image.width = 144;
-  image.height = 160;
+  image.width = photo.width;
+  image.height = photo.height;
   image.alt = "";
   image.src = photo.src;
   const credit = makeNode("a", "", photo.photographer);
@@ -356,9 +363,53 @@ function cardPhoto(photo) {
   return figure;
 }
 
+// Fit the catalog's mapped route or boundary in a north-up drawing at a uniform scale.
+function cardSiteOutline(geometry) {
+  const polygon = geometry.type === "Polygon";
+  if (!window.L || (!polygon && geometry.type !== "LineString")) return null;
+  const rings = polygon ? geometry.coordinates : [geometry.coordinates];
+  if (!Array.isArray(rings) || !rings.length || !rings.every(ring =>
+    Array.isArray(ring) && ring.length >= 2 && ring.every(position =>
+      Array.isArray(position) && Number.isFinite(position[0]) && Number.isFinite(position[1])))) return null;
+  const paths = rings.map(ring => ring.map(([lon, lat]) => L.CRS.EPSG3857.project(L.latLng(lat, lon))));
+  const bounds = L.bounds(paths.flat());
+  const size = bounds.getSize();
+  if (!size.x && !size.y) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 160;
+  canvas.height = 96;
+  canvas.setAttribute("aria-hidden", "true");
+  const pen = canvas.getContext("2d");
+  if (!pen) return null;
+  const scale = Math.min(144 / size.x, 80 / size.y);
+  const center = bounds.getCenter();
+  pen.beginPath();
+  for (const path of paths) {
+    path.forEach((point, i) => {
+      const x = 80 + (point.x - center.x) * scale;
+      const y = 48 - (point.y - center.y) * scale;
+      if (i === 0) pen.moveTo(x, y);
+      else pen.lineTo(x, y);
+    });
+    if (polygon) pen.closePath();
+  }
+  if (polygon) {
+    pen.fillStyle = "#dae5db";
+    pen.fill("evenodd");
+  }
+  pen.lineWidth = 3;
+  pen.lineJoin = "round";
+  pen.lineCap = "round";
+  pen.strokeStyle = "#395b50";
+  pen.stroke();
+  return canvas;
+}
+
 function createCard(project, category) {
   const item = makeNode("li", "project", "");
   item.dataset.category = category.id;
+  const reference = project.source === "public_reference";
+  item.dataset.kind = reference ? "documented" : project.offer_version ? "offer" : "proposal";
   const header = makeNode("header", "card-header", "");
   const symbol = icon(document.getElementById("icon-" + category.id) ? category.id : "pin");
   symbol.classList.add("card-symbol");
@@ -371,7 +422,7 @@ function createCard(project, category) {
   const saveStatus = makeNode("p", "card-save-status", "");
   saveStatus.setAttribute("role", "status");
   bookmark.addEventListener("click", () => toggleBookmark(project, bookmark, saveStatus));
-  topline.append(makeNode("span", "card-category", category.label), " · ", stage);
+  topline.append(symbol, makeNode("span", "card-category", category.label), " · ", stage);
 
   const body = makeNode("article", "card-body", "");
   const village = makeNode("p", "card-village", locationLabel(project));
@@ -400,17 +451,30 @@ function createCard(project, category) {
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => selectProject(selectedId === project.id ? null : project.id));
 
-  const reference = project.source === "public_reference";
   const offerTerms = makeNode("dl", reference ? "card-terms card-source" : "card-terms", "");
   offerTerms.hidden = true;
   const links = makeNode("div", "card-links", "");
   addProjectLinks(links, project, offerTerms);
-  header.append(symbol, topline, heading, village, bookmark);
+  header.append(heading, village, topline, bookmark);
   const copy = makeNode("div", "card-copy", "");
-  copy.append(header, summary, offerTerms, detail, links, saveStatus);
+  copy.append(summary);
+  if (!reference && hasText(project.shape) && project.shape !== "Proposed site") {
+    const site = makeNode("figure", "card-site", "");
+    const outline = cardSiteOutline(project.geometry);
+    if (outline) site.append(outline);
+    site.append(makeNode("figcaption", "", project.shape));
+    copy.append(site);
+  }
+  if (!reference && hasText(project.next_step)) {
+    const next = makeNode("p", "card-next-step", "");
+    next.append(makeNode("strong", "", "First step"), " ", project.next_step);
+    if (project.offer_version) detail.insertBefore(next, mapLink);
+    else copy.append(next);
+  }
   const photo = reference && directoryPhotos.get(project.id);
+  body.append(header);
   if (photo) body.append(cardPhoto(photo));
-  body.append(copy);
+  body.append(copy, offerTerms, detail, links, saveStatus);
   item.append(body);
   directory.append(item);
   cards.set(project.id, { project, item, button, detail, offerTerms, stage, bookmark });
@@ -996,6 +1060,11 @@ async function start() {
     ...firstByCountry.values(), ...firstByRegion.values(), ...firstByVillage.values(), ...firstInCategory, ...projects,
   ])];
   for (const project of recommended) createCard(project, categoryById.get(project.category));
+  import("./directory-investment.js").then(({ showDirectoryInvestment }) =>
+    showDirectoryInvestment(cards, readCatalogFile)
+  ).catch(() => {
+    document.getElementById("offer-filter-status").textContent = "Investment figures are unavailable.";
+  });
   if (window.L) {
     initialiseMap();
   } else {

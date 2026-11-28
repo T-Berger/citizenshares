@@ -21,6 +21,7 @@ cooperatives.html
 cooperatives.js
 directory-cloughjordan-community-farm.webp
 directory-feature.webp
+directory-investment.js
 donate.css
 donate.html
 donate.js

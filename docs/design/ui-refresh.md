@@ -4,7 +4,9 @@
 
 The homepage uses the existing pine banner, sans-serif headline and rounded search bar. A compact story beside the introduction features the Green Dragon in Exelby. Its local profile links to the community pub society’s original prospectus and account of the purchase. The directory also includes a photograph from a guided walk at Cloughjordan Community Farm. [Directory photograph credits](directory-photograph.md)
 
-The rounded white cards pair each project name and place with its category icon. Practice offers show their minimum subscription and capital target. Documented projects identify their source. On smaller screens, secondary filters sit behind a single control that reports how many are active.
+Project cards draw on the material available for the listing. Practice offers show their terms and proceeds at closing. A mapped route or footprint uses the project’s recorded geometry. Proposals show their first published milestone when available. Documented projects cite the original publication and link reported investment amounts to the underlying evidence. On smaller screens, secondary filters sit behind a single control that reports how many are active.
+
+Village totals group the listed projects by village, region and country. They show how many records have a published investment figure and retain each original currency. A total describes money invested in projects at that location. Investor residence is identified only when the source records it. Grants, donations and fundraising targets are excluded. Simulated proceeds appear separately and come from finalized practice closings.
 
 ## Plan a village proposal
 

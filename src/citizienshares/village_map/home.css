@@ -282,27 +282,32 @@
 [data-category="school"], .category-pill[value="school"] { --category-color: #66528a; }
 
 .card-body {
+  display: grid;
   min-width: 0;
-  padding: 1rem clamp(.75rem, 3cqi, 1.25rem) .5rem;
+  padding: .85rem clamp(.8rem, 3cqi, 1.35rem) .45rem;
 }
-.card-copy { min-width: 0; overflow-wrap: anywhere; }
+.card-body > * { grid-column: 1 / -1; min-width: 0; }
+.card-copy { overflow-wrap: anywhere; }
 .card-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "symbol meta save" "symbol title save" ". place place";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title save" "place save" "meta meta";
   column-gap: .65rem;
 }
-.card-symbol {
-  grid-area: symbol;
-  box-sizing: border-box;
-  width: 2.8rem;
-  height: 2.8rem;
-  padding: .62rem;
-  border-radius: .65rem;
-  color: var(--category-color);
-  background: color-mix(in srgb, var(--category-color) 14%, white);
+.card-topline {
+  grid-area: meta;
+  margin-top: .35rem;
+  color: var(--catalog-subtle);
+  font-size: .79rem;
+  line-height: 1.5;
 }
-.card-topline { grid-area: meta; color: var(--catalog-subtle); font-size: .79rem; line-height: 1.45; }
+.card-symbol {
+  width: 1rem;
+  height: 1rem;
+  margin-right: .38rem;
+  vertical-align: -.17em;
+  color: var(--category-color);
+}
 .card-category { color: var(--category-color); font-weight: 680; }
 .card-stage { font-weight: 520; }
 .card-heading { grid-area: title; min-width: 0; margin: 0; }
@@ -317,7 +322,7 @@
   background: transparent;
   color: var(--catalog-green);
   font-family: inherit;
-  font-size: clamp(1.18rem, 1rem + 1.3cqi, 1.65rem);
+  font-size: clamp(1.3rem, 1.05rem + 1.5cqi, 1.85rem);
   font-weight: 680;
   line-height: 1.2;
   letter-spacing: -.025em;
@@ -424,19 +429,66 @@
   color: var(--catalog-subtle);
   cursor: not-allowed;
 }
-.card-photo { display: none; }
-@container (max-width: 25rem) {
-  .card-header { grid-template-areas: "symbol meta save" "title title title" "place place place"; align-items: center; }
-  .card-symbol { width: 2rem; height: 2rem; padding: .4rem; }
+.card-site {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: .6rem 0 .15rem;
+  color: var(--catalog-subtle);
+  font-size: .82rem;
+  line-height: 1.4;
 }
-@container (min-width: 31rem) {
-  .card-body:has(.card-photo) { display: grid; grid-template-columns: minmax(7.2rem, 19%) minmax(0, 1fr); gap: 1.15rem; }
-  .card-photo { display: block; align-self: start; margin: 0; }
-  .card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 10; object-fit: cover; border-radius: .5rem; }
-  .card-photo figcaption { margin-top: .38rem; color: var(--catalog-subtle); font-size: .72rem; line-height: 1.45; overflow-wrap: anywhere; }
-  .card-photo-caption { display: block; margin-bottom: .12rem; }
-  .card-photo a { color: inherit; text-underline-offset: .15em; }
+.card-site figcaption { padding-left: .55rem; border-left: 2px solid var(--category-color); }
+.card-site canvas { flex: none; width: 5rem; height: 3rem; }
+.card-site:has(canvas) figcaption { padding: 0; border: 0; }
+.card-next-step {
+  margin: .7rem 0 .15rem;
+  padding: .05rem 0 .05rem .7rem;
+  border-left: 2px solid var(--category-color);
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.5;
 }
+.card-next-step strong { display: block; font-size: .77rem; color: var(--catalog-subtle); }
+.project[data-kind="offer"] .card-body > .card-terms {
+  padding: .65rem .8rem;
+  border: 0;
+  border-radius: .48rem;
+  background: color-mix(in srgb, var(--category-color) 8%, white);
+}
+.card-source-title { display: block; margin: .12rem 0 0; color: var(--catalog-subtle); font-weight: 450; line-height: 1.4; }
+.card-photo { margin: .7rem 0 .08rem; }
+.card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2.1; object-fit: cover; border-radius: .45rem; }
+.card-photo figcaption { margin-top: .35rem; color: var(--catalog-subtle); font-size: .73rem; line-height: 1.4; overflow-wrap: anywhere; }
+.card-photo-caption { display: block; }
+.card-photo a { color: inherit; text-underline-offset: .15em; }
+@container (min-width: 32rem) {
+  .project[data-kind="offer"] .card-body:has(> .card-terms:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 30%);
+    column-gap: 1.15rem;
+  }
+  .project[data-kind="offer"] .card-header { grid-column: 1; grid-row: 1; }
+  .project[data-kind="offer"] .card-copy { grid-column: 1; grid-row: 2; }
+  .project[data-kind="offer"] .card-body > .card-terms {
+    grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column;
+    align-self: start; gap: .65rem; margin: 0; padding: .75rem .85rem;
+  }
+  .card-body:has(.card-photo) { grid-template-columns: minmax(0, .68fr) minmax(0, 1fr); column-gap: 1.1rem; }
+  .card-body:has(.card-photo) .card-header { grid-column: 2; grid-row: 1; }
+  .card-body:has(.card-photo) .card-copy { grid-column: 2; grid-row: 2; align-self: start; }
+  .card-photo { grid-column: 1; grid-row: 1 / 3; margin: 0; }
+  .card-photo img { aspect-ratio: 1.55; }
+}
+.card-investment a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.card-terms .card-pending-figure { font-size: .92rem; font-weight: 500; color: var(--catalog-subtle); }
+.card-investment time { display: block; color: var(--catalog-subtle); font-size: .76rem; font-weight: 450; }
+.card-local-investment { grid-column: 1 / -1; color: var(--catalog-subtle); font-size: .86rem; line-height: 1.45; }
+details.card-local-investment { border-top: 1px solid var(--catalog-border); }
+.card-local-investment summary { padding: .7rem 0; color: var(--catalog-green); font-weight: 620; cursor: pointer; }
+.card-local-investment p { margin: 0 0 .45rem; }
+.card-local-investment ul { margin: .25rem 0 .5rem; padding-inline-start: 1.2rem; }
+.card-local-investment a { color: var(--catalog-green); text-underline-offset: .16em; }
+.card-local-investment h4 { margin: .55rem 0 .2rem; font-size: inherit; color: var(--catalog-green); }
 .map-card-popup strong, .map-card-popup a { display: block; }
 
 .home-map-section { overflow: hidden; border: 1px solid var(--catalog-border); border-radius: .35rem; background: white; }

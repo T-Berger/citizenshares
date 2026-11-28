@@ -2,7 +2,9 @@
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
+from pathlib import Path
 from urllib.parse import quote
 
 from . import practice_agreements, practice_register
@@ -214,18 +216,42 @@ def holdings(db: sqlite3.Connection, user_id: int) -> Record:
     return {"holdings": positions}
 
 
+# Each archived version has one immutable close, including zero proceeds on a failed close.
+CLOSING_TOTALS = """
+    SELECT project_id, COUNT(*) AS closing_count,
+           SUM(json_extract(summary, '$.proceeds_minor')) AS proceeds_minor
+    FROM main.practice_closings
+    GROUP BY project_id
+"""
+
+
+def directory_proceeds(path: Path, repository: OfferRepository) -> dict[str, dict[str, int]]:
+    if not path.exists():
+        return {}
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        # Version 5 introduced practice closings. Browsing leaves older ledgers untouched.
+        if db.execute("PRAGMA main.user_version").fetchone()[0] < 5:
+            return {}
+        db.execute("ATTACH DATABASE ? AS catalog", (repository.database.as_uri() + "?mode=ro",))
+        rows = db.execute(
+            f"""SELECT t.project_id, t.closing_count, t.proceeds_minor FROM ({CLOSING_TOTALS}) t
+                JOIN catalog.current_offers USING (project_id)"""
+        )
+        return {
+            project_id: {"closing_count": count, "proceeds_minor": proceeds}
+            for project_id, count, proceeds in rows
+        }
+
+
 def public_reporting(
     db: sqlite3.Connection, repository: OfferRepository, project_id: str
 ) -> tuple[Record, int]:
     if not repository.has_project(project_id):
         return {"error": "Project not found."}, 404
-    archived = [
-        json.loads(row[0])
-        for row in db.execute(
-            "SELECT summary FROM practice_closings WHERE project_id=? ORDER BY version",
-            (project_id,),
-        )
-    ]
+    close = db.execute(
+        f"SELECT proceeds_minor FROM ({CLOSING_TOTALS}) WHERE project_id=?", (project_id,)
+    ).fetchone()
     committed, withdrawn = db.execute(
         """SELECT COALESCE(SUM(r.amount_minor), 0),
                   COALESCE(SUM(CASE WHEN w.reference IS NOT NULL THEN r.amount_minor END), 0)
@@ -243,7 +269,7 @@ def public_reporting(
         "has_offer": repository.offer(project_id) is not None,
         "committed_minor": committed,
         "withdrawn_minor": withdrawn,
-        "proceeds_minor": sum(x["proceeds_minor"] for x in archived),
+        "proceeds_minor": close[0] if close else 0,
         "issued_units": units,
         "notices": _notices(db, project_id),
         "complaints": CONTACT,

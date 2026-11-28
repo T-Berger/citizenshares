@@ -144,6 +144,12 @@ def create_app(
         demo = handle_offer_demo(request, repository)
         if demo is not None:
             return demo
+        if path == "/api/v1/practice/project-proceeds":
+            try:
+                totals = practice_reporting.directory_proceeds(account_database_path(), repository)
+            except (OSError, sqlite3.Error):
+                return json_response({"error": "Practice closing totals are unavailable."}, 503)
+            return json_response({"currency": "EUR", "projects": totals})
         if match := re.fullmatch(r"/api/v1/projects/([\w-]+)/reporting", path):
             with account_database() as db:
                 db.execute("BEGIN")
@@ -175,6 +181,11 @@ def create_app(
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":
             projects = repository.projects()
+            for entry in projects:
+                if entry.get("source") == "concept" and (
+                    milestones := profiles.get(entry["id"], {}).get("milestones")
+                ):
+                    entry["next_step"] = milestones[0]
             _add_appeal_links(projects)
             return json_response(projects)
         if path == "/api/v1/offers":

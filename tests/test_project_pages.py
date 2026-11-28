@@ -144,6 +144,8 @@ def test_every_catalog_project_has_a_public_profile(
         for field in ("purpose", "operations", "benefit", "risk", "metric", "participation"):
             assert isinstance(profile[field], str) and profile[field].strip()
         assert len(profile["milestones"]) == len(set(profile["milestones"])) == 3
+        if project["source"] == "concept":
+            assert project["next_step"] == profile["milestones"][0]
         records = [data]
         if "offer_version" in project:
             offer = client.get("/api/v1" + path + "/offer").get_json()

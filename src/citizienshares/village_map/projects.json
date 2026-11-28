@@ -368,6 +368,12 @@
   },
   {
     "id": "exelby-green-dragon",
+    "reported_investment": {
+      "amount_minor": 25000000,
+      "currency": "GBP",
+      "label": "Community shares sold",
+      "source_url": "https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2024/04/Business-Plan-2024-F.pdf#page=6"
+    },
     "name": "Exelby Green Dragon community pub",
     "village": "Exelby",
     "region": "North Yorkshire",
@@ -395,6 +401,13 @@
   },
   {
     "id": "lesbury-community-shop",
+    "reported_investment": {
+      "amount_minor": 4430000,
+      "currency": "GBP",
+      "label": "Community shares sold",
+      "source_url": "https://lesburyshop.co.uk/share-offer/",
+      "as_of": "2023-04-24"
+    },
     "name": "Lesbury Community Shop",
     "village": "Lesbury",
     "region": "Northumberland",
@@ -499,6 +512,13 @@
   },
   {
     "id": "selestat-centrales-villageoises",
+    "reported_investment": {
+      "amount_minor": 1060000,
+      "currency": "EUR",
+      "label": "Founding share capital",
+      "source_url": "https://www.centralsace.centralesvillageoises.fr/sites/centralsace.centralesvillageoises.dir/files/public/Statuts_web_noir.pdf",
+      "as_of": "2019-03-28"
+    },
     "name": "Centrales Villageoises d’Alsace Centrale",
     "village": "Sélestat",
     "region": "Grand Est",
@@ -527,6 +547,12 @@
   },
   {
     "id": "figeac-enr",
+    "reported_investment": {
+      "amount_minor": 1580200,
+      "currency": "EUR",
+      "label": "Local crowdfunding raised",
+      "source_url": "https://www.figeacteurs.fr/wp-content/uploads/2021/09/2020-Rapport-dactivite-figeacteurs.pdf#page=20"
+    },
     "name": "Figeac EnR – La Cormière solar roof",
     "village": "Béduer",
     "region": "Occitanie",
@@ -555,6 +581,12 @@
   },
   {
     "id": "beganne-begawatts",
+    "reported_investment": {
+      "amount_minor": 140000000,
+      "currency": "EUR",
+      "label": "Investment club share capital",
+      "source_url": "https://energie-partagee.org/projets/begawatts/"
+    },
     "name": "Bégawatts citizen wind farm",
     "village": "Béganne",
     "region": "Bretagne",
@@ -581,6 +613,12 @@
   },
   {
     "id": "grand-gueret-solar",
+    "reported_investment": {
+      "amount_minor": 20000000,
+      "currency": "EUR",
+      "label": "Regional loans raised",
+      "source_url": "https://lendosphere.com/les-projets/participez-au-financement-de-la-centrale-photovolta"
+    },
     "village": "Guéret",
     "region": "Nouvelle-Aquitaine",
     "country": "France",
@@ -607,6 +645,13 @@
   },
   {
     "id": "hennebont-ping-center-solar",
+    "reported_investment": {
+      "amount_minor": 745000,
+      "currency": "EUR",
+      "label": "Local bond subscriptions",
+      "source_url": "https://lendosphere.com/les-projets/toiture-solaire-du-ping-center-de",
+      "as_of": "2026-11-28"
+    },
     "village": "Hennebont",
     "region": "Bretagne",
     "country": "France",
@@ -633,6 +678,12 @@
   },
   {
     "id": "montbizot-agrimontbigaz",
+    "reported_investment": {
+      "amount_minor": 40000000,
+      "currency": "EUR",
+      "label": "Convertible bonds subscribed",
+      "source_url": "https://lendosphere.com/les-projets/unite-de-methanisation-agrimontbigaz"
+    },
     "village": "Montbizot",
     "region": "Pays de la Loire",
     "country": "France",
@@ -795,6 +846,12 @@
   },
   {
     "id": "etrechy-juine-et-renarde-solar",
+    "reported_investment": {
+      "amount_minor": 15779500,
+      "currency": "EUR",
+      "label": "Énergie Partagée investment",
+      "source_url": "https://energie-partagee.org/projets/parc-solaire-au-sol-enr-juine-et-renarde-etrechy/"
+    },
     "name": "EnR Juine et Renarde solar park",
     "village": "Étréchy",
     "region": "Île-de-France",
@@ -899,6 +956,12 @@
   },
   {
     "id": "sainte-rose-wind-farm",
+    "reported_investment": {
+      "amount_minor": 50000000,
+      "currency": "EUR",
+      "label": "Loans raised",
+      "source_url": "https://lendosphere.com/les-projets/parc-eolien-de-sainte-rose-en-guadeloupe"
+    },
     "village": "Sainte-Rose",
     "region": "Guadeloupe",
     "country": "France",
@@ -953,6 +1016,12 @@
   },
   {
     "id": "saint-paul-cambaie-solar",
+    "reported_investment": {
+      "amount_minor": 21010000,
+      "currency": "EUR",
+      "label": "Réunion share subscriptions",
+      "source_url": "https://lendosphere.com/les-projets/centrale-solaire-au-sol-de-cambaie-a-la-reunion"
+    },
     "village": "Saint-Paul",
     "region": "La Réunion",
     "country": "France",
@@ -1085,6 +1154,12 @@
   },
   {
     "id": "massiac-moulin-grand-hydro",
+    "reported_investment": {
+      "amount_minor": 130000000,
+      "currency": "EUR",
+      "label": "Bonds subscribed",
+      "source_url": "https://lendosphere.com/les-projets/centrale-hydraulique-du-moulin-grand-a-massiac"
+    },
     "name": "Moulin Grand hydropower station",
     "village": "Massiac",
     "region": "Auvergne-Rhône-Alpes",
@@ -1217,6 +1292,12 @@
   },
   {
     "id": "bessac-solar-park",
+    "reported_investment": {
+      "amount_minor": 28000000,
+      "currency": "EUR",
+      "label": "Regional bond subscriptions",
+      "source_url": "https://lendosphere.com/les-projets/centrale-solaire-de-bessac-en-charente"
+    },
     "name": "Bessac railway-land solar park",
     "village": "Bessac",
     "region": "Nouvelle-Aquitaine",
