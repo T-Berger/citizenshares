@@ -25,6 +25,10 @@ directory-investment.js
 donate.css
 donate.html
 donate.js
+feature-gifs/enable-project-gifts.gif
+feature-gifs/mollie-test-checkout.gif
+feature-gifs/project-practice-gift.gif
+feature-gifs/publish-project-offer.gif
 guide-sources.js
 guide.css
 guide.html
