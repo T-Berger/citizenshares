@@ -8,8 +8,8 @@ The [map catalog](../../src/citizienshares/village_map/projects.json) groups six
 | Retail | Village grocery, café and bakery, merchant premises to rent |
 | Farm/Agricultural | Community greenhouse, local farm |
 | Marine/Maritime | Boat repair workshop |
-| Logistics | Shared bikes and cars, warehouse |
-| Monetized Parking | Paid parking |
+| Logistics | Shared bikes and cars, warehouse, cold storage |
+| Monetized Parking | Paid parking, cycle lockers |
 | Social/Events | Shared workshop, community broadband for venues, events and households, events hall |
 
 ## Offer examples

@@ -189,6 +189,10 @@ class OfferRepository:
                 if "offer_version" in project and not positive_integer(project["offer_version"]):
                     raise ValueError(f"Invalid offer_version for {project_id}")
                 current_version = project.pop("offer_version", 0)
+                if project.get("source") == "public_reference" and (
+                    current_version or project_id in organizer_projects
+                ):
+                    raise ValueError(f"Public reference {project_id} cannot publish an offer")
                 db.execute(
                     """INSERT INTO projects (project_id, position, publishes_offer, record)
                        VALUES (?, ?, ?, ?)
@@ -334,6 +338,7 @@ class OfferRepository:
         with closing(sqlite3.connect(self.database)) as db:
             rows = db.execute("""
                 SELECT p.record FROM projects p WHERE p.position IS NOT NULL
+                AND json_extract(p.record, '$.source') IS NOT 'public_reference'
                 AND NOT EXISTS (SELECT 1 FROM offer_versions v WHERE v.project_id = p.project_id)
                 ORDER BY p.position, p.project_id
             """)
@@ -351,13 +356,16 @@ class OfferRepository:
             ).fetchone()
             if row is None:
                 raise ValueError("Choose a project from the current village directory.")
+            project = json.loads(row[0])
+            if project.get("source") == "public_reference":
+                raise ValueError("This project is a public reference and cannot publish an offer.")
             if row[1]:
                 raise OfferConflictError("This project already has a published offer version.")
             fields = (*TEXT_FIELDS, *INTEGER_FIELDS, "published_on", "closes_on", "milestones")
             record: Record = {field: terms.get(field) for field in fields}
             record.update(
                 project_id=project_id,
-                project_name=json.loads(row[0]).get("name"),
+                project_name=project.get("name"),
                 offer_id=f"{project_id}-offer",
                 currency="EUR",
                 version=1,

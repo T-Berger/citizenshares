@@ -40,6 +40,7 @@ function makeNode(tag, className, text) {
 function createFundingPanel(project) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
+  const reference = project.source === "public_reference";
   const hero = makeNode("header", "popup-hero", "");
   const category = project.category.split("-")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -52,12 +53,24 @@ function createFundingPanel(project) {
       layers.get(project.id)?.getElement()?.focus({ preventScroll: true });
     }
   });
+  const status = reference ? "Documented project · no CitizenShares offer" :
+    project.offer_version ? "share offer" : "project idea";
   hero.append(
-    makeNode("span", "popup-eyebrow", category + (project.offer_version ? " · share offer" : " · project idea")),
+    makeNode("span", "popup-eyebrow", category + " · " + status),
     makeNode("h3", "popup-title", project.name),
     location
   );
   popup.append(hero, makeNode("p", "popup-summary", project.detail));
+
+  const links = makeNode("div", "popup-project-links", "");
+  addProjectLinks(links, project);
+  const cardLink = makeNode("a", "offer-link", "Show project card");
+  cardLink.href = "#card-" + project.id;
+  links.append(cardLink);
+  if (reference) {
+    popup.append(links);
+    return popup;
+  }
 
   const choices = makeNode("div", "funding-choices", "");
   choices.setAttribute("role", "group");
@@ -100,11 +113,6 @@ function createFundingPanel(project) {
   choices.append(shares, giving);
   setRoute(true);
 
-  const links = makeNode("div", "popup-project-links", "");
-  addProjectLinks(links, project);
-  const cardLink = makeNode("a", "offer-link", "Show project card");
-  cardLink.href = "#card-" + project.id;
-  links.append(cardLink);
   const ideasLink = makeNode("a", "popup-ideas-link", "Suggest an idea ↗");
   ideasLink.href = "https://github.com/T-Berger/citizenshares/issues/new";
   ideasLink.target = "_blank";
@@ -116,11 +124,13 @@ function createFundingPanel(project) {
 
 function addProjectLinks(container, project) {
   const path = "/projects/" + encodeURIComponent(project.id);
-  const detailLink = makeNode("a", "offer-link", "View project details");
+  const reference = project.source === "public_reference";
+  const label = reference ? "View project and source" : "View project details";
+  const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
-  detailLink.setAttribute("aria-label", "View project details for " + project.name);
+  detailLink.setAttribute("aria-label", label + " for " + project.name);
   container.append(detailLink);
-  if (project.offer_version) {
+  if (!reference && project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
     offerLink.href = path + "/offer?version=" + project.offer_version;
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
@@ -204,7 +214,8 @@ function createCard(project, category) {
   art.append(icon(document.getElementById("icon-" + category.id) ? category.id : "pin"));
   const topline = makeNode("div", "card-topline", "");
   const stage = makeNode("span", "card-stage", project.offer_version ? "Example offer" :
-    project.source === "resident" ? "Resident proposal" : "Example proposal");
+    project.source === "resident" ? "Resident proposal" :
+    project.source === "public_reference" ? "Documented project · no CitizenShares offer" : "Example proposal");
   const bookmark = makeNode("button", "card-save", "");
   bookmark.type = "button";
   bookmark.append(icon("bookmark"));
@@ -361,7 +372,8 @@ function selectProject(id, refit = true) {
   const layer = layers.get(id);
   if (refit && layer && mapElement.clientWidth) {
     const bounds = L.featureGroup([layer]).getBounds();
-    map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17, animate: false });
+    const maxZoom = cards.get(id).project.source === "public_reference" ? 13 : 17;
+    map.fitBounds(bounds, { padding: [45, 45], maxZoom, animate: false });
     layer.openPopup();
   } else if (refit) {
     fitVisible();
@@ -674,9 +686,10 @@ async function start() {
 
   setUpCategories(categories);
   const categoryById = new Map(categories.map(category => [category.id, category]));
-  // Begin with one project per sector so the first row shows the range of village proposals.
+  // Surface a project from each village before the rest of the category listings.
+  const firstInVillage = [...villages].map(village => projects.find(project => project.village === village));
   const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
-  recommended = [...new Set([...firstInCategory, ...projects])];
+  recommended = [...new Set([...firstInVillage, ...firstInCategory, ...projects])];
   for (const project of recommended) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();

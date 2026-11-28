@@ -36,12 +36,15 @@
       <figure class="project-map" id="location" hidden>
         <div id="project-map" tabindex="0" role="region" aria-label="Project location. Use arrow keys to pan and plus or minus to zoom."></div>
         <p id="location-status" role="status" hidden></p>
-        <figcaption><strong id="geometry-label"></strong><span id="project-village"></span></figcaption>
+        <figcaption><strong id="geometry-label"></strong><span id="project-village"></span><span id="location-note" hidden></span></figcaption>
       </figure>
     </div>
     <noscript><p>Enable JavaScript to explore this project or <a href="/#map">return to the village map</a>.</p></noscript>
     <div id="project-content" hidden>
       <div id="project-story" class="project-story">
+        <section id="project-source" aria-labelledby="source-title" hidden>
+          <h2 id="source-title">What the source records</h2><p id="source-fact"></p><p id="source-citation"></p>
+        </section>
         <section aria-labelledby="operations-title"><h2 id="operations-title">How it would work</h2><p id="operations"></p></section>
         <section aria-labelledby="benefit-title"><h2 id="benefit-title">Community benefit</h2><p id="benefit"></p></section>
         <section aria-labelledby="risk-title"><h2 id="risk-title">Main risk</h2><p id="risk"></p></section>

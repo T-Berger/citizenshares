@@ -174,5 +174,159 @@
     "shape": "Proposed hall site",
     "detail": "A resident-owned venue would hire out its hall to clubs, families and performers. A busy summer might still leave too little income to heat and staff the hall through winter.",
     "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
+  },
+  {
+    "id": "cloughjordan-community-farm",
+    "village": "Cloughjordan",
+    "region": "County Tipperary",
+    "category": "agriculture",
+    "name": "Cloughjordan Community Farm",
+    "shape": "Village location (approximate)",
+    "detail": "Members help pay for growing vegetables and herbs through a monthly fee. The farm delivers the harvest to a collection point in the ecovillage twice a week.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -8.0392,
+        52.9429
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Cloughjordan Community Farm",
+      "title": "Membership",
+      "url": "https://cloughjordancommunityfarm.ie/membership/",
+      "fact": "The farm describes how monthly membership fees contribute to wages and running costs. Its members pick up produce in Cloughjordan Ecovillage.",
+      "location_note": "The pin marks the village of Cloughjordan in County Tipperary, Ireland. See the farm’s website for collection arrangements."
+    }
+  },
+  {
+    "id": "farchant-village-shop",
+    "village": "Farchant",
+    "region": "Bavaria",
+    "category": "retail",
+    "name": "Farchant village shop",
+    "shape": "Village location (approximate)",
+    "detail": "Local people founded Dorfladen Farchant in 2013 after the village lost its last grocer. The shop sells daily essentials and its café corner doubles as a meeting place.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        11.1128,
+        47.5307
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Dorfladen Farchant",
+      "title": "Der Dorfladen",
+      "url": "https://dorfladen-farchant.de/der-dorfladen/",
+      "fact": "The shop traces its origins to the closure of the previous grocer in 2007. Its account describes how regional suppliers and the café corner fit into the business.",
+      "location_note": "The pin marks the village of Farchant in Bavaria, Germany. The operator publishes the shop address on its website."
+    }
+  },
+  {
+    "id": "barlissen-village-heat",
+    "village": "Barlissen",
+    "region": "Lower Saxony",
+    "category": "energy",
+    "name": "Barlissen village heat network",
+    "shape": "Village location (approximate)",
+    "detail": "A village heat network supplies cooperative members in Barlissen. The municipal project record describes a biogas plant, a combined heat and power unit and a wood-fired boiler for peak demand.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        9.8164,
+        51.4369
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Samtgemeinde Dransfeld",
+      "title": "Bioenergiedorf Barlissen eG i.G.",
+      "url": "https://www.dransfeld.de/verzeichnis/visitenkarte.php?mandat=207845",
+      "fact": "The municipal account distinguishes the cooperative’s village heat network from the generating plant, which it says was leased to an energy operator in May 2016.",
+      "location_note": "The pin marks the village of Barlissen in Lower Saxony, Germany. It indicates the community served by the network."
+    }
+  },
+  {
+    "id": "exelby-green-dragon",
+    "name": "Exelby Green Dragon community pub",
+    "village": "Exelby",
+    "region": "North Yorkshire",
+    "category": "social-events",
+    "source": "public_reference",
+    "shape": "Village location (approximate)",
+    "detail": "In 2018, a North Yorkshire society invited residents to buy shares to purchase and refurbish the village pub.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -1.552,
+        54.277
+      ]
+    },
+    "source_note": {
+      "publisher": "Exelby Green Dragon Community Pub Ltd",
+      "title": "Community share prospectus, July 2018 (PDF)",
+      "url": "https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2018/06/Share-Prospectus.pdf",
+      "fact": "The 2018 prospectus set a shareholder funding target of at least £300,000, with shares priced at £500 each. It advertised an offer period from 2 July to 31 August 2018.",
+      "location_note": "The marker shows the village of Exelby in North Yorkshire, England."
+    }
+  },
+  {
+    "id": "lesbury-community-shop",
+    "name": "Lesbury Community Shop",
+    "village": "Lesbury",
+    "region": "Northumberland",
+    "category": "retail",
+    "source": "public_reference",
+    "shape": "Village location (approximate)",
+    "detail": "A community share issue helped residents of Lesbury in Northumberland raise the money to reopen their village shop.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -1.629,
+        55.398
+      ]
+    },
+    "source_note": {
+      "publisher": "Lesbury Community Shop",
+      "title": "Share offer archive and campaign result",
+      "url": "https://lesburyshop.co.uk/share-offer/",
+      "fact": "The shop reports that its offer closed on 24 April 2023 with 140 shareholders purchasing 44,300 shares. The society said it had raised enough to reopen the shop.",
+      "location_note": "The marker shows the village of Lesbury in Northumberland, England."
+    }
+  },
+  {
+    "id": "orchard-lane-cold-store",
+    "village": "Cloughjordan",
+    "region": "County Tipperary",
+    "category": "logistics",
+    "offer_version": 1,
+    "name": "Orchard Lane cold store",
+    "shape": "Illustrative village location",
+    "detail": "A fictional growers’ company would rent chilled pallet spaces to small producers. Its income would depend on bookings through the quieter winter months.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -8.0375,
+        52.944
+      ]
+    }
+  },
+  {
+    "id": "valley-cycle-lockers",
+    "village": "Farchant",
+    "region": "Bavaria",
+    "category": "parking",
+    "offer_version": 1,
+    "name": "Valley cycle lockers",
+    "shape": "Illustrative village location",
+    "detail": "This practice project models secure cycle parking. Residents could hire a locker by the month, with a few bays kept for day visitors.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        11.115,
+        47.5314
+      ]
+    }
   }
 ]

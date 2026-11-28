@@ -19,7 +19,7 @@ uv run --locked citizenshares serve
 
 Open the URL printed in the terminal. Search for **Village grocery** or select **Retail** to find the shop in both the results and the map. Its card opens the project profile and dated share terms. Choose **Compare offers** to see the shop and Mill roof solar side by side. Both current offers start at one share. A grocery share costs €20 and a solar share costs €25. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
-To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to see all three businesses together. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
+To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to choose up to three businesses side by side. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
 
 ## Three-minute hackathon demo
 
@@ -59,19 +59,23 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 [Open the live project map](https://citizenshares-production.up.railway.app/#map).
 
-The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village or project name to filter both the map and list. **Clear search** removes the search and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The directory includes fictional practice projects, proposals from residents and documented projects in Germany, Ireland and England. Choose one of the seven categories and search by village or project name to filter both the map and list. **Clear search** removes the search and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+
+In Lesbury, the shop records that 140 shareholders bought 44,300 shares in its 2023 campaign. In Exelby, the pub’s 2018 prospectus sets out the price and target of its historical offer. Cloughjordan Community Farm, Dorfladen Farchant and the Barlissen heat network show three other ways to run village services. Each profile links back to the operator or municipality. [Lesbury share offer archive](https://lesburyshop.co.uk/share-offer/) · [Exelby share prospectus](https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2018/06/Share-Prospectus.pdf)
+
+For a practice investment, try the fictional cycle lockers in Farchant at €12 per share or the fictional cold store in Cloughjordan at €40. Both use the account receipt flow. [Cycle locker terms](src/citizienshares/offers/valley-cycle-lockers/1.json) · [Cold store terms](src/citizienshares/offers/orchard-lane-cold-store/1.json)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
-Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by village or project name filters the directory and refits the map to matching projects without opening a popup. Submitting a search opens the map view at those results.
+Reference pins link to a profile with the publisher, source and approximate village location. Pins for illustrative projects explain possible routes for community shares and separate charitable giving. No payment is taken from the map. Searching by village or project name filters the directory and refits the map to matching projects without opening a popup. Submitting a search opens the map view at those results.
 
 To browse by location, choose **Map**, pan or zoom, then select **Search this area**. The area works alongside the project type, offer stage and budget filters. Use **Clear map area** to return to all locations matching those filters.
 
 ## Explore a proposal and save it
 
-Open **View project details** from any directory entry or map pin. Each of the 16 profiles describes the business, its proposed site or service area, the local benefit, its main risk, three milestones and how residents could help. For example, the greenhouse profile explains what local kitchens could buy and what the growers would need to check before planting. [Community greenhouse](http://127.0.0.1:8000/projects/community-greenhouse)
+Open **View project details** from any directory entry or map pin. Each illustrative profile describes the business, its proposed site or service area, the local benefit, its main risk, three milestones and how residents could help. For example, the greenhouse profile explains what local kitchens could buy and what the growers would need to check before planting. [Community greenhouse](http://127.0.0.1:8000/projects/community-greenhouse)
 
 Choose **Sign in to save project** and create an account with a username and password. You return to the project with it already saved. Open **My account** to revisit or remove saved projects, change your password or sign out. Project pages can also be read without signing in. [My account](http://127.0.0.1:8000/account) · [Account storage and settings](docs/running-locally.md#resident-accounts)
 
