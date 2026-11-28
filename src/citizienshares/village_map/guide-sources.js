@@ -4,6 +4,7 @@ const officialOrigins = new Set([
   "https://www.edpb.europa.eu",
   "https://www.esma.europa.eu",
   "https://www.economie.gouv.fr",
+  "https://www.legifrance.gouv.fr",
   "https://entreprendre.service-public.gouv.fr",
   "https://www.amf-france.org",
   "https://verwaltung.bund.de",

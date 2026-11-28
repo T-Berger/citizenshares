@@ -14,6 +14,13 @@ class Task(NamedTuple):
 
 
 _SETUP = {
+    "scic": Task(
+        "Convene the prospective founding members of the French cooperative.",
+        "Project organizer",
+        "Prepare a role list covering beneficiaries, employees or eligible producers, "
+        "and a third member category. Record the contribution each group proposes.",
+        "Estimate the time to confirm each group's participation and review the draft statutes.",
+    ),
     "project_plan": Task(
         "Prepare a project brief and agree who can authorize the first expense.",
         "Project organizer",

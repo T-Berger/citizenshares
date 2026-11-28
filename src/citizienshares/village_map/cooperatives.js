@@ -2,6 +2,7 @@ const byId = id => document.getElementById("coop-" + id);
 const api = "/api/v1/account/cooperatives";
 const statusNames = { planning: "Planning", active: "Active", paused: "Paused", completed: "Completed" };
 const roleNames = { manager: "Manager", shareholder: "Shareholder" };
+const stepStatuses = { open: "Open", working: "In progress", blocked: "Blocked", done: "Done" };
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 let workspaceOwner = null;
@@ -54,7 +55,7 @@ function showGuest() {
   detail = null;
   projects = [];
   resetForms();
-  for (const id of ["projects", "updates", "members", "org", "project-title", "milestone", "description"]) {
+  for (const id of ["projects", "updates", "members", "org", "project-title", "milestone", "description", "formation-steps", "formation-progress"]) {
     byId(id).replaceChildren();
   }
   showPanel(null);
@@ -75,6 +76,7 @@ async function request(path = "", method = "GET", body) {
   if (response.ok) return result;
   const error = new Error(result.error || "The workspace request failed. Please try again.");
   error.status = response.status;
+  error.currentStep = result.current_step;
   throw error;
 }
 
@@ -190,6 +192,96 @@ function drawAccess() {
   }));
 }
 
+function formationCount() {
+  const steps = detail.formation?.steps || [];
+  byId("formation-progress").textContent = steps.length
+    ? steps.filter(step => step.status === "done").length + " of " + steps.length + " steps done."
+    : "";
+}
+
+function showRecordedStep(row, step) {
+  const status = row.querySelector(".coop-step-status");
+  status.textContent = stepStatuses[step.status];
+  status.dataset.status = step.status;
+  for (const field of row.querySelectorAll("[data-field]")) field.textContent = step[field.dataset.field];
+  row.querySelector("[data-saved-note]").hidden = row.querySelector('[data-field="note"]').hidden = !step.note;
+}
+
+function formationStep(step, project) {
+  const row = byId("formation-step").content.firstElementChild.cloneNode(true);
+  row.querySelector(".coop-step-title").textContent = step.title;
+  showRecordedStep(row, step);
+  const form = row.querySelector("form");
+  if (project.role !== "manager") {
+    form.remove();
+    return row;
+  }
+  const status = form.elements.namedItem("status");
+  status.id = "coop-step-status-" + step.id;
+  form.querySelector(".coop-step-select-label").htmlFor = status.id;
+  for (const [value, label] of Object.entries(stepStatuses)) status.add(new Option(label, value));
+  status.value = step.status;
+  const note = form.elements.namedItem("note");
+  note.value = step.note;
+  const hint = form.querySelector(".coop-step-hint");
+  hint.id = "coop-step-hint-" + step.id;
+  note.setAttribute("aria-describedby", hint.id);
+  function noteHint() {
+    note.required = ["done", "blocked"].includes(status.value);
+    const guidance = {
+      done: "Enter a brief reference to the evidence reviewed.",
+      blocked: "Describe the obstacle and which role can resolve it.",
+    };
+    hint.textContent = (guidance[status.value] || "You can leave a short note for the next person.")
+      + " Project members can read it. Keep names and original records in restricted storage.";
+  }
+  noteHint();
+  status.addEventListener("change", noteHint);
+  let revision = step.revision;
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    mutate(async () => {
+      const version = readVersion;
+      const values = { ...readFields(form), revision };
+      const path = projectPath(project.id) + "/formation/" + encodeURIComponent(step.id);
+      try {
+        const result = await request(path, "PUT", values);
+        if (version !== readVersion) return;
+        detail.formation = result.formation;
+        const saved = result.formation.steps.find(item => item.id === step.id);
+        const updated = formationStep(saved, project);
+        updated.querySelector("details").open = true;
+        row.replaceWith(updated);
+        formationCount();
+        updated.querySelector("summary").focus();
+        notify(saved.title + " saved.");
+      } catch (error) {
+        if (version !== readVersion) return;
+        if (error.status !== 409 || error.currentStep?.id !== step.id) throw error;
+        const current = error.currentStep;
+        detail.formation.steps = detail.formation.steps.map(item => item.id === step.id ? current : item);
+        revision = current.revision;
+        showRecordedStep(row, current);
+        formationCount();
+        const warning = form.querySelector(".coop-step-conflict");
+        warning.hidden = false;
+        warning.textContent = "Another edit was saved. Review the current status and handoff note above, then save your changes again.";
+      }
+    });
+  });
+  return row;
+}
+
+function drawFormation() {
+  const { formation, project } = detail;
+  const manager = project.role === "manager";
+  byId("formation").hidden = !formation && !manager;
+  byId("formation-offer").hidden = Boolean(formation) || !manager;
+  byId("formation-access").hidden = !formation;
+  byId("formation-steps").replaceChildren(...(formation?.steps || []).map(step => formationStep(step, project)));
+  formationCount();
+}
+
 function drawProject() {
   const project = detail.project;
   const manager = project.role === "manager";
@@ -198,11 +290,12 @@ function drawProject() {
   byId("description").textContent = project.description;
   byId("description").hidden = !project.description;
   byId("status").textContent = statusNames[project.status];
-  byId("role").textContent = roleNames[project.role];
+  byId("role").textContent = detail.formation && !manager ? "Project participant" : roleNames[project.role];
   byId("milestone").textContent = project.next_milestone || "No milestone set";
   byId("edit").hidden = byId("compose").hidden = byId("access").hidden = !manager;
   byId("updates").replaceChildren(...detail.updates.map(drawUpdate));
   byId("no-updates").hidden = detail.updates.length > 0;
+  drawFormation();
   if (manager) drawAccess();
   showPanel("detail");
 }
@@ -332,6 +425,15 @@ async function selectSaved(project, message) {
 }
 
 byId("retry").addEventListener("click", load);
+byId("formation-start").addEventListener("click", () => mutate(async () => {
+  const version = readVersion;
+  const result = await request(projectPath() + "/formation", "POST", {});
+  if (version !== readVersion) return;
+  detail.formation = result.formation;
+  drawFormation();
+  byId("formation-title").focus();
+  notify("Formation checklist started.");
+}));
 byId("create").addEventListener("click", () => openForm("editor"));
 byId("edit").addEventListener("click", () => openForm("editor", detail.project));
 byId("join").addEventListener("click", () => openForm("join-panel"));

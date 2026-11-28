@@ -1,6 +1,23 @@
 # A first EU village share offer
 
-**Illustrative pilot.** A village rooftop-solar company builds and operates panels, sells electricity and raises capital by issuing one class of ordinary voting shares. A resident owns part of the company. Dividends depend on distributable profits and a decision to pay them. Residents could lose their entire investment or be unable to sell. France is a candidate for this example. Selection of a country, issuer and regulated partner remains open.
+**Illustrative pilot.** The practice offer models a village rooftop-solar company issuing one class of ordinary voting shares. The company sells electricity. Dividends depend on distributable profits and a decision to pay them. Residents could lose their entire investment or be unable to sell. France is the working jurisdiction for the cooperative formation exercise below. A real issuer, territory for the offer and regulated partner still need a decision.
+
+## Form a one-member, one-vote solar SCIC
+
+Start with four entries in the founding group's brief. A role or proposed organization is enough for the first meeting.
+
+| Information to bring | Decision it unlocks |
+| --- | --- |
+| Commune, proposed roof, who controls it and whether discussions have started | The organizer can ask the roof owner about access and identify the next decision on the site. |
+| Who would regularly benefit, what they would receive, and who would buy or use the electricity | Founders can explain the collective benefit and invite a qualifying beneficiary to join. |
+| Whether there would be employees and, if there are none, who would produce the cooperative’s goods or services | The founding group can identify the required employee or producer category. |
+| A third category willing to contribute, and who will convene the first meeting | The organizer can invite the missing group and hand a role list to the founders. |
+
+Prospective members confirm their own participation. The founders describe the project's social utility and draft rules for member admission, withdrawal and decisions. This working example uses a single assembly with one vote per admitted member regardless of shares held. The three or more membership categories can vote together. [Member categories](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000045214234) · [Voting rules](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000025559897) · [SCIC social purpose](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000031400959)
+
+Before adopting statutes, ask French counsel to check the proposed legal form (SAS, SARL or SA) against the intended offer of cooperative shares and the residents it would reach. Once the founders settle the form, follow its incorporation checklist to document their capital, adopt the statutes, appoint the officer and publish the formation notice. The legal representative or authorized filer submits the application through the guichet unique and records the registration evidence after acceptance. Hand that evidence to the issuer reviewer for the separate live offer decision. [SCIC legal forms](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000029321359) · [Renewable energy participation](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047302197) · [Company registration](https://entreprendre.service-public.gouv.fr/vosdroits/F35934?lang=en) · [Launch decision record](pilot-launch-decision.md)
+
+To track these handoffs in the app, sign in to **Cooperative workspace**, create or select a private project, and start the French solar SCIC checklist. The manager records a status and a short reference or blocker. Invited participants can read the same checklist. Keep signed statutes, mandates and individual records in the founders’ restricted file.
 
 ## Who can offer the shares?
 

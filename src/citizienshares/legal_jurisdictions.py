@@ -274,6 +274,23 @@ def topics_for(code: str) -> dict[str, LegalTopic]:
 
     if code == "france":
         topics["entity"] = _topic("entity", _FR_COMPANY)
+        topics["scic"] = LegalTopic(
+            title="Form the founding group for a French SCIC",
+            organizer=(
+                "Identify the regular beneficiaries, employees (or producers if the cooperative "
+                "has no employees), and a third group of contributing members. Ask what each "
+                "will contribute and who is willing to join. Bring this list to the founders."
+            ),
+            founder=(
+                "Ask the organizer which member categories are represented, who can admit "
+                "members and who will maintain the membership record. Review the proposed "
+                "voting rules and any public fundraising route with French counsel."
+            ),
+            question="Which groups will join, and will all members vote in one assembly?",
+            source_label="French cooperative law on SCIC member categories",
+            source_url="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000045214234",
+            keywords=("scic", "one member one vote", "voting colleges", "member categories"),
+        )
     elif code == "germany":
         topics["entity"] = _topic("entity", _DE_BUSINESS, keywords=("gewerbeamt",))
         topics["donations"] = _topic(

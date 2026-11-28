@@ -2,6 +2,8 @@
 
 **Recorded example decision — HOLD.** Mill roof solar demonstrates a fictional investment. The team has yet to select an actual issuer, jurisdiction, provider or legally recognized register. No authorized person has signed a live launch decision. The optional charity uses a fictional recipient and simulated capabilities.
 
+The founding group can use France as the working jurisdiction and explore one member, one vote for the solar cooperative. Bring the resulting registration and governance evidence into this decision file when an actual issuer is ready for review. [French SCIC formation workflow](eu-launch.md#form-a-one-member-one-vote-solar-scic)
+
 Use this document as a blank decision file for one proposed offer. Keep the filled copy, agreements, identities and evidence in access-controlled storage. The public repository contains only the template and example decision. For a local review on a trusted computer, open a terminal in the repository root and make a new private copy. The final command preserves an existing copy.
 
 ```sh

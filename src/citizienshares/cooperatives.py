@@ -7,6 +7,7 @@ import sqlite3
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from . import scic_workflow
 from .participation import Result
 
 SCHEMA = """
@@ -43,6 +44,7 @@ CREATE INDEX IF NOT EXISTS coop_replies_update ON coop_replies(update_id);
 ROUTE = re.compile(
     r"cooperatives(?:/(?P<redeem>redeem)|/(?P<project>[0-9a-f]{32})(?:"
     r"/(?P<updates>updates)(?:/(?P<update>[0-9a-f]{32})/replies)?"
+    r"|/(?P<formation>formation)(?:/(?P<step>[a-z-]{1,40}))?"
     r"|/(?P<invitations>invitations)|/(?P<members>members))?)?"
 )
 INVITE_LIFETIME = 7 * 24 * 60 * 60
@@ -68,6 +70,8 @@ WHERE (p.manager = :user OR EXISTS (
 def methods(route: re.Match[str]) -> tuple[str, ...]:
     if route["redeem"] or route["updates"]:
         return ("POST",)
+    if route["formation"]:
+        return ("PUT",) if route["step"] else ("POST",)
     if route["members"]:
         return ("DELETE",)
     if route["invitations"]:
@@ -125,7 +129,11 @@ def _details(db: sqlite3.Connection, project: sqlite3.Row, now: int) -> Result:
     ):
         reply = dict(row)
         updates[reply.pop("update_id")]["replies"].append(reply)
-    result: dict[str, object] = {"project": dict(project), "updates": list(updates.values())}
+    result: dict[str, object] = {
+        "project": dict(project),
+        "updates": list(updates.values()),
+        "formation": scic_workflow.details(db, project_id),
+    }
     if project["role"] == "manager":
         members = db.execute(
             """SELECT u.username FROM coop_members m JOIN users u ON u.id=m.user_id
@@ -260,6 +268,19 @@ def handle(
         return _details(db, project, now)
     if project["role"] != "manager" and not route["update"]:
         return {"error": "Only the project manager can make this change."}, 403
+    if route["formation"]:
+        if not route["step"]:
+            if data:
+                return {"error": "Expected an empty JSON object."}, 400
+            return scic_workflow.start(db, project_id)
+        revision = data.get("revision", 0)
+        fields = _fields(
+            {key: value for key, value in data.items() if key != "revision"},
+            {"status": (1, 7), "note": (0, 300)},
+        )
+        return scic_workflow.update(
+            db, project_id, route["step"], fields["status"], fields["note"], revision
+        )
     if route["updates"]:
         return _post(db, project, route["update"], data, user, now)
     if method == "PUT":
