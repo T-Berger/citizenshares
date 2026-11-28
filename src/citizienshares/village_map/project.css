@@ -145,3 +145,56 @@
 .reply-status:empty { display: none; }
 
 #decisions details p { overflow-wrap: anywhere; }
+
+#project-portfolio {
+  margin-top: clamp(1.2rem, 2.5vw, 2rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface);
+}
+.portfolio-heading p, .portfolio-gallery p, .portfolio-contract p {
+  margin-top: .4rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.portfolio-gallery {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: clamp(1rem, 2.2vw, 1.75rem);
+  margin-block: 1.5rem 2rem;
+}
+.portfolio-gallery figure { min-width: 0; margin: 0; }
+.portfolio-gallery a { display: block; border-radius: .65rem; }
+.portfolio-gallery img { display: block; width: 100%; height: clamp(9rem, 16vw, 13.5rem); object-fit: cover; border-radius: inherit; }
+.portfolio-gallery figcaption { padding-top: .85rem; }
+.portfolio-gallery h3, .portfolio-contract h3 { font-size: 1.1rem; color: var(--pine); }
+.portfolio-contract {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+.contract-download {
+  display: inline-block;
+  padding: .78rem 1.2rem;
+  border-radius: 2rem;
+  background: var(--pine);
+  color: white;
+  font-weight: 650;
+  text-decoration: none;
+}
+.contract-download:hover { text-decoration: underline; }
+#investor-profiles { margin-top: 1.25rem; border-top: 1px solid #c7d4c4; }
+#investor-profiles .investor-list { list-style: none; padding: 0; margin: .7rem 0 0; }
+#investor-profiles .investor-list li { padding: 0; margin: 0; border-bottom: 1px solid var(--border); }
+#investor-profiles summary { padding-block: .6rem; color: var(--pine); font-weight: 650; cursor: pointer; overflow-wrap: anywhere; }
+#investor-profiles .investor-profile { padding: 0 .5rem .8rem 1rem; }
+#investor-profiles a { color: var(--pine); text-underline-offset: .15em; }
+@media (max-width: 760px) {
+  .portfolio-gallery { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .portfolio-gallery img { height: auto; aspect-ratio: 16 / 10; }
+}

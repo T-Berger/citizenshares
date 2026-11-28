@@ -9,6 +9,13 @@ from . import practice_agreements, practice_register
 from .offer_repository import OfferRepository, Record, positive_integer
 from .practice_payments import IDENTIFIER
 
+VISIBILITY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS practice_public_investors (
+    project_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id),
+    PRIMARY KEY (project_id, user_id)
+);
+"""
+
 CONTACT = {"desk": "Village Funding Desk simulator", "email": "complaints@village-funding.example"}
 NOTICE_FIELDS = {
     "operating": {
@@ -214,20 +221,58 @@ def holdings(db: sqlite3.Connection, user_id: int) -> Record:
     return {"holdings": positions}
 
 
+def investor_visibility(db: sqlite3.Connection, user_id: int) -> Record:
+    rows = db.execute(
+        """WITH latest AS (
+               SELECT MAX(id) AS id FROM practice_receipts WHERE user_id=? GROUP BY project_id
+           )
+           SELECT r.project_id, r.project_name, v.user_id IS NOT NULL AS public
+           FROM latest JOIN practice_receipts r USING (id)
+           LEFT JOIN practice_public_investors v USING (project_id, user_id)
+           ORDER BY r.project_name COLLATE NOCASE, r.project_id""",
+        (user_id,),
+    )
+    return {"projects": [dict(row) | {"public": bool(row["public"])} for row in rows]}
+
+
+def set_investor_visibility(
+    db: sqlite3.Connection, user_id: int, project_id: str, data: dict[str, object]
+) -> tuple[Record, int]:
+    public = data.get("public")
+    if set(data) != {"public"} or not isinstance(public, bool):
+        return {"error": "Choose whether to share your username for this project."}, 400
+    if public:
+        receipt = db.execute(
+            "SELECT 1 FROM practice_receipts WHERE project_id=? AND user_id=? LIMIT 1",
+            (project_id, user_id),
+        ).fetchone()
+        if receipt is None:
+            return {"error": "Confirm a practice subscription to this project first."}, 409
+        db.execute(
+            "INSERT OR IGNORE INTO practice_public_investors(project_id, user_id) VALUES (?,?)",
+            (project_id, user_id),
+        )
+    else:
+        db.execute(
+            "DELETE FROM practice_public_investors WHERE project_id=? AND user_id=?",
+            (project_id, user_id),
+        )
+    return {"project_id": project_id, "public": public}, 200
+
+
 def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record]) -> Record:
-    committed = db.execute(
-        """SELECT COALESCE(SUM(r.amount_minor), 0)
-           FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
-           WHERE r.project_id=? AND r.offer_id=? AND r.version=? AND w.reference IS NULL
-             AND substr(r.confirmed_at, 1, 10) BETWEEN ? AND ?""",
-        (
-            terms["project_id"],
-            terms["offer_id"],
-            terms["version"],
-            terms["published_on"],
-            terms["closes_on"],
-        ),
-    ).fetchone()[0]
+    eligible = """FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
+                  WHERE r.project_id=? AND r.offer_id=? AND r.version=? AND w.reference IS NULL
+                    AND substr(r.confirmed_at, 1, 10) BETWEEN ? AND ?"""
+    edition = (
+        terms["project_id"],
+        terms["offer_id"],
+        terms["version"],
+        terms["published_on"],
+        terms["closes_on"],
+    )
+    committed = db.execute(f"SELECT COALESCE(SUM(r.amount_minor), 0) {eligible}", edition)
+    committed_minor = committed.fetchone()[0]
     current = next((row for row in archived if row["version"] == terms["version"]), None)
     today = datetime.now(UTC).date().isoformat()
     if current:
@@ -238,14 +283,35 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
         status = "awaiting_closing"
     else:
         status = "open"
+    investors = []
+    if status in {"open", "awaiting_closing", "successful"}:
+        args: tuple[object, ...]
+        if status == "successful":
+            members = """SELECT r.user_id FROM practice_allotments a
+                         JOIN practice_receipts r USING (reference)
+                         WHERE a.project_id=? AND r.offer_id=? AND a.version=? AND a.units>0"""
+            args = edition[:3]
+        else:
+            members, args = f"SELECT r.user_id {eligible}", edition
+        investors = [
+            {"username": row[0]}
+            for row in db.execute(
+                f"""SELECT u.username FROM practice_public_investors v
+                    JOIN users u ON u.id=v.user_id
+                    WHERE v.project_id=? AND v.user_id IN ({members})
+                    ORDER BY u.username COLLATE NOCASE""",
+                (terms["project_id"], *args),
+            )
+        ]
     return {
         "offer_id": terms["offer_id"],
         "version": terms["version"],
         "unit_price_minor": terms["unit_price_minor"],
         "target_minor": terms["target_minor"],
-        "committed_minor": committed,
+        "committed_minor": committed_minor,
         "proceeds_minor": current["proceeds_minor"] if current else None,
         "status": status,
+        "public_investors": investors,
     }
 
 

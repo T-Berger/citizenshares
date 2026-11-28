@@ -34,6 +34,10 @@ index.html
 legal-guide.css
 legal-guide.html
 legal-guide.js
+lindenmarkt-market-canopy.webp
+lindenmarkt-practice-agreement-v1.pdf
+lindenmarkt-produce-fridge.webp
+lindenmarkt-solar-roof.webp
 map.css
 map.js
 mollie-share.js

@@ -188,6 +188,7 @@ function renderOffer(offer, requestedVersion) {
   element("edition").textContent = "Version " + offer.version + " · Published " + published;
   element("permalink").href = pagePath + "?version=" + offer.version;
   element("solar-chain-link").hidden = projectId !== "mill-roof" || offer.version < 2;
+  element("canopy-contract").hidden = projectId !== "resident-9ea8dcf44f1842f6bf01105c0f628f4b" || offer.version !== 1;
   const archive = pagePath + "/versions/" + offer.version;
   element("specimen").href = archive + "/specimen";
   element("risks").href = archive + "/risks";

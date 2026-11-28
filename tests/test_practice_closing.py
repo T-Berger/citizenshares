@@ -26,13 +26,14 @@ def ledger() -> Iterator[sqlite3.Connection]:
     with closing(sqlite3.connect(":memory:")) as db:
         db.row_factory = sqlite3.Row
         db.executescript(
-            "PRAGMA foreign_keys=ON; CREATE TABLE users(id INTEGER PRIMARY KEY);"
-            "INSERT INTO users VALUES (1), (2);"
+            "PRAGMA foreign_keys=ON; CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT);"
+            "INSERT INTO users VALUES (1, 'SolarAlice'), (2, 'SolarBen');"
             + practice_receipts.SCHEMA
             + practice_receipts.WITHDRAWAL_SCHEMA
             + practice_payments.SCHEMA
             + closing_desk.SCHEMA
             + practice_register.SCHEMA
+            + practice_reporting.VISIBILITY_SCHEMA
         )
         db.execute("BEGIN IMMEDIATE")
         yield db

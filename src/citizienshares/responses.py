@@ -17,7 +17,7 @@ HEADER = (LAYOUT / "header.html").read_text(encoding="utf-8")
 FOOTER = (LAYOUT / "footer.html").read_text(encoding="utf-8")
 
 
-def page_response(file: Path, *, organizer_enabled: bool = False) -> Response:
+def page_response(file: Path, *, organizer_enabled: bool = False, portfolio: str = "") -> Response:
     current = ' aria-current="page"'
     header = HEADER.format(
         compare_current=current if file.name == "compare.html" else "",
@@ -40,5 +40,6 @@ def page_response(file: Path, *, organizer_enabled: bool = False) -> Response:
         .replace("<!-- site-header -->", header)
         .replace("<!-- site-footer -->", FOOTER)
         .replace("<!-- organizer-link -->", organizer_link)
+        .replace("<!-- project-portfolio -->", portfolio)
     )
     return Response(html, mimetype="text/html")

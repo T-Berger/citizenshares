@@ -24,7 +24,7 @@ from citizienshares.mollie_share_page import share_checkout_page
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
-from citizienshares.responses import json_response, page_response
+from citizienshares.responses import LAYOUT, json_response, page_response
 from citizienshares.waitlist import handle_waitlist
 
 if TYPE_CHECKING:
@@ -96,6 +96,11 @@ def create_app(
     labels = {category["id"]: category["label"] for category in categories}
     category_ids = frozenset(labels)
     profiles = json.loads((PACKAGE / "project_profiles.json").read_text(encoding="utf-8"))
+    portfolios = {
+        "resident-9ea8dcf44f1842f6bf01105c0f628f4b": (
+            LAYOUT / "lindenmarkt-portfolio.html"
+        ).read_text(encoding="utf-8")
+    }
 
     @Request.application
     def application(request: Request) -> Response:
@@ -134,7 +139,9 @@ def create_app(
             with account_database() as db:
                 db.execute("BEGIN")
                 report, status = practice_reporting.public_reporting(db, repository, match[1])
-                return json_response(report, status)
+                response = json_response(report, status)
+                response.cache_control.no_store = True
+                return response
         if match := re.fullmatch(r"(/api/v1)?/projects/([\w-]+)/agreement", path):
             if not repository.has_project(match[2]):
                 raise NotFound()
@@ -150,7 +157,9 @@ def create_app(
             if project is not None:
                 if detail[1] is None:
                     return page_response(
-                        public_files["/project.html"], organizer_enabled=organizer_enabled
+                        public_files["/project.html"],
+                        organizer_enabled=organizer_enabled,
+                        portfolio=portfolios.get(project_id, ""),
                     )
                 project["category_label"] = labels[project["category"]]
                 if "profile" not in project:
@@ -188,7 +197,7 @@ def create_app(
                 return page_response(file)
             if file.suffix == ".html":
                 return page_response(file, organizer_enabled=organizer_enabled)
-            return send_file(file, request.environ)
+            return send_file(file, request.environ, as_attachment=file.suffix == ".pdf")
         if path == "/api" or path.startswith("/api/"):
             return json_response({"error": "Not found"}, status=404)
         raise NotFound()

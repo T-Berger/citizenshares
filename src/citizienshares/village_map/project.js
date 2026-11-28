@@ -258,9 +258,14 @@ function showProject(project) {
     get("share-offer").hidden = false;
   }
   get("project-content").hidden = story.hidden && plan.hidden && !project.offer_version;
+  get("view-portfolio").hidden = !get("project-portfolio");
   drawProject(project);
   if (location.hash === "#practice-funding" && !get("practice-funding").hidden) {
     get("practice-funding").scrollIntoView();
+  } else if (location.hash === "#investor-profiles") {
+    get("investor-profiles")?.scrollIntoView();
+  } else if (location.hash === "#project-portfolio") {
+    get("project-portfolio")?.scrollIntoView();
   }
 }
 

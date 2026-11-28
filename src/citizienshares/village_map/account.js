@@ -14,10 +14,11 @@ function notify(message, error = false) {
   get("notice").dataset.error = String(error);
 }
 
-async function accountResponse(path = "", method = "GET", values = {}) {
+async function accountResponse(path = "", method = "GET", values = {}, owner) {
   const options = { method, cache: "no-store" };
   if (method !== "GET") {
     options.headers = { "Content-Type": "application/json", "X-CSRF-Protection": "1" };
+    if (owner) options.headers["X-Draft-Owner"] = owner;
     options.body = JSON.stringify(values);
   }
   const response = await fetch("/api/v1/account" + path, options);
@@ -320,6 +321,45 @@ async function loadPublishedProjects(generation) {
   }
 }
 
+async function loadInvestorSharing(generation, username) {
+  const status = get("investor-sharing-status");
+  status.textContent = "Loading your sharing settings…";
+  try {
+    const { projects } = await accountRequest("/investor-visibility");
+    if (generation !== accountGeneration) return;
+    const controls = projects.map(project => {
+      const label = document.createElement("label");
+      const toggle = document.createElement("input");
+      toggle.type = "checkbox";
+      toggle.checked = project.public;
+      toggle.addEventListener("change", async () => {
+        toggle.disabled = true;
+        status.textContent = "Saving…";
+        try {
+          const path = "/investor-visibility/" + encodeURIComponent(project.project_id);
+          const response = await accountResponse(path, "PUT", { public: toggle.checked }, username);
+          const saved = await response.json();
+          if (generation !== accountGeneration) return;
+          project.public = saved.public;
+          status.textContent = "Sharing " + (saved.public ? "enabled" : "turned off") + " for " + project.project_name + ".";
+        } catch (error) {
+          if (generation !== accountGeneration) return;
+          status.textContent = error.status ? error.message : "The change could not be confirmed. Reload to check your settings.";
+        } finally {
+          toggle.checked = project.public;
+          toggle.disabled = false;
+        }
+      });
+      label.append(toggle, "Share my username on " + project.project_name);
+      return label;
+    });
+    get("investor-sharing-projects").replaceChildren(...controls);
+    status.textContent = controls.length ? "" : "Projects appear here after you confirm a practice subscription.";
+  } catch {
+    if (generation === accountGeneration) status.textContent = "Your sharing settings could not be loaded. Reload to try again.";
+  }
+}
+
 function render(state) {
   const generation = ++accountGeneration;
   window.refreshPracticeHoldings(Boolean(state.user));
@@ -330,6 +370,9 @@ function render(state) {
   get("practice-list-status").textContent = "";
   get("receipt-list").replaceChildren();
   get("receipt-status").textContent = "";
+  get("investor-sharing-projects").replaceChildren();
+  get("investor-sharing-status").textContent = "";
+  get("investor-sharing").open = Boolean(state.user) && location.hash === "#investor-sharing";
   get("guest").hidden = Boolean(state.user);
   get("resident").hidden = !state.user;
   get("saved-list").replaceChildren();
@@ -344,6 +387,7 @@ function render(state) {
   loadReceipts(generation);
   loadInvestments(generation);
   loadPublishedProjects(generation);
+  loadInvestorSharing(generation, state.user.username);
   get("identity").textContent = "Signed in as " + state.user.username;
   get("empty-saves").hidden = state.saved_projects.length > 0;
   for (const id of state.saved_projects) {

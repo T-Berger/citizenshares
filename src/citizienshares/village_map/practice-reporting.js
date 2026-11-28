@@ -119,24 +119,69 @@
     }
   }
 
+  function showInvestorProfiles(parent, project, offer) {
+    const section = document.createElement("section");
+    section.id = "investor-profiles";
+    const heading = element("h3", "Public practice investors");
+    heading.id = "investor-profiles-title";
+    section.setAttribute("aria-labelledby", heading.id);
+    section.append(heading);
+    if (offer.public_investors.length) {
+      const list = document.createElement("ul");
+      list.className = "investor-list";
+      for (const investor of offer.public_investors) {
+        const row = document.createElement("li");
+        const details = document.createElement("details");
+        const profile = document.createElement("div");
+        profile.className = "investor-profile";
+        const participation = offer.status === "successful"
+          ? " received a practice share allocation at this offer’s closing."
+          : " has an unwithdrawn practice subscription to this offer.";
+        profile.append(element("p", investor.username + participation),
+          link("View practice offer · Version " + offer.version,
+            "/projects/" + encodeURIComponent(project) + "/offer?version=" + encodeURIComponent(offer.version)));
+        details.append(element("summary", investor.username), profile);
+        row.append(details);
+        list.append(row);
+      }
+      section.append(element("p", "These residents chose to share their participation in the current offer. Select a username to view their profile."), list);
+    } else {
+      const empty = {
+        upcoming: "Practice investor profiles can appear when this offer opens.",
+        unsuccessful: "This offer closed below the minimum. No practice shares were allocated.",
+        successful: "No residents with an allocation at this closing have shared their profile."
+      };
+      section.append(element("p", empty[offer.status] || "No residents have shared a practice investor profile for this offer yet."));
+    }
+    section.append(link("Manage my investor profile sharing", "/account#investor-sharing"));
+    parent.append(section);
+    const jump = document.getElementById("view-investors");
+    if (jump) jump.hidden = false;
+  }
+
   async function publicReport() {
     const area = document.getElementById("practice-funding");
     if (!area) return;
     try {
       const project = location.pathname.split("/")[2];
-      const response = await fetch("/api/v1/projects/" + encodeURIComponent(project) + "/reporting");
+      const response = await fetch("/api/v1/projects/" + encodeURIComponent(project) + "/reporting", {cache: "no-store"});
       if (!response.ok) throw Error();
       const report = await response.json();
       if (!report.has_offer && !report.notices.length) return;
       area.hidden = false;
       const summary = document.getElementById("funding-summary");
       if (report.current_offer) showOfferProgress(summary, report.current_offer);
+      if (Array.isArray(report.current_offer?.public_investors)) {
+        showInvestorProfiles(summary, project, report.current_offer);
+      }
       summary.append(
         element("h3", "Project totals across all offer versions"),
         element("p", "Originally committed " + money(report.committed_minor) +
           " · Withdrawn " + money(report.withdrawn_minor) + " · Raised at closing " + money(report.proceeds_minor) + " · Shares issued " + report.issued_units));
       notices(document.getElementById("issuer-notices"), report.notices);
-      if (location.hash === "#practice-funding" && !area.parentElement.hidden) area.scrollIntoView();
+      if (!area.parentElement.hidden && ["#practice-funding", "#investor-profiles"].includes(location.hash)) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }
     } catch {
       area.hidden = false;
       document.getElementById("funding-summary").textContent = "The practice funding summary could not be loaded.";

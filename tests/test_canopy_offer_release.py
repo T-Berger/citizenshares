@@ -1,11 +1,13 @@
+import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
+from werkzeug.test import Client
 
-from citizienshares.map_server import MAP_ASSETS, PACKAGE
+from citizienshares.map_server import MAP_ASSETS, PACKAGE, create_app
 from citizienshares.offer_repository import OfferRepository, Record
 
 PROJECT_ID = "resident-9ea8dcf44f1842f6bf01105c0f628f4b"
@@ -127,3 +129,36 @@ def test_canopy_release_requires_the_recorded_owner_to_match_the_public_author(
     restart = open_catalog(repo.database)
     assert restart.project_detail(PROJECT_ID) == original
     assert restart.offer(PROJECT_ID) is None
+
+
+def test_canopy_portfolio_serves_full_images_and_downloadable_agreement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    repo = open_catalog(tmp_path / "offers.sqlite3")
+    resident_proposal(repo, monkeypatch)
+    client = Client(create_app())
+    page = client.get(f"/projects/{PROJECT_ID}")
+    assert page.status_code == 200
+    assert 'href="#project-portfolio"' in page.text
+    assert 'id="project-portfolio"' in page.text
+    assert "A 24 kWp solar roof" in page.text and "A shared produce fridge" in page.text
+
+    images = re.findall(r'<a\b[^>]*\bhref="([^"]+\.webp)"', page.text)
+    assert len(images) == len(set(images)) == 3
+    for path in images:
+        assert f'src="{path}"' in page.text
+        response = client.get(path)
+        assert response.status_code == 200 and response.mimetype == "image/webp"
+        assert response.data[:4] == b"RIFF" and response.data[8:12] == b"WEBP"
+
+    (contract,) = re.findall(r'<a\b[^>]*\bhref="([^"]+\.pdf)"', page.text)
+    response = client.get(contract)
+    assert response.status_code == 200 and response.mimetype == "application/pdf"
+    assert response.headers["Content-Disposition"].startswith("attachment;")
+    assert response.data.startswith(b"%PDF-")
+    other = client.get("/projects/mill-roof")
+    assert other.status_code == 200
+    assert 'id="project-portfolio"' not in other.text
+    assert all(path not in other.text for path in [*images, contract])

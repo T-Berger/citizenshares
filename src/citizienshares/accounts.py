@@ -129,6 +129,12 @@ def account_database() -> Iterator[sqlite3.Connection]:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + mollie_shares.SCHEMA + "PRAGMA user_version = 9; COMMIT;"
             )
+        if version < 10:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n"
+                + practice_reporting.VISIBILITY_SCHEMA
+                + "PRAGMA user_version = 10; COMMIT;"
+            )
         with db:
             yield db
 
@@ -344,14 +350,17 @@ def handle_accounts(
         return None
     action = request.path[len(BASE) :].removeprefix("/")
     withdrawal = re.fullmatch(r"practice-receipts/(CS-[0-9a-f]{32})/withdraw", action)
+    visibility = re.fullmatch(r"investor-visibility/([A-Za-z0-9_-]+)", action)
     participation_methods = participation.allowed_methods(action)
     community_route = community.ROUTE.fullmatch(action)
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
     mollie_route = mollie_shares.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
-    if request.path == BASE or action in {"practice-settlement", "holdings"}:
+    if request.path == BASE or action in {"practice-settlement", "holdings", "investor-visibility"}:
         allowed = ("GET", "HEAD")
+    elif visibility:
+        allowed = ("PUT",)
     elif action in {"projects", "practice-receipts"}:
         allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
@@ -476,12 +485,19 @@ def handle_accounts(
                         db, community_route, request.method, data, user, now
                     )
                 return _json(payload, status)
-            if action in {"practice-receipts", "practice-settlement", "holdings"} or withdrawal:
+            if (
+                action
+                in {"practice-receipts", "practice-settlement", "holdings", "investor-visibility"}
+                or withdrawal
+                or visibility
+            ):
                 user = _session(db, token_hash, now)
                 if user is None:
                     return _error("Sign in to manage your practice investments.", 401)
                 if action == "holdings":
                     return _json(practice_reporting.holdings(db, user["id"]))
+                if action == "investor-visibility":
+                    return _json(practice_reporting.investor_visibility(db, user["id"]))
                 if action == "practice-settlement":
                     return _json(practice_settlement.history(db, user["id"]))
                 if reading:
@@ -490,7 +506,11 @@ def handle_accounts(
                     return _error(
                         "Your signed-in account changed. Review the investment again.", 409
                     )
-                if withdrawal:
+                if visibility:
+                    payload, status = practice_reporting.set_investor_visibility(
+                        db, user["id"], visibility[1], data
+                    )
+                elif withdrawal:
                     if data:
                         return _error("Expected an empty JSON object.", 400)
                     payload, status = practice_receipts.withdraw(db, user["id"], withdrawal[1], now)
