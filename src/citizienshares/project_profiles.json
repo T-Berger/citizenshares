@@ -207,6 +207,19 @@
       "Report booked days and actual running costs after the first season."
     ]
   },
+  "school-library": {
+    "purpose": "Give pupils a choice of books to take home between lessons.",
+    "operations": "Teachers would open a lending shelf once a week. Families could donate books for the first term and help reshelve returns.",
+    "benefit": "Pupils could try a new book each week without their families having to buy a copy.",
+    "risk": "If most donations suit older readers, younger pupils may find little they can borrow.",
+    "metric": "Count weekly loans by reading level and record requests for books missing from the shelf.",
+    "participation": "Pupils could suggest titles and families could offer books in the languages they read at home.",
+    "milestones": [
+      "Agree on a lending space with the school.",
+      "Sort donated books by reading level and open the shelf for a trial term.",
+      "Use the borrowing totals and requests to choose the next books."
+    ]
+  },
   "harbour-gear-library": {
     "purpose": "Let boat clubs around Husum borrow specialist tools for occasional repairs.",
     "operations": "Clubs would reserve a sailmaker's sewing machine or a set of rigging tools by the day. A coordinator would check each kit between hires and arrange deliveries to the next harbour.",

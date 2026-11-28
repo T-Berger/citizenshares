@@ -19,7 +19,7 @@ Run `uv run --locked citizenshares rehearse` with Node.js 22 to exercise the com
 | [07 · Community participation](07-community-support.md) | Organize a meeting, fill a volunteer request and run an advisory poll. Run a café demand check, publish the decision and track pledges through delivery. | Project ID from 01. The demand check starts with a suggestion attached to a resident project. |
 | [08 · Charitable donations](08-charitable-donations.md) | Take a test gift for a named appeal and reconcile its refund separately. | Existing Mollie test CLI. Project-page integration uses 07. |
 | [09 · Pilot rehearsal and launch decision](09-pilot-readiness.md) | Rehearse the investment journey, then document the outstanding decisions for a real offer. | Use 01–06 for the core rehearsal. Add 08 for the optional gift case. Live evidence gathering can start earlier. |
-| [10 · Village infrastructure use cases](10-project-use-cases.md) | Show how each mapped project could earn revenue and where it could fall short. | All seven categories are in the directory. Read-only offers can reuse the format from 02. |
+| [10 · Village infrastructure use cases](10-project-use-cases.md) | Show how each mapped project could earn revenue and where it could fall short. | All eight categories are in the directory. Read-only offers can reuse the format from 02. |
 
 ## Build order for the investment pilot
 

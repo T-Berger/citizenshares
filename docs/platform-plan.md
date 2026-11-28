@@ -1,6 +1,6 @@
 # Village Infrastructure Projects
 
-The directory groups village infrastructure projects into seven categories. The café pilot starts with a question residents can help answer before a cooperative spends money. The solar investment rehearsal follows a subscription through share issuance and the first report to shareholders. Both examples are fictional.
+The directory groups village infrastructure projects into eight categories. The café pilot starts with a question residents can help answer before a cooperative spends money. The solar investment rehearsal follows a subscription through share issuance and the first report to shareholders. Both examples are fictional.
 
 ## Village crowdsourcing pilot
 

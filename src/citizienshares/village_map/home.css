@@ -284,6 +284,7 @@
 [data-category="logistics"], .category-pill[value="logistics"] { --category-color: #4b6485; }
 [data-category="parking"], .category-pill[value="parking"] { --category-color: #7a6041; }
 [data-category="social-events"], .category-pill[value="social-events"] { --category-color: #875264; }
+[data-category="school"], .category-pill[value="school"] { --category-color: #66528a; }
 
 .card-body {
   min-width: 0;
