@@ -248,7 +248,7 @@
     "category": "agriculture",
     "name": "Cloughjordan Community Farm",
     "shape": "Village location (approximate)",
-    "detail": "Members help pay for growing vegetables and herbs through a monthly fee. The farm delivers the harvest to a collection point in the ecovillage twice a week.",
+    "detail": "Cloughjordan Community Farm received a €15,000 equipment grant in 2025/26. Members also pay a monthly fee for a share of the harvest.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -259,9 +259,11 @@
     "source": "public_reference",
     "source_note": {
       "publisher": "Cloughjordan Community Farm",
-      "title": "Membership",
-      "url": "https://cloughjordancommunityfarm.ie/membership/",
-      "fact": "The farm describes how monthly membership fees contribute to wages and running costs. Its members pick up produce in Cloughjordan Ecovillage.",
+      "title": "Farm equipment grants, 2025/26",
+      "url": "https://cloughjordancommunityfarm.ie/our-farm/funding/",
+      "additional_title": "Harvest membership and fees",
+      "additional_url": "https://cloughjordancommunityfarm.ie/membership/",
+      "fact": "In 2025/26 the Growing Social Enterprise Fund awarded the farm €15,000 for equipment. The Gaia Foundation awarded a further £5,000 for a seed-cleaning machine. The farm lists its standard harvest membership at €69.33 per adult per month to help cover wages and running costs.",
       "location_note": "The pin marks the village of Cloughjordan in County Tipperary, Ireland. See the farm’s website for collection arrangements."
     }
   },
@@ -273,7 +275,7 @@
     "category": "retail",
     "name": "Farchant village shop",
     "shape": "Village location (approximate)",
-    "detail": "Local people founded Dorfladen Farchant in 2013 after the village lost its last grocer. The shop sells daily essentials and its café corner doubles as a meeting place.",
+    "detail": "Farchant’s village shop set a €200 minimum contribution for residents joining as silent partners. Residents founded the grocery in 2013 after the village lost its last grocer.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -286,7 +288,9 @@
       "publisher": "Dorfladen Farchant",
       "title": "Der Dorfladen",
       "url": "https://dorfladen-farchant.de/der-dorfladen/",
-      "fact": "The shop traces its origins to the closure of the previous grocer in 2007. Its account describes how regional suppliers and the café corner fit into the business.",
+      "additional_title": "Village shop silent partnership agreement (PDF)",
+      "additional_url": "https://dorfladen-farchant.de/wp-content/uploads/2022/02/StilleGesellschafterVertragDorfladen-Farchant-2.3.pdf",
+      "fact": "The shop was founded in 2013 after the previous grocer closed in 2007. The operator reports 276 participating owners. Its agreement called for silent partners to contribute in €200 units and gave each partner one vote regardless of their contribution.",
       "location_note": "The pin marks the village of Farchant in Bavaria, Germany. The operator publishes the shop address on its website."
     }
   },
@@ -298,7 +302,7 @@
     "category": "energy",
     "name": "Barlissen village heat network",
     "shape": "Village location (approximate)",
-    "detail": "A village heat network supplies cooperative members in Barlissen. The municipal project record describes a biogas plant, a combined heat and power unit and a wood-fired boiler for peak demand.",
+    "detail": "Jühnde-Barlissen won €10,000 in Germany’s 2010 Bioenergy Villages competition. The village cooperative supplied homes with heat from a biogas plant and a wood-fired boiler.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -311,7 +315,9 @@
       "publisher": "Samtgemeinde Dransfeld",
       "title": "Bioenergiedorf Barlissen eG i.G.",
       "url": "https://www.dransfeld.de/verzeichnis/visitenkarte.php?mandat=207845",
-      "fact": "The municipal account distinguishes the cooperative’s village heat network from the generating plant, which it says was leased to an energy operator in May 2016.",
+      "additional_title": "Bioenergy Villages award, Landentwicklung aktuell (2011, p. 39, PDF)",
+      "additional_url": "https://www.blg-berlin.de/blgfiles/uploads/BLG_LA_2011.pdf#page=39",
+      "fact": "Germany’s agriculture ministry awarded Jühnde-Barlissen €10,000 in its 2010 Bioenergy Villages competition. The cited accounts give no figure for total construction costs or residents’ contributions. The municipality records that EAM leased the generating plant in May 2016.",
       "location_note": "The pin marks the village of Barlissen in Lower Saxony, Germany. It indicates the community served by the network."
     }
   },
@@ -324,7 +330,7 @@
     "category": "social-events",
     "source": "public_reference",
     "shape": "Village location (approximate)",
-    "detail": "In 2018, a North Yorkshire society invited residents to buy shares to purchase and refurbish the village pub.",
+    "detail": "In 2018 the society sought at least £300,000 in £500 shares to buy and refurbish the pub. It later reported raising over £400,000 through shares, grants and a loan.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -336,7 +342,9 @@
       "publisher": "Exelby Green Dragon Community Pub Ltd",
       "title": "Community share prospectus, July 2018 (PDF)",
       "url": "https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2018/06/Share-Prospectus.pdf",
-      "fact": "The 2018 prospectus set a shareholder funding target of at least £300,000, with shares priced at £500 each. It advertised an offer period from 2 July to 31 August 2018.",
+      "additional_title": "Society update after the purchase (PDF)",
+      "additional_url": "https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2023/05/Shares-Waiting-List-2023.pdf",
+      "fact": "The prospectus advertised £500 shares from 2 July to 31 August 2018 and aimed to raise at least £300,000 in share capital. The society later confirmed it bought the pub with help from over 150 community investors. It raised more than £400,000 in total from shares, grants and a loan.",
       "location_note": "The marker shows the village of Exelby in North Yorkshire, England."
     }
   },
@@ -349,7 +357,7 @@
     "category": "retail",
     "source": "public_reference",
     "shape": "Village location (approximate)",
-    "detail": "A community share issue helped residents of Lesbury in Northumberland raise the money to reopen their village shop.",
+    "detail": "In 2023, 140 shareholders bought 44,300 shares at £1 each, raising £44,300 to reopen the village shop.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -361,7 +369,9 @@
       "publisher": "Lesbury Community Shop",
       "title": "Share offer archive and campaign result",
       "url": "https://lesburyshop.co.uk/share-offer/",
-      "fact": "The shop reports that its offer closed on 24 April 2023 with 140 shareholders purchasing 44,300 shares. The society said it had raised enough to reopen the shop.",
+      "additional_title": "March 2023 share prospectus (PDF)",
+      "additional_url": "https://lesburyshop.co.uk/wp-content/uploads/2026/08/Lesbury-Share-Offer-Prospectus-22-Mar-23.pdf",
+      "fact": "When the offer closed on 24 April 2023, 140 shareholders had bought 44,300 shares. At the prospectus price of £1 each, that amounted to £44,300 in share capital. The society had budgeted about £40,000 to reopen the shop, including its first year’s rent and insurance.",
       "location_note": "The marker shows the village of Lesbury in Northumberland, England."
     }
   },

@@ -97,7 +97,7 @@ function createFundingPanel(project) {
   );
   popup.append(hero);
   if (project.location_precision === "town") popup.append(makeNode("p", "popup-summary", project.shape));
-  popup.append(makeNode("p", "popup-summary", project.detail));
+  popup.append(makeNode("p", "popup-summary", reference ? project.source_note.fact : project.detail));
 
   const links = makeNode("div", "popup-project-links", "");
   addProjectLinks(links, project);
@@ -162,11 +162,17 @@ function createFundingPanel(project) {
 function addProjectLinks(container, project) {
   const path = "/projects/" + encodeURIComponent(project.id);
   const reference = project.source === "public_reference";
-  const label = reference ? "View project and source" : "View project details";
+  const label = "View project details";
   const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
   detailLink.setAttribute("aria-label", label + " for " + project.name);
   container.append(detailLink);
+  if (reference && URL.canParse(project.source_note.url) && new URL(project.source_note.url).protocol === "https:") {
+    const source = makeNode("a", "offer-link", "Original project page");
+    source.href = project.source_note.url;
+    source.setAttribute("aria-label", "Original project page for " + project.name);
+    container.append(source);
+  }
   if (!reference && project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
     offerLink.href = path + "/offer?version=" + project.offer_version;
@@ -690,7 +696,7 @@ function initialiseMap() {
         event.preventDefault();
         selectProject(project.id, false);
         layer.openPopup();
-        layer.getPopup().getElement()?.querySelector(".funding-choice")?.focus({ preventScroll: true });
+        layer.getPopup().getElement()?.querySelector(".funding-choice, a")?.focus({ preventScroll: true });
       };
     });
     layer.bindPopup(() => createFundingPanel(project), {
