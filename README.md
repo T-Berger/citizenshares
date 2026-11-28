@@ -53,7 +53,9 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
-The delivery backlog breaks this plan into small tasks and acceptance scenarios, starting with the runnable solar offer. [Specs and tasks](docs/specs/README.md)
+**Proposed crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? Start with a resident’s suggestion, let neighbors register nonbinding interest until a deadline, and publish the organizer’s decision and reason on the project. A later phase would let residents pledge skills or equipment and see how the trial went. [Café crowdsourcing roadmap](docs/platform-plan.md#village-crowdsourcing-pilot)
+
+**Investment roadmap.** The solar pilot follows a resident from finding an offer through receiving a shareholder report. [Specs and tasks](docs/specs/README.md)
 
 | Stage | What neighbors can do |
 | --- | --- |
@@ -63,7 +65,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 | 4. Follow the business | See the agreed milestones, reviewer decisions, operating reports and any distributions declared. Prototype one smart contract for the project agreement and another for authorized changes to the share register. |
 | 5. Support a local cause | Follow meetings, volunteer or choose a separately labeled charity appeal. Its recipient, target, payment, receipt and progress are independent of the investment offer. |
 
-**Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
+**Proposed first investment pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
 **Available in the sandbox.** Residents can compare dated offers, confirm or withdraw a practice subscription, and see payments and holdings in My account. Organizers can reconcile fictional euros, review exceptions and close an offer. The registrar issues eligible shares on a local test chain. Public project pages show funding, reviewed milestones and operating reports. Residents can also attend meetings, volunteer, vote in advisory polls and try a separate €5 charity gift. [Payment desk](docs/practice-payments.md) · [Registrar and shareholder records](docs/practice-register.md) · [Community activities](docs/specs/07-community-support.md)
 
