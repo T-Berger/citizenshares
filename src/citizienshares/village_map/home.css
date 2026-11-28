@@ -394,7 +394,7 @@
 .card-source .offer-link { min-height: 1.65rem; padding: .12rem 0; line-height: 1.4; }
 .card-map-link, .card-links a, .how-links a, .home-map-section a { color: var(--catalog-green); text-underline-offset: .18em; }
 .card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; margin-top: .25rem; }
-.card-links a, .card-map-link {
+.card-links a, .card-links .donate-action, .card-map-link {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -407,17 +407,23 @@
   align-items: center;
   min-height: 2.75rem;
   padding: .4rem 1rem;
+  border: 1px solid transparent;
   border-radius: 2rem;
   background: var(--catalog-green);
   color: white;
   font-weight: 650;
   text-decoration: none;
 }
-.card-links .donate-action:hover, .popup-project-links .donate-action:hover {
+.card-links a.donate-action:hover, .popup-project-links a.donate-action:hover {
   background: var(--pine);
   text-decoration: underline;
 }
-.donations-off { align-self: center; color: var(--catalog-subtle); font-size: .8rem; }
+.card-links .donate-action:disabled, .popup-project-links .donate-action:disabled {
+  border-color: var(--catalog-border);
+  background: #ecf0eb;
+  color: var(--catalog-subtle);
+  cursor: not-allowed;
+}
 .card-photo { display: none; }
 @container (max-width: 25rem) {
   .card-header { grid-template-areas: "symbol meta save" "title title title" "place place place"; align-items: center; }
