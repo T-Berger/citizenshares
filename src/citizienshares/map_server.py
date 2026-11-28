@@ -20,6 +20,7 @@ from citizienshares.accounts import account_database, account_database_path, han
 from citizienshares.charity_web import handle_charity
 from citizienshares.donations import donation_page, handle_test_checkout
 from citizienshares.guide import handle_guide
+from citizienshares.idea_share import handle_idea_share
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository, Record
 from citizienshares.organizer import handle_organizer
@@ -139,6 +140,9 @@ def create_app(
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
+        idea_share = handle_idea_share(request)
+        if idea_share is not None:
+            return idea_share
         if path in {"/village-square", "/village-square.html"}:
             return redirect("/ideas/plan", code=308)
         demo = handle_offer_demo(request, repository)

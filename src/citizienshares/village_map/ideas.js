@@ -114,7 +114,7 @@ function updateSession(nextUser, expired = false) {
   get("idea-form").hidden = !user && !retainDraft && draftKey !== squareDraftKey;
   get("publish").disabled = !user;
   get("disclosure").textContent = user
-    ? "Anyone can read your username (" + user.username + "), title and suggestion after you publish."
+    ? "Anyone can read and share your idea after you publish it under your username (" + user.username + ")."
     : "";
   for (const controls of get("ideas-list").querySelectorAll(".owner-actions")) {
     controls.hidden = !user || controls.dataset.owner !== user.username;
@@ -193,7 +193,7 @@ function projectPicker(idea, article) {
     try {
       await request("/api/v1/account/projects/" + encodeURIComponent(projectId) + "/suggestions/" + idea.id, "PUT");
       const link = conversationLink(projectId, idea);
-      article.querySelector(".owner-actions").before(link);
+      article.querySelector(".idea-links").append(link);
       details.remove();
       link.focus();
     } catch (error) {
@@ -270,7 +270,13 @@ function showIdea(idea, prepend = false) {
   date.dateTime = idea.created_at;
   byline.append(date);
   article.append(title, byline, node("p", "idea-body", idea.body));
-  if (idea.project_id) article.append(conversationLink(idea.project_id, idea));
+  const links = node("div", "idea-links", "");
+  const share = node("a", "share-idea", "Share idea");
+  share.href = "/ideas/" + encodeURIComponent(idea.id);
+  share.setAttribute("aria-label", "Share idea “" + idea.title + "”");
+  links.append(share);
+  if (idea.project_id) links.append(conversationLink(idea.project_id, idea));
+  article.append(links);
   if (idea.mine) article.append(ownerActions(idea, item, article));
   item.append(article);
   if (prepend) get("ideas-list").prepend(item);

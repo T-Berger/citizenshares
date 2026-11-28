@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Village ideas · CitizenShares</title>
+  <link rel="canonical" href="${idea_url}">
+  <meta name="description" content="${description}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CitizenShares">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="${idea_url}">
+  <meta property="og:image" content="${landscape_url}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${card_alt}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${landscape_url}">
+  <meta name="twitter:image:alt" content="${card_alt}">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/idea-share.css">
+  <script type="module" src="/idea-share.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#idea-title">Skip to the village idea</a>
+  <!-- site-header -->
+  <main class="share-page">
+    <article class="published-idea" aria-labelledby="idea-title">
+      <a class="back-link" href="/ideas"><span aria-hidden="true">←</span> Village ideas</a>
+      <h1 id="idea-title" tabindex="-1" dir="auto">${title}</h1>
+      <p class="idea-byline">Suggested by <bdi>${username}</bdi> · <time datetime="${created_at}">${date_label}</time></p>
+      <p class="idea-description" dir="auto">${body}</p>
+      ${conversation_link}
+    </article>
+    <div class="share-tools">
+      <section class="social-card" aria-labelledby="card-heading">
+        <h2 id="card-heading">Social card</h2>
+        <div class="card-stage">
+          <img id="card-preview" src="${landscape_url}" alt="${card_alt}" width="1200" height="630">
+        </div>
+        <fieldset id="card-formats" data-idea="${idea_id}" hidden>
+          <legend>Card format</legend>
+          <div class="format-options">
+            <label><input type="radio" name="card-format" value="landscape" data-url="${landscape_url}" checked><span>Landscape<small>1200 × 630</small></span></label>
+            <label><input type="radio" name="card-format" value="square" data-url="${square_url}"><span>Square<small>1080 × 1080</small></span></label>
+            <label><input type="radio" name="card-format" value="story" data-url="${story_url}"><span>Story<small>1080 × 1920</small></span></label>
+          </div>
+        </fieldset>
+        <a class="download-action" id="download-card" href="${landscape_url}" download="citizenshares-idea-${idea_id}-landscape.png"><span id="download-label">Download landscape PNG</span> <span aria-hidden="true">↓</span></a>
+        <noscript><div class="other-downloads"><a href="${square_url}" download="citizenshares-idea-${idea_id}-square.png">Download square PNG</a><a href="${story_url}" download="citizenshares-idea-${idea_id}-story.png">Download story PNG</a></div></noscript>
+        <p class="instagram-hint">For Instagram, upload the square card to your feed or the vertical card to Stories. In a Story, paste the idea link into a link sticker so neighbors can open it.</p>
+      </section>
+      <section class="share-actions" aria-labelledby="share-heading">
+        <h2 id="share-heading">Share this idea</h2>
+        <nav class="platforms" aria-label="Share on a platform">
+          <a href="${facebook_url}" rel="noreferrer" target="_blank">Facebook <span aria-hidden="true">↗</span></a>
+          <a href="${linkedin_url}" rel="noreferrer" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="${x_url}" rel="noreferrer" target="_blank">X <span aria-hidden="true">↗</span></a>
+          <a href="${whatsapp_url}" rel="noreferrer" target="_blank">WhatsApp <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="share-field">
+          <label for="idea-link">Idea link</label>
+          <div class="link-row">
+            <input id="idea-link" type="text" readonly value="${idea_url}" spellcheck="false">
+            <button type="button" id="copy-link" hidden>Copy link</button>
+          </div>
+        </div>
+        <div class="share-field">
+          <label for="share-caption">Suggested caption</label>
+          <textarea id="share-caption" dir="auto" rows="5">${caption}</textarea>
+          <button type="button" id="copy-caption" hidden>Copy caption</button>
+        </div>
+        <p id="copy-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

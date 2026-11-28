@@ -34,6 +34,8 @@ guide.css
 guide.html
 guide.js
 home.css
+idea-share.css
+idea-share.js
 ideas.css
 ideas.html
 ideas.js

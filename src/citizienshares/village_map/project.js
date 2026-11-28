@@ -308,6 +308,9 @@ function suggestionItem(suggestion, listing) {
   item.querySelector(".suggestion-title").textContent = suggestion.title;
   item.querySelector(".suggestion-author").textContent = "Suggested by " + suggestion.username;
   item.querySelector(".suggestion-body").textContent = suggestion.body;
+  const share = item.querySelector(".suggestion-share");
+  share.href = "/ideas/" + encodeURIComponent(suggestion.id);
+  share.setAttribute("aria-label", "Share idea “" + suggestion.title + "”");
   if (suggestion.reply) {
     item.querySelector(".reply-author").textContent = "By " + suggestion.reply.username;
     item.querySelector(".reply-body").textContent = suggestion.reply.body;

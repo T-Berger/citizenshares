@@ -1,0 +1,105 @@
+.share-page {
+  width: min(71rem, calc(100% - 2rem));
+  padding-block: clamp(1.5rem, 3.8vw, 3.5rem) 1rem;
+}
+.share-page a { color: var(--pine); text-underline-offset: .2em; }
+.back-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; font-size: .92rem; }
+.published-idea { padding-bottom: clamp(1.5rem, 3.6vw, 3rem); }
+.published-idea h1 {
+  max-width: 28ch;
+  margin-top: .75rem;
+  font-size: clamp(2.3rem, 4.8vw, 4.25rem);
+  overflow-wrap: anywhere;
+}
+.idea-byline { margin-top: .8rem; color: var(--muted); font-size: .93rem; }
+.idea-byline bdi { color: var(--pine); font-weight: 650; }
+.idea-description { max-width: 69ch; margin-top: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; line-height: 1.65; }
+.project-conversation { display: block; margin-top: .8rem; font-weight: 600; }
+.share-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4.5vw, 4rem);
+  border-top: 1px solid #c4d1c6;
+  padding-top: clamp(1.4rem, 3vw, 2.25rem);
+}
+.share-page h2 { color: var(--pine); font-size: clamp(1.55rem, 2.4vw, 2rem); }
+.card-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: clamp(13rem, 28vw, 21rem);
+  margin-top: .9rem;
+  padding: clamp(.85rem, 2vw, 1.6rem);
+  border: 1px solid #d5ddd1;
+  border-radius: .8rem;
+  background: #e8ede3;
+}
+#card-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; box-shadow: 0 3px 10px rgb(24 52 43 / 16%); }
+#card-formats { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+#card-formats legend, .share-field label { padding: 0; font-size: .92rem; font-weight: 650; }
+.format-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .4rem; }
+.format-options label { position: relative; cursor: pointer; }
+.format-options input { position: absolute; opacity: 0; }
+.format-options span {
+  display: block;
+  padding: .5rem .3rem;
+  text-align: center;
+  border: 1px solid #a4b5a8;
+  border-radius: .4rem;
+  color: var(--pine);
+  font-size: .93rem;
+  font-weight: 650;
+}
+.format-options small { display: block; margin-top: .1rem; font-size: .74rem; font-weight: 450; }
+.format-options input:checked + span { border-color: var(--pine); background: var(--pine); color: white; }
+.format-options input:focus-visible + span { outline: 3px solid var(--route); outline-offset: 2px; }
+.format-options label:hover span { text-decoration: underline; }
+.share-page .download-action, .platforms a, .share-actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.75rem;
+  padding: .5rem .9rem;
+  border: 1px solid #a4b5a8;
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--pine);
+  font: inherit;
+  font-size: .93rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.share-page .download-action { margin-top: 1rem; border-color: var(--pine); background: var(--lime); }
+.share-page .download-action:hover, .platforms a:hover, .share-actions button:hover { text-decoration: underline; }
+.instagram-hint { margin-top: .7rem; max-width: 54ch; font-size: .88rem; color: var(--muted); line-height: 1.5; }
+.other-downloads { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .6rem; }
+.platforms { display: flex; flex-wrap: wrap; gap: .45rem; margin: .95rem 0 1.4rem; }
+.platforms a { gap: .35rem; }
+.share-field { margin-top: 1.2rem; }
+.share-field label { display: block; margin-bottom: .4rem; }
+.share-field input, .share-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .75rem;
+  border: 1px solid #a4b5a8;
+  border-radius: .4rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+}
+.link-row { display: flex; align-items: stretch; gap: .4rem; }
+.link-row button { flex: none; }
+.share-field textarea { resize: vertical; }
+#copy-caption { margin-top: .5rem; }
+#copy-status:not(:empty) { margin-top: .75rem; color: var(--pine); font-size: .9rem; }
+@media (max-width: 45rem) {
+  .share-tools { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .card-stage { height: clamp(13rem, 52vw, 20rem); }
+}
+@media (forced-colors: active) {
+  .format-options input:checked + span { outline: 2px solid Highlight; outline-offset: -3px; }
+}
