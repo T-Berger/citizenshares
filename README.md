@@ -21,7 +21,7 @@ Open the URL printed in the terminal. Search for **Village grocery** or select *
 
 To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to choose up to three businesses side by side. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
 
-To prepare for an EU pilot, open the **Legal startup guide**. Choose **Village project organizer** or **CitizenShares founding team** and ask a question such as “Who holds the money if our project misses its funding target?” The guide gives you a role-specific action, a question to discuss with local counsel and an official source for each topic. It works without an API key. [Open the legal startup guide](http://127.0.0.1:8000/legal-guide)
+Anyone can open the **Legal startup guide** while creating a project. Pick the project organizer or founding team role and the country where you plan to start. Try “Our village wants to reopen a shop. What do we need for our first project brief?” The guide gives you practical steps, questions for local counsel and sources for France, Germany, Ireland or the United Kingdom. You can also start with another country or leave the jurisdiction undecided. [Open the live guide](https://citizenshares-production.up.railway.app/legal-guide) · [Start a project](https://citizenshares-production.up.railway.app/projects/new)
 
 ## Three-minute hackathon demo
 
