@@ -15,11 +15,11 @@
 
 html { scroll-padding-top: 1rem; }
 body { margin: 0; }
-.site-bar, .footer-inner { width: min(88rem, 93%); margin-inline: auto; }
-.site-header { background: #fcfcf9; border-bottom: 1px solid var(--border); }
+.site-bar, .footer-inner { width: min(100% - 4rem, 96rem); margin-inline: auto; }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .site-bar {
   display: grid;
-  min-height: 4.55rem;
+  min-height: 4.375rem;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1.2rem;
@@ -27,8 +27,18 @@ body { margin: 0; }
 .site-brand, .site-account, .site-nav a, .site-footer a {
   text-decoration: none;
 }
-.site-brand { justify-self: start; display: inline-flex; border-radius: .4rem; }
-.site-brand img { display: block; width: clamp(10.95rem, 16vw, 12.65rem); height: auto; }
+.site-brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--ink);
+  font-size: 1.24rem;
+  font-weight: 750;
+  letter-spacing: -.05em;
+  border-radius: .4rem;
+}
+.site-brand svg { padding: .46rem; border-radius: .65rem; background: var(--pine); color: var(--lime); }
 .site-nav { display: flex; align-items: center; gap: clamp(.7rem, 2vw, 2.2rem); }
 .site-nav a, .site-footer a { color: var(--pine); font-weight: 620; }
 .site-nav a {

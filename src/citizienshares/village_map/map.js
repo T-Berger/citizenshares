@@ -14,7 +14,14 @@ const mapElement = document.querySelector("#map");
 const cards = new Map();
 const layers = new Map();
 const offerFilters = new Map();
-let matchingVillages = null;
+const budgetSelect = document.querySelector("#budget");
+const sortSelect = document.querySelector("#sort");
+budgetSelect.disabled = true;
+const mobile = window.matchMedia("(max-width: 760px)");
+let searchText = "";
+let recommended = [];
+let accountUser;
+let savedProjects = new Set();
 let map;
 let group;
 let selectedId = null;
@@ -49,12 +56,82 @@ function icon(name) {
   return svg;
 }
 
+function updateBookmark(project, button) {
+  const saved = savedProjects.has(project.id);
+  const label = (saved ? "Remove saved project: " : "Save project: ") + project.name;
+  button.setAttribute("aria-pressed", String(saved));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+async function readAccount() {
+  const response = await fetch("/api/v1/account", { cache: "no-store" });
+  if (response.status === 401) return { user: null, saved_projects: [] };
+  if (!response.ok) throw new Error("Account unavailable");
+  return response.json();
+}
+
+async function refreshAccount() {
+  const account = await readAccount();
+  accountUser = account.user?.username || null;
+  savedProjects = new Set(accountUser ? account.saved_projects : []);
+  for (const { project, bookmark } of cards.values()) updateBookmark(project, bookmark);
+  const label = document.getElementById("resident-access");
+  if (label) label.textContent = accountUser ? "My account" : "Sign in";
+}
+
+async function toggleBookmark(project, button, status) {
+  if (button.disabled) return;
+  button.disabled = true;
+  status.textContent = "";
+  const id = encodeURIComponent(project.id);
+  try {
+    if (accountUser === undefined) await refreshAccount();
+    if (!accountUser) {
+      location.assign("/account?project=" + id);
+      return;
+    }
+    const user = accountUser;
+    const remove = savedProjects.has(project.id);
+    const response = await fetch("/api/v1/account/saved/" + id, {
+      method: remove ? "DELETE" : "PUT",
+      headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+      body: "{}",
+    });
+    if (response.status === 401) {
+      location.assign("/account?project=" + id);
+      return;
+    }
+    if (!response.ok) throw new Error("Save failed");
+    if (accountUser !== user) return;
+    if (remove) savedProjects.delete(project.id);
+    else savedProjects.add(project.id);
+    updateBookmark(project, button);
+    status.textContent = remove ? "Removed from your saved projects." : "Added to your saved projects.";
+  } catch {
+    status.textContent = "Your saved projects could not be updated. Try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function createCard(project, category) {
   const item = makeNode("li", "project", "");
   item.dataset.category = category.id;
   const art = makeNode("div", "card-art", "");
-  const artIcon = document.getElementById("icon-" + category.id) ? category.id : "pin";
-  art.append(icon(artIcon), makeNode("span", "card-category", category.label));
+  art.setAttribute("aria-hidden", "true");
+  art.append(icon(document.getElementById("icon-" + category.id) ? category.id : "pin"));
+  const topline = makeNode("div", "card-topline", "");
+  const stage = makeNode("span", "card-stage", project.offer_version ? "Example offer" :
+    project.source === "resident" ? "Resident proposal" : "Example proposal");
+  const bookmark = makeNode("button", "card-save", "");
+  bookmark.type = "button";
+  bookmark.append(icon("bookmark"));
+  updateBookmark(project, bookmark);
+  const saveStatus = makeNode("p", "card-save-status", "");
+  saveStatus.setAttribute("role", "status");
+  bookmark.addEventListener("click", () => toggleBookmark(project, bookmark, saveStatus));
+  topline.append(makeNode("span", "card-category", category.label), stage, bookmark);
 
   const body = makeNode("div", "card-body", "");
   const village = makeNode("p", "card-village", project.village);
@@ -74,6 +151,10 @@ function createCard(project, category) {
   const mapLink = makeNode("a", "card-map-link", "Show on village map");
   mapLink.href = "#map";
   mapLink.setAttribute("aria-label", "Show " + project.name + " on the village map");
+  mapLink.addEventListener("click", () => {
+    selectProject(project.id);
+    setView("map");
+  });
   detail.append(mapLink);
   button.setAttribute("aria-controls", detail.id);
   button.setAttribute("aria-expanded", "false");
@@ -83,10 +164,10 @@ function createCard(project, category) {
   offerTerms.hidden = true;
   const links = makeNode("div", "card-links", "");
   addProjectLinks(links, project);
-  body.append(village, heading, summary, detail, offerTerms, links);
+  body.append(topline, heading, village, summary, offerTerms, detail, links, saveStatus);
   item.append(art, body);
   directory.append(item);
-  cards.set(project.id, { item, button, detail, offerTerms });
+  cards.set(project.id, { project, item, button, detail, offerTerms, stage, bookmark });
 }
 
 function setUpCategories(categories) {
@@ -94,12 +175,13 @@ function setUpCategories(categories) {
     categorySelect.add(new Option(category.label, category.id));
   }
   for (const option of categorySelect.options) {
-    const pill = makeNode("button", "category-pill", option.label);
+    const pill = makeNode("button", "category-pill", "");
+    pill.append(icon(option.value), makeNode("span", "", option.label));
     pill.type = "button";
     pill.value = option.value;
     pill.setAttribute("aria-pressed", "false");
     pill.addEventListener("click", () => {
-      categorySelect.value = categorySelect.value === option.value ? "all" : option.value;
+      categorySelect.value = option.value;
       showProjects();
     });
     categoryPills.append(pill);
@@ -107,57 +189,64 @@ function setUpCategories(categories) {
 }
 
 async function displayOfferTerms() {
+  const published = projects.filter(project => project.offer_version);
+  if (!published.length) return;
+  const { formatDate, formatEuros, formatMinimum } = await import("./offer-format.js");
+  let current = new Map();
   try {
-    const [offers, { formatDate, formatEuros, formatMinimum }] = await Promise.all([
-      readCatalogFile("/api/v1/offers"), import("./offer-format.js"),
-    ]);
-    const current = new Map(offers.map(offer => [offer.project_id, offer]));
-    const published = projects.filter(project => project.offer_version);
-    const records = await Promise.all(published.map(async project => {
-      let offer = current.get(project.id);
-      if (offer?.version !== project.offer_version) {
-        // A revision may have appeared between the catalog and collection requests.
-        const path = "/api/v1/projects/" + encodeURIComponent(project.id) + "/offer/versions/";
-        offer = await readCatalogFile(path + project.offer_version);
-      }
-      if (offer.project_id !== project.id || offer.version !== project.offer_version || offer.currency !== "EUR") {
-        throw new Error("Unexpected offer record");
-      }
-      return offer;
-    }));
-    const today = new Date().toISOString().slice(0, 10);
-    const instruments = new Set();
-    for (const offer of records) {
-      let stage = "current";
-      if (offer.closes_on < today) stage = "past";
-      else if (offer.published_on > today) stage = "upcoming";
-      offerFilters.set(offer.project_id, { instrument: offer.share_class, stage });
-      instruments.add(offer.share_class);
-      const card = cards.get(offer.project_id);
-      const facts = [
-        ["Issuer", offer.issuer], ["Closing date", formatDate(offer.closes_on)],
-        ["Minimum subscription", formatMinimum(offer)], ["Capital target", formatEuros(offer.target_minor)],
-      ];
-      for (const [label, value] of facts) {
-        const term = document.createElement("div");
-        term.append(makeNode("dt", "", label), makeNode("dd", "", value));
-        card.offerTerms.append(term);
-      }
-      card.offerTerms.hidden = false;
-    }
-    for (const name of [...instruments].sort()) instrumentSelect.add(new Option(name, name));
-    instrumentSelect.disabled = instruments.size === 0;
-    stageSelect.disabled = false;
-    instrumentSelect.addEventListener("change", showProjects);
-    stageSelect.addEventListener("change", showProjects);
+    const offers = await readCatalogFile("/api/v1/offers");
+    current = new Map(offers.map(offer => [offer.project_id, offer]));
   } catch {
-    document.getElementById("offer-filter-status").textContent =
-      "Offer terms could not be loaded. You can still browse projects and open their offers.";
+    // Each catalog entry also has a permanent version URL.
   }
+  const today = new Date().toISOString().slice(0, 10);
+  const results = await Promise.allSettled(published.map(async project => {
+    let offer = current.get(project.id);
+    if (offer?.version !== project.offer_version) {
+      const path = "/api/v1/projects/" + encodeURIComponent(project.id) + "/offer/versions/";
+      offer = await readCatalogFile(path + project.offer_version);
+    }
+    if (offer.project_id !== project.id || offer.version !== project.offer_version || offer.currency !== "EUR" ||
+        !Number.isSafeInteger(offer.minimum_units) || offer.minimum_units < 1 ||
+        !Number.isSafeInteger(offer.unit_price_minor) || offer.unit_price_minor < 1 || !hasText(offer.share_class)) {
+      throw new Error("Unexpected offer record");
+    }
+    const stage = offer.closes_on < today ? "past" : offer.published_on > today ? "upcoming" : "current";
+    const minimum = BigInt(offer.minimum_units) * BigInt(offer.unit_price_minor);
+    const card = cards.get(project.id);
+    const facts = [
+      ["Minimum subscription", formatMinimum(offer)], ["Capital target", formatEuros(offer.target_minor)],
+    ];
+    const details = makeNode("dl", "card-terms", "");
+    for (const [label, value] of [["Issuer", offer.issuer], ["Closing date", formatDate(offer.closes_on)]]) {
+      const term = document.createElement("div");
+      term.append(makeNode("dt", "", label), makeNode("dd", "", value));
+      details.append(term);
+    }
+    card.detail.prepend(details);
+    for (const [label, value] of facts) {
+      const term = document.createElement("div");
+      term.append(makeNode("dt", "", label), makeNode("dd", "", value));
+      card.offerTerms.append(term);
+    }
+    card.offerTerms.hidden = false;
+    const labels = { past: "Past example offer", upcoming: "Upcoming example offer", current: "Current example offer" };
+    card.stage.textContent = labels[stage];
+    offerFilters.set(project.id, { instrument: offer.share_class, stage, minimum });
+  }));
+  const instruments = new Set([...offerFilters.values()].map(offer => offer.instrument));
+  for (const name of [...instruments].sort()) instrumentSelect.add(new Option(name, name));
+  instrumentSelect.disabled = !offerFilters.size;
+  budgetSelect.disabled = !offerFilters.size;
+  if (results.some(record => record.status === "rejected")) {
+    document.getElementById("offer-filter-status").textContent =
+      "Some offer terms could not be loaded. You can still open the published offers.";
+  }
+  showProjects();
 }
 
 function fitVisible() {
-  if (map) {
+  if (map && mapElement.clientWidth) {
     const bounds = group.getBounds();
     if (bounds.isValid()) {
       map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16, animate: false });
@@ -177,7 +266,7 @@ function selectProject(id) {
   }
 
   const layer = layers.get(id);
-  if (layer) {
+  if (layer && mapElement.clientWidth) {
     const bounds = L.featureGroup([layer]).getBounds();
     map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17, animate: false });
     layer.openTooltip();
@@ -186,20 +275,41 @@ function selectProject(id) {
   }
 }
 
+function orderedProjects() {
+  if (sortSelect.value === "recommended") return recommended;
+  return [...recommended].sort((a, b) => {
+    if (sortSelect.value === "minimum") {
+      const first = offerFilters.get(a.id)?.minimum;
+      const second = offerFilters.get(b.id)?.minimum;
+      if (first !== second) {
+        if (first === undefined) return 1;
+        if (second === undefined) return -1;
+        return first < second ? -1 : 1;
+      }
+    }
+    return a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+  });
+}
+
 function showProjects() {
   group?.clearLayers();
-  const selected = categorySelect.value;
+  const category = categorySelect.value;
   for (const pill of categoryPills.children) {
-    pill.setAttribute("aria-pressed", String(pill.value === selected));
+    pill.setAttribute("aria-pressed", String(pill.value === category));
   }
+  const budget = budgetSelect.value ? BigInt(budgetSelect.value) * 100n : null;
   let total = 0;
-  for (const project of projects) {
+  for (const project of orderedProjects()) {
     const offer = offerFilters.get(project.id);
-    const visible = (selected === "all" || project.category === selected) &&
-      (matchingVillages === null || matchingVillages.has(project.village)) &&
-      (!instrumentSelect.value || instrumentSelect.value === offer?.instrument) &&
-      (!stageSelect.value || stageSelect.value === (offer?.stage ?? "proposal"));
-    cards.get(project.id).item.hidden = !visible;
+    const stage = project.offer_version ? offer?.stage : "proposal";
+    const visible = (category === "all" || project.category === category) &&
+      (!instrumentSelect.value || offer?.instrument === instrumentSelect.value) &&
+      (!stageSelect.value || stage === stageSelect.value) &&
+      (budget === null || (offer && offer.minimum <= budget)) &&
+      (!searchText || [project.name, project.village].some(value => value.toLocaleLowerCase().includes(searchText)));
+    const { item } = cards.get(project.id);
+    item.hidden = !visible;
+    directory.append(item);
     if (visible) {
       total++;
       if (group) group.addLayer(layers.get(project.id));
@@ -207,49 +317,90 @@ function showProjects() {
   }
   count.textContent = total + (total === 1 ? " project" : " projects");
   catalogStatus.hidden = total > 0;
-  catalogStatus.textContent = catalogStatus.hidden ? "" : "No projects match these filters.";
-  selectProject(null);
+  catalogStatus.textContent = total ? "" : "No projects match these filters.";
+  const selected = cards.get(selectedId);
+  selectProject(selected && !selected.item.hidden ? selectedId : null);
 }
 
-function initialiseVillageSearch() {
+function initialiseSearch() {
   const control = document.querySelector("#village-control");
   const clear = document.querySelector("#clear-village");
-  const villages = [...new Set(projects.map(project => project.village))].sort();
-
-  function suggestions(query) {
-    const needle = query.trim().toLowerCase();
-    return villages.filter(village => village.toLowerCase().includes(needle));
-  }
-
-  function applySearch(value, confirmed = false) {
-    matchingVillages = value.trim() ? new Set(confirmed ? [value] : suggestions(value)) : null;
-    clear.hidden = !value;
+  const names = [...new Set(projects.flatMap(project => [project.village, project.name]))].sort();
+  function apply(value) {
+    searchText = (value || "").trim().toLocaleLowerCase();
+    clear.hidden = !searchText;
     showProjects();
   }
-
   if (window.accessibleAutocomplete) {
     control.replaceChildren();
     window.accessibleAutocomplete({
-      element: control,
-      id: "village",
-      confirmOnBlur: false,
-      showNoOptionsFound: false,
-      source: (query, populate) => populate(suggestions(query)),
-      onConfirm: village => applySearch(village, true),
-      // The component expects HTML for options. Display catalog names as plain text.
-      templates: { suggestion: village => makeNode("span", "", village).innerHTML },
+      element: control, id: "village", confirmOnBlur: false, showNoOptionsFound: false,
+      source: (query, populate) => populate(names.filter(name => name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),
+      onConfirm: value => { if (typeof value === "string") apply(value); },
+      templates: { suggestion: name => makeNode("span", "", name).innerHTML },
     });
   }
-
   const input = control.querySelector("#village");
-  input.placeholder = "Enter a village name";
-  input.addEventListener("input", () => applySearch(input.value));
-  clear.addEventListener("click", () => {
+  input.placeholder = "Village or project name";
+  input.addEventListener("input", () => apply(input.value));
+  const clearSearch = () => {
     input.value = "";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.focus();
+  };
+  clear.addEventListener("click", () => { clearSearch(); input.focus(); });
+  document.getElementById("project-search").addEventListener("submit", event => {
+    event.preventDefault();
+    apply(input.value);
+    history.replaceState(null, "", "#projects");
+    setView("list");
+    document.getElementById("directory-title").focus();
+  });
+  document.querySelector("#reset-filters").addEventListener("click", () => {
+    categorySelect.value = "all";
+    instrumentSelect.value = stageSelect.value = budgetSelect.value = "";
+    sortSelect.value = "recommended";
+    selectedId = null;
+    clearSearch();
   });
   document.querySelector("#village-search").hidden = false;
+}
+
+function setView(view) {
+  document.body.dataset.view = view;
+  document.querySelector("#list-view").setAttribute("aria-pressed", String(view === "list"));
+  document.querySelector("#map-view").setAttribute("aria-pressed", String(view === "map"));
+  if (map && (view === "map" || !mobile.matches)) {
+    requestAnimationFrame(() => {
+      map.invalidateSize({ pan: false });
+      if (selectedId) selectProject(selectedId);
+      else fitVisible();
+    });
+  }
+}
+
+function viewFromHash() {
+  const requested = location.hash;
+  setView(requested === "#map" ? "map" : "list");
+  if (requested === "#map" && mobile.matches) mapElement.scrollIntoView({ block: "start" });
+  if (requested.startsWith("#card-")) {
+    const card = cards.get(requested.slice(6));
+    if (card && !card.item.hidden) {
+      selectProject(card.project.id);
+      card.button.focus();
+    }
+  }
+}
+
+function setupViews() {
+  for (const view of ["list", "map"]) {
+    document.getElementById(view + "-view").addEventListener("click", () => {
+      history.replaceState(null, "", view === "map" ? "#map" : "#projects");
+      setView(view);
+    });
+  }
+  window.addEventListener("hashchange", viewFromHash);
+  mobile.addEventListener("change", viewFromHash);
+  viewFromHash();
 }
 
 function showStatus(message) {
@@ -280,7 +431,8 @@ function initialiseMap() {
   const styles = getComputedStyle(document.documentElement);
   for (const project of projects) {
     const kind = shapeKinds[project.geometry.type];
-    const color = styles.getPropertyValue("--" + kind).trim();
+    const color = getComputedStyle(cards.get(project.id).item).getPropertyValue("--category-color").trim() ||
+      styles.getPropertyValue("--" + kind).trim();
     const layer = L.geoJSON(project.geometry, {
       pane: kind,
       style: kind === "site" ? undefined : {
@@ -300,6 +452,7 @@ function initialiseMap() {
     addProjectLinks(popup, project);
     const cardLink = makeNode("a", "offer-link", "Show project card");
     cardLink.href = "#card-" + project.id;
+    cardLink.addEventListener("click", () => setView("list"));
     popup.append(cardLink);
     layer.bindPopup(popup);
     layer.on("popupopen", () => layer.closeTooltip());
@@ -347,6 +500,11 @@ async function start() {
     return;
   }
 
+  const villages = new Set(projects.map(project => project.village));
+  document.getElementById("community-count").textContent = projects.length +
+    (projects.length === 1 ? " project across " : " projects across ") + villages.size +
+    (villages.size === 1 ? " village" : " villages");
+  setupViews();
   if (projects.length === 0) {
     catalogStatus.textContent = "There are no projects to display.";
     catalogStatus.hidden = false;
@@ -358,29 +516,35 @@ async function start() {
   const categoryById = new Map(categories.map(category => [category.id, category]));
   // Begin with one project per sector so the first row shows the range of village proposals.
   const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
-  const ordered = new Set([...firstInCategory, ...projects]);
-  for (const project of ordered) createCard(project, categoryById.get(project.category));
+  recommended = [...new Set([...firstInCategory, ...projects])];
+  for (const project of recommended) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();
   } else {
     showStatus("The map is unavailable. Explore the projects in the directory.");
   }
   categorySelect.disabled = false;
-  categorySelect.addEventListener("change", showProjects);
-  initialiseVillageSearch();
+  stageSelect.disabled = false;
+  sortSelect.disabled = false;
+  for (const control of [categorySelect, instrumentSelect, stageSelect, budgetSelect, sortSelect]) {
+    control.addEventListener("change", showProjects);
+  }
+  initialiseSearch();
   showProjects();
-  displayOfferTerms();
+  displayOfferTerms().catch(() => {
+    document.getElementById("offer-filter-status").textContent = "Offer details are unavailable. You can still browse projects.";
+  });
+  viewFromHash();
 }
 
 start();
 
-window.addEventListener("pageshow", async () => {
-  const link = document.getElementById("resident-access");
-  try {
-    const response = await fetch("/api/v1/account", { cache: "no-store" });
-    if (!response.ok) throw new Error();
-    link.textContent = (await response.json()).user ? "My account" : "Sign in";
-  } catch {
-    link.textContent = "My account";
-  }
+window.addEventListener("pageshow", () => {
+  refreshAccount().catch(() => {
+    accountUser = undefined;
+    savedProjects.clear();
+    for (const { project, bookmark } of cards.values()) updateBookmark(project, bookmark);
+    const label = document.getElementById("resident-access");
+    if (label) label.textContent = "My account";
+  });
 });

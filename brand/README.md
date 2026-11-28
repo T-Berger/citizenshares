@@ -6,9 +6,9 @@ Two neighboring gables form a shared doorway. Each home has its own roof, and bo
 
 ## Logo
 
-Use the [wordmark](wordmark.svg) in the page header and on printed material. Its warm paper background keeps the name legible against light and dark surfaces. Allow at least 175 CSS pixels of width. The lettering is outlined, so the logo renders without a font download.
+The app header pairs the two-gable mark with the name CitizenShares. Use the [domain wordmark](wordmark.svg) for printed material. Its warm paper background keeps the name legible against light and dark surfaces. Allow at least 175 CSS pixels of width.
 
-Use the [standalone mark](mark.svg) for an avatar, favicon, or compact navigation. Place it on paper or white. Keep the square view box intact, use at least 16 CSS pixels of width, and leave one quarter of the mark's width clear on all sides. Give a home link the accessible name “Citizienshares.com home”. Use empty image alt text when the adjacent text already names the platform.
+Use the [standalone mark](mark.svg) for an avatar, favicon, or compact navigation. Keep the square view box intact, use at least 16 CSS pixels of width, and leave one quarter of the mark's width clear on all sides. In navigation, use lime gables on pine and give the home link the accessible name “CitizenShares home”.
 
 ## Color and type
 
@@ -32,7 +32,7 @@ Date funding updates and name the recipients. “By 12 May, neighbors had subscr
 
 ## Village panorama
 
-The directory uses a gouache-style illustration generated with the built-in ImageGen tool. It depicts an imagined village scene. [Directory artwork](../src/citizienshares/village_map/village-panorama.jpg)
+The original directory panorama depicts an imagined village scene. It remains available for printed and editorial materials. [Village artwork](../src/citizienshares/village_map/village-panorama.jpg)
 
 <details>
 <summary>Illustration prompt</summary>

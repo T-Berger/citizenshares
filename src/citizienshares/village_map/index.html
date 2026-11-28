@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Village Infrastructure Projects in Feldheim · CitizenShares</title>
+  <title>Discover village infrastructure projects · CitizenShares</title>
   <link rel="stylesheet" href="/vendor/leaflet.css">
   <link rel="stylesheet" href="/vendor/accessible-autocomplete/accessible-autocomplete.min.css">
   <link rel="stylesheet" href="/map.css">
@@ -27,76 +27,124 @@
     <symbol id="icon-logistics" viewBox="0 0 24 24"><path d="M2.5 5h12v12h-2m-6 0h-4V5m12 4h4.3l2.7 4v4h-2"/><circle cx="8.5" cy="17.5" r="2.2"/><circle cx="17" cy="17.5" r="2.2"/></symbol>
     <symbol id="icon-parking" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7.5h3.5a3.3 3.3 0 1 1 0 6.6H9"/></symbol>
     <symbol id="icon-social-events" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2ZM16 5.5a3 3 0 0 1 0 5.8m2 2.6a5 5 0 0 1 3.5 4.7V20"/></symbol>
+    <symbol id="icon-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 4.5c0-.8.7-1.5 1.5-1.5h9c.8 0 1.5.7 1.5 1.5v16l-6-3.8-6 3.8Z"/></symbol>
+    <symbol id="icon-budget" viewBox="0 0 24 24"><rect x="2.8" y="5.5" width="18.4" height="14" rx="2.5"/><path d="M3 10h18m-6 5h3"/></symbol>
+    <symbol id="icon-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
   </svg>
   <main class="home-main">
     <section class="home-hero" aria-labelledby="home-title">
-      <img class="hero-art" src="/village-panorama.jpg" width="1440" height="480" alt="Illustrated village lane with a solar roof, greenhouse and neighborhood shop.">
-      <div class="hero-copy">
-        <p class="hero-location"><svg aria-hidden="true"><use href="#icon-pin"/></svg> Featured village · Feldheim, Brandenburg</p>
-        <h1 id="home-title">Explore what’s next <em>for your village.</em></h1>
-        <p class="hero-summary">Explore fictional share offers and project proposals from residents, from solar roofs to neighborhood shops.</p>
-        <div class="hero-actions">
-          <a class="hero-action" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
-          <a class="hero-guide" href="/guide">Ask the project guide</a>
+      <div class="discovery-width hero-inner">
+        <div class="hero-copy">
+          <p class="market-label">Community investment marketplace</p>
+          <h1 id="home-title">Find a project worth growing</h1>
         </div>
+        <p id="community-count"></p>
+        <form id="project-search" role="search" aria-label="Find village projects">
+          <div class="search-segment" id="village-search">
+            <svg aria-hidden="true"><use href="#icon-pin"/></svg>
+            <div class="search-value">
+              <label for="village">Where</label>
+              <div id="village-control"><input type="text" id="village" autocomplete="off" placeholder="Village or project name"></div>
+            </div>
+            <button type="button" id="clear-village" aria-label="Clear village search" hidden>Clear</button>
+          </div>
+          <div class="search-segment">
+            <svg aria-hidden="true"><use href="#icon-all"/></svg>
+            <div class="search-value">
+              <label for="category">Project type</label>
+              <select id="category" disabled><option value="all">All categories</option></select>
+            </div>
+          </div>
+          <div class="search-segment">
+            <svg aria-hidden="true"><use href="#icon-budget"/></svg>
+            <div class="search-value">
+              <label for="budget">Investment budget</label>
+              <select id="budget">
+                <option value="">Any budget</option>
+                <option value="75">Up to €75</option><option value="100">Up to €100</option><option value="500">Up to €500</option><option value="1000">Up to €1,000</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="search-button"><svg aria-hidden="true"><use href="#icon-search"/></svg>Search</button>
+        </form>
       </div>
     </section>
 
-    <section id="projects" class="home-directory" aria-labelledby="directory-title">
-      <div class="home-section-heading">
-        <h2 id="directory-title" tabindex="-1">Village infrastructure projects</h2>
-        <div class="heading-actions"><a href="/projects/new">Add a project</a><!-- organizer-link --><a href="#map">View village map <span aria-hidden="true">↗</span></a></div>
-      </div>
-      <div class="catalog-filters">
-        <div id="village-search" hidden>
-          <div class="search-heading">
-            <label for="village">Search by village</label>
-            <button type="button" id="clear-village" hidden>Clear search</button>
-          </div>
-          <div class="village-input-wrap">
-            <svg class="search-icon" aria-hidden="true"><use href="#icon-search"/></svg>
-            <div id="village-control"><input type="text" id="village" autocomplete="off"></div>
-          </div>
+    <section id="projects" class="home-directory discovery-width" aria-labelledby="directory-title">
+      <div class="results-heading">
+        <div>
+          <h2 id="directory-title" tabindex="-1">Village infrastructure projects</h2>
+          <p id="count" role="status"></p>
         </div>
-        <div class="category-field">
-          <label for="category">Category</label>
-          <select id="category" disabled><option value="all">All categories</option></select>
-        </div>
-        <div class="offer-filter">
-          <label for="instrument">Investment instrument</label>
-          <select id="instrument" disabled><option value="">All instruments</option></select>
-        </div>
-        <div class="offer-filter">
-          <label for="offer-stage">Offer stage</label>
-          <select id="offer-stage" disabled>
-            <option value="">All stages</option>
-            <option value="proposal">No published offer</option>
-            <option value="upcoming">Before example offer period</option>
-            <option value="current">Within example offer period</option>
-            <option value="past">Past example closing date</option>
+        <div class="sort-field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="recommended">Recommended</option>
+            <option value="minimum">Lowest minimum investment</option>
+            <option value="name">Project name</option>
           </select>
         </div>
-        <fieldset class="desktop-categories">
-          <legend>Category</legend>
-          <div id="category-pills"></div>
-        </fieldset>
       </div>
-      <p id="offer-filter-status" role="status"></p>
-      <div class="catalog-count"><span id="count" role="status"></span></div>
-      <p id="catalog-status" role="status" hidden></p>
-      <ul class="catalog-grid" id="project-cards" role="list" aria-label="Village project directory"></ul>
-      <noscript><p>Enable JavaScript for the interactive map or <a href="/projects.json">read the local project catalog</a>.</p></noscript>
+
+      <div class="result-views" role="group" aria-label="Project view">
+        <button id="list-view" type="button" aria-controls="list-panel" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-list"/></svg>List</button>
+        <button id="map-view" type="button" aria-controls="map-panel" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-map"/></svg>Map</button>
+      </div>
+
+      <div class="discovery-layout">
+        <aside class="filter-rail" aria-labelledby="filters-heading">
+          <div class="rail-heading">
+            <h3 id="filters-heading">Filters</h3>
+            <button type="button" id="reset-filters">Reset</button>
+          </div>
+          <fieldset class="category-group">
+            <legend>Project type</legend>
+            <div id="category-pills"></div>
+          </fieldset>
+          <div class="offer-filters">
+            <div>
+              <label for="instrument">Investment instrument</label>
+              <select id="instrument" disabled><option value="">All instruments</option></select>
+            </div>
+            <div>
+              <label for="offer-stage">Offer stage</label>
+              <select id="offer-stage" disabled>
+                <option value="">All stages</option>
+                <option value="proposal">No published offer</option>
+                <option value="upcoming">Before example offer period</option>
+                <option value="current">Within example offer period</option>
+                <option value="past">Past example closing date</option>
+              </select>
+            </div>
+          </div>
+          <p id="offer-filter-status" role="status"></p>
+        </aside>
+
+        <div id="list-panel" aria-labelledby="directory-title">
+          <p id="catalog-status" role="status" hidden></p>
+          <ul class="catalog-grid" id="project-cards" role="list" aria-label="Village project directory"></ul>
+          <noscript><p>Enable JavaScript for project search or <a href="/projects.json">read the project catalog</a>.</p></noscript>
+        </div>
+
+        <section id="map-panel" class="home-map-section" aria-labelledby="map-title">
+          <h3 id="map-title"><svg aria-hidden="true"><use href="#icon-map"/></svg>Project map</h3>
+          <div class="map-panel">
+            <div id="map" tabindex="0" aria-label="Village project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
+            <button type="button" id="reset-view" hidden>Reset view</button>
+            <p id="map-status" role="status" hidden></p>
+          </div>
+        </section>
+      </div>
     </section>
 
-    <section class="home-map-section" aria-labelledby="map-title">
-      <div class="home-section-heading">
-        <h2 id="map-title">Village map</h2>
-        <a href="#projects">Back to projects <span aria-hidden="true">↑</span></a>
-      </div>
-      <div class="map-panel">
-        <div id="map" tabindex="0" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
-        <button type="button" id="reset-view" hidden>Reset view</button>
-        <p id="map-status" role="status" hidden></p>
+    <section id="how-it-works" class="how-it-works discovery-width" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <div class="how-links">
+        <div><h3>Explore a project</h3><p>Find its location, proposed milestones and ways to take part.</p><a href="#projects">Browse projects</a></div>
+        <div><h3>Read the terms</h3><p>Compare fictional share offers, minimum investments and risks.</p><a href="/offers/compare">Compare offers</a> <a href="/guide">Ask the project guide</a></div>
+        <div><h3>Bring a proposal</h3><p>Describe a public site, how the project would work and who it could help.</p><a href="/projects/new">Add a project</a><!-- organizer-link --></div>
       </div>
     </section>
   </main>
