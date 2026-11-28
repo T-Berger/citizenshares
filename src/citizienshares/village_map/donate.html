@@ -5,30 +5,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Mollie test checkout · CitizenShares</title>
+  <title>Practice donations · CitizenShares</title>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/donate.css">
   <script src="/donate.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#donation-title">Skip to test checkout</a>
+  <a class="skip-link" href="#donation-title">Skip to practice donations</a>
   <!-- site-header -->
   <main class="donation-main">
-    <h1 id="donation-title">Mollie test checkout</h1>
+    <h1 id="donation-title">Practice donations</h1>
+    <p class="donation-lead">No real money is collected in either demo.</p>
+    $practice
     <section class="donation-card" aria-labelledby="mollie-title">
-      <h2 id="mollie-title">Try a €5 community donation</h2>
+      <h2 id="mollie-title">Mollie test checkout</h2>
       <p class="donation-lead">Open a hosted Mollie checkout for the Village Hall Roof Repair appeal.</p>
       <dl class="donation-summary">
         <div><dt>Test recipient</dt><dd>Village Hall Repair Fund</dd></div>
         <div><dt>Test amount</dt><dd>€5.00</dd></div>
         <div><dt>Mode</dt><dd>Test only</dd></div>
       </dl>
-      <p class="donation-notice"><strong>No real money is collected.</strong> This appeal runs in test mode. The site does not record a donation or confirm its payment status.</p>
-      <p class="donation-note">The € amounts shown on the project map are minimum amounts for practice share subscriptions. They are not donation amounts and do not start a payment.</p>
-      <form id="test-donation-form">
+      <p class="donation-note">The resulting test payment appears in Mollie’s test dashboard.</p>
+      <p class="donation-notice"$hosted_unavailable>Hosted Mollie test checkout is currently unavailable.</p>
+      <form id="test-donation-form"$hosted_form>
         <button type="submit" id="test-donation-submit">Continue to Mollie test checkout · €5.00</button>
+        <p id="test-donation-status" role="status" aria-live="polite"></p>
       </form>
-      <p id="test-donation-status" role="status" aria-live="polite"></p>
     </section>
     <p><a href="/offers/compare?mollie_test=1">Choose a project to test buying shares</a></p>
   </main>

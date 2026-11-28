@@ -64,24 +64,35 @@ def test_project_pages_link_only_to_their_current_eligible_offer(
         page = client.get(f"/projects/{project}")
         assert page.status_code == 200 and page.cache_control.no_store
         assert f'href="/projects/{project}/offer?mollie_test=1&amp;version={version}"' in page.text
-        assert "Buy test shares" in page.text and f"<strong>{price}</strong>" in page.text
-        assert " · Minimum " not in page.text and "test_ExampleOnly" not in page.text
+        assert (
+            f'href="/projects/{project}/offer?version={version}">Read the share offer' in page.text
+        )
+        assert 'aria-describedby="project-share-price">Buy test shares' in page.text
+        assert (
+            f"Practice offer · <strong>{price}</strong> per share · Minimum 1 share ({price})"
+            in page.text
+        )
+        assert "test_ExampleOnly" not in page.text
 
     # An organizer's other eligible terms should be displayed with their own minimum.
     with closing(sqlite3.connect(catalog)) as db:
         db.execute("""UPDATE offer_versions SET record=json_set(record, '$.minimum_units', 3)
                       WHERE project_id='heat-loop' AND version=2""")
         db.commit()
-    assert "Minimum 3 shares" in client.get("/projects/heat-loop").text
+    assert "Minimum 3 shares (€60.00)" in client.get("/projects/heat-loop").text
     for project in client.get("/projects.json").get_json():
         if "offer_version" not in project:
-            assert "Buy test shares" not in client.get("/projects/" + project["id"]).text
+            page = client.get("/projects/" + project["id"])
+            assert 'id="project-share-price"' not in page.text
+            assert 'id="share-offer"' not in page.text and 'id="buy-test-shares"' not in page.text
     assert not residents.exists()
     assert "mollie_test" not in client.get("/api/v1/projects/heat-loop").text
 
     with account_database() as db:
         db.execute("INSERT INTO practice_closings VALUES ('heat-loop', 2, '{}')")
-    assert "Buy test shares" not in client.get("/projects/heat-loop").text
+    closed = client.get("/projects/heat-loop")
+    assert "Buy test shares" not in closed.text
+    assert "<strong>€20.00</strong> per share · Minimum 3 shares (€60.00)" in closed.text
     assert "Buy test shares" in client.get("/projects/mill-roof").text
     assert "already closed" in client.get("/projects/heat-loop/offer?mollie_test=1").text
     with account_database() as db:
@@ -100,6 +111,8 @@ def test_unavailable_checkout_leaves_project_public(
         monkeypatch.setenv("MOLLIE_TEST_API_KEY", key)
         page = client.get("/projects/heat-loop")
         assert page.status_code == 200 and "Buy test shares" not in page.text
+        assert "<strong>€20.00</strong> per share · Minimum 1 share (€20.00)" in page.text
+        assert 'href="/projects/heat-loop/offer?version=2">Read the share offer' in page.text
     monkeypatch.setenv("MOLLIE_TEST_API_KEY", "test_ExampleOnly")
 
     def unavailable(project: str, version: int) -> bool:
@@ -111,7 +124,9 @@ def test_unavailable_checkout_leaves_project_public(
     checkout = client.get("/projects/heat-loop/offer?mollie_test=1")
     assert 'data-available="false"' in checkout.text and "temporarily unavailable" in checkout.text
     monkeypatch.setattr(mollie_shares, "offer_is_open", lambda offer, now=None: False)
-    assert "Buy test shares" not in client.get("/projects/heat-loop").text
+    expired = client.get("/projects/heat-loop")
+    assert "Buy test shares" not in expired.text
+    assert "<strong>€20.00</strong> per share · Minimum 1 share (€20.00)" in expired.text
     assert (
         "outside its subscription period"
         in client.get("/projects/heat-loop/offer?mollie_test=1").text

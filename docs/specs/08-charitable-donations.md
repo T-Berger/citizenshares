@@ -1,16 +1,16 @@
 # Optional charitable donations
 
-Every project shows **Donate** on its directory card, map popup and project page. Mill roof solar starts with the button active for the fictional Feldheim energy assistance fund. Other project concepts and resident proposals start with the button disabled. On documented third-party projects, **Donate** stays disabled and visitors can follow the original source link.
+Directory cards, map popups and project pages link to the €5 practice appeal when donations are open. Mill roof solar starts with an active appeal for the fictional Feldheim energy assistance fund. Project concepts and resident proposals show their donation availability. Visitors to documented third-party projects can follow the original source link.
 
 Residents can open **My account → My published proposals** and select **Activate donations** beside their project. In organizer mode, open **Manage project donations**, select a project and choose **Activate donations**. This enables **Donate** for that project. Before confirming a €5 practice gift, visitors can read the fictional recipient’s name, purpose, target and refund terms. [Organizer donation settings](http://127.0.0.1:8000/admin/offers/new#project-donations)
 
 Choose **Deactivate donations** to close an appeal. Existing gift records and the project statement are retained when you switch it back on.
 
-For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This disables all **Donate** buttons, closes the appeal pages and blocks new gifts. The organizer can still reconcile or return earlier gifts.
+For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This hides appeal links, closes the appeal pages and blocks new gifts. The organizer can still reconcile or return earlier gifts.
 
 ## Try the appeal
 
-The separate [village hall checkout](http://127.0.0.1:8000/donate) opens Mollie’s hosted test page when the operator supplies a test key. The local appeal maintains its own charity statement.
+The [practice donations page](http://127.0.0.1:8000/donate#practice) features the Mill roof appeal and its on-site practice receipt. The same page offers a separate Village Hall Repair Fund demo in Mollie’s hosted test checkout when the operator supplies a test key. The Mill roof appeal maintains its own charity statement.
 
 With the local app running, open [the Mill roof appeal](http://127.0.0.1:8000/projects/mill-roof/appeal). Read the recipient, purpose, €1,000 target, €0.10 processing fee, shortfall policy, sample contact and refund terms. Select **Start practice checkout**, then either leave the checkout or confirm the €5 gift. Refreshing in the same browser tab recovers the gift record.
 

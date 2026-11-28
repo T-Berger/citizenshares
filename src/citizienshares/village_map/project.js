@@ -438,18 +438,15 @@ function showProject(project) {
   const plan = get("project-plan");
   plan.hidden = !milestones.length && !profile.metric;
   plan.setAttribute("aria-labelledby", milestones.length ? "milestones-title" : "measure-title");
+  get("project-donate-off").hidden = reference || Boolean(project.appeal);
   if (!reference && project.appeal) {
-    get("project-donate-off").hidden = true;
     const donate = get("project-donate");
     donate.href = project.appeal.href;
-    donate.setAttribute("aria-label", "Donate in practice for " + project.name);
     donate.hidden = false;
   }
   if (!reference && project.offer_version) {
     get("agreement-link").href = projectPath + "/agreement";
     get("agreement-link").hidden = false;
-    get("share-offer").href = projectPath + "/offer";
-    get("share-offer").hidden = false;
   }
   get("project-content").hidden = story.hidden && plan.hidden && !project.offer_version;
   get("view-portfolio").hidden = !get("project-portfolio");

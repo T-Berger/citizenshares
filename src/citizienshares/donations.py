@@ -1,19 +1,64 @@
-"""Create one fixed, fictional Mollie test donation from the website."""
+"""Show practice donations and create a fixed Mollie test donation."""
 
 from __future__ import annotations
 
 import os
+import sqlite3
+from html import escape
+from pathlib import Path
+from string import Template
 from urllib.parse import urlsplit
 
 import httpx
 from werkzeug.wrappers import Request, Response
 
-from citizienshares.responses import json_response
-from citizienshares.sandbox import create_test_link, example_donation
+from citizienshares import charity
+from citizienshares.accounts import account_database
+from citizienshares.responses import LAYOUT, json_response, page_response
+from citizienshares.sandbox import create_test_link, example_donation, valid_test_key
 
 CHECKOUT_PATH = "/api/v1/donations/checkout"
 DONATION_RETURN_URL = "https://citizenshares-production.up.railway.app/donate"
 NO_ENABLED_METHODS = "No payment methods are enabled for this profile."
+PRACTICE_PROJECT = "mill-roof"
+
+
+def _practice_recipient() -> str:
+    if charity.appeals_paused():
+        return ""
+    try:
+        with account_database() as db:
+            db.execute("BEGIN")
+            if charity.is_published(db, PRACTICE_PROJECT):
+                readiness = charity.readiness(db, PRACTICE_PROJECT)
+                if readiness["practice_checkout_enabled"]:
+                    return str(readiness["recipient"])
+    except (OSError, sqlite3.Error, ValueError):
+        # The hosted demo is still available when the separate practice ledger cannot be read.
+        pass
+    return ""
+
+
+def donation_page(file: Path) -> Response:
+    recipient = _practice_recipient()
+    practice = Template((LAYOUT / "donation-practice.html").read_text(encoding="utf-8"))
+    practice_html = practice.substitute(
+        recipient=escape(recipient),
+        href=f"/projects/{PRACTICE_PROJECT}/appeal" if recipient else "#practice",
+        available="" if recipient else " hidden",
+        unavailable=" hidden" if recipient else "",
+    )
+    hosted_available = valid_test_key(os.environ.get("MOLLIE_TEST_API_KEY", ""))
+    page = page_response(file)
+    page.set_data(
+        Template(page.get_data(as_text=True)).substitute(
+            practice=practice_html,
+            hosted_form="" if hosted_available else " hidden",
+            hosted_unavailable=" hidden" if hosted_available else "",
+        )
+    )
+    page.cache_control.no_store = True
+    return page
 
 
 def _error_detail(response: httpx.Response) -> str:

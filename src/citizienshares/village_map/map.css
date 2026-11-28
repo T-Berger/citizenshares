@@ -154,43 +154,12 @@ noscript p {
 
 #map:focus-visible { outline-offset: -3px; }
 
-#reset-view,
-#map-status,
 .leaflet-container .leaflet-bar {
   border: 1px solid #86998b;
   border-radius: 0.55rem;
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 2px 7px rgb(26 49 39 / 13%);
-}
-
-#reset-view,
-#map-status {
-  position: absolute;
-  z-index: 1000;
-  font-size: 0.85rem;
-}
-
-#reset-view {
-  top: 12px;
-  right: 12px;
-  min-height: 44px;
-  padding: 0.5rem 0.95rem;
-  color: var(--pine);
-  font-weight: 650;
-}
-
-#reset-view:hover { background: #f0f4e9; }
-
-#map-status {
-  left: 50%;
-  bottom: 2.3rem;
-  width: max-content;
-  max-width: calc(100% - 2rem);
-  padding: 0.55rem 0.8rem;
-  transform: translateX(-50%);
-  text-align: center;
-  pointer-events: none;
 }
 
 .leaflet-container { font-family: inherit; }
@@ -252,8 +221,8 @@ noscript p {
 .map-funding-popup { display: grid; gap: 0; }
 .popup-hero {
   display: grid;
-  gap: 0.5rem;
-  padding: 1rem 3rem 0.95rem 1.1rem;
+  gap: 0.35rem;
+  padding: 0.72rem 2.8rem 0.72rem 1rem;
   border-bottom: 3px solid #dcef62;
   background: linear-gradient(135deg, #194d43, #216455);
   color: #fff;
@@ -279,54 +248,33 @@ noscript p {
 }
 .popup-location { display: flex; align-items: center; gap: 0.35rem; color: rgb(255 255 255 / 82%); font-size: 0.76rem; }
 .popup-location svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.popup-terms {
-  margin: 0.65rem 1rem 0;
-  padding: 0.8rem;
+.map-funding-popup .popup-terms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.32rem 0.45rem;
   border-radius: 0.55rem;
   background: #edf5ba;
   font-size: 0.875rem;
   font-weight: 700;
   text-align: center;
 }
-.popup-summary { margin: 0; padding: 0.9rem 1.1rem 0; color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
-.funding-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
-  margin: 0.9rem 1rem 0;
-  padding: 0.28rem;
-  border: 1px solid #e1e7dc;
-  border-radius: 0.8rem;
-  background: #f1f4ec;
-}
-.funding-choice {
-  min-height: 2.55rem;
-  padding: 0.4rem 0.35rem;
-  border: 0;
-  border-radius: 0.62rem;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-.funding-choice[aria-pressed="true"] {
-  background: var(--pine);
-  color: #fff;
-  box-shadow: 0 3px 9px rgb(25 77 67 / 20%);
-}
+.map-funding-popup .popup-summary { margin: 0; padding: 0.55rem 1.1rem 0; color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+.map-funding-popup > .popup-summary:last-child { padding-bottom: 0.95rem; }
 .funding-description {
-  margin: 0.7rem 1rem 0;
-  padding: 0.82rem;
+  margin: 0.5rem 0.75rem 0;
+  padding: 0.55rem 0.65rem;
   border: 1px solid #e0e6da;
   border-radius: 0.82rem;
   background: #f8f9f3;
 }
 .funding-description-title { display: block; color: var(--ink); font-size: 0.83rem; font-weight: 750; }
-.funding-description p { margin-top: 0.4rem; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
-.funding-description .funding-disclaimer { color: #75521f; font-size: 0.67rem; font-weight: 750; line-height: 1.35; }
+.map-funding-popup .funding-description p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .popup-project-picker { display: grid; gap: 0.25rem; margin: 0.65rem 1rem 0; font-size: 0.78rem; }
 .popup-project-picker select { width: 100%; min-width: 0; font: inherit; }
-.popup-project-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.45rem; padding: 0.65rem 1rem 0; }
+.popup-project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.45rem; padding: 0.5rem 0.75rem 0; }
 .popup-project-links .offer-link { padding: 0.42rem 0.55rem; border: 1px solid #d7e0d4; border-radius: 0.5rem; background: #fff; font-size: 0.7rem; text-decoration: none; }
 .popup-project-links .offer-link:hover { border-color: var(--pine); background: #f1f5ed; }
 .popup-ideas-link { justify-self: start; margin: 0.7rem 1rem 0.95rem; color: var(--pine); font-size: 0.74rem; font-weight: 750; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }

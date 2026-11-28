@@ -90,6 +90,17 @@
       </div>
     </section>
 
+    <nav class="funding-demos discovery-width" aria-label="Practice funding">
+      <a href="/offers/compare">
+        <strong>Compare practice share prices <span aria-hidden="true">→</span></strong>
+        <span>See the price per share, minimum subscription and risks for each offer.</span>
+      </a>
+      <a href="/donate#practice">
+        <strong>Try a €5 practice donation <span aria-hidden="true">→</span></strong>
+        <span>Review a community appeal, confirm a simulated gift and see your receipt.</span>
+      </a>
+    </nav>
+
     <section id="projects" class="home-directory discovery-width" aria-labelledby="directory-title">
       <div class="results-heading">
         <div>
@@ -170,13 +181,15 @@
         <section id="map-panel" class="home-map-section" aria-labelledby="map-title">
           <div class="map-toolbar">
             <h3 id="map-title"><svg aria-hidden="true"><use href="#icon-map"/></svg>Project map</h3>
-            <button type="button" id="search-map-area" hidden>Search this area</button>
+            <div class="map-toolbar-actions">
+              <button type="button" id="search-map-area" hidden>Search this area</button>
+              <button type="button" id="reset-view" hidden>Reset view</button>
+            </div>
             <p id="map-search-hint" role="status"></p>
+            <p id="map-status" role="status" hidden></p>
           </div>
           <div class="map-panel">
             <div id="map" tabindex="0" aria-label="Community project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
-            <button type="button" id="reset-view" hidden>Reset view</button>
-            <p id="map-status" role="status" hidden></p>
           </div>
         </section>
       </div>

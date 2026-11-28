@@ -5,7 +5,8 @@ import httpx
 import pytest
 from werkzeug.test import Client
 
-from citizienshares import donations, map_server
+from citizienshares import charity, donations, map_server
+from citizienshares.accounts import account_database
 
 TEST_LINK = "https://payment-links.mollie.com/payment/example"
 TEST_CHECKOUT = "https://www.mollie.com/checkout/select-method/example"
@@ -133,7 +134,7 @@ def test_unsafe_standard_checkout_is_never_returned(
     assert b"checkout_url" not in response.data
 
 
-def test_donation_page_explains_the_test_mode_and_displayed_share_minimum(
+def test_donation_page_explains_the_test_mode(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     client = app_client(tmp_path, monkeypatch)
@@ -141,13 +142,13 @@ def test_donation_page_explains_the_test_mode_and_displayed_share_minimum(
     page = client.get("/donate")
 
     assert page.status_code == 200
+    assert page.cache_control.no_store
     assert b"No real money is collected" in page.data
-    assert b"minimum amounts for practice share subscriptions" in page.data
     assert b"/donate.js" in page.data
 
 
 @pytest.mark.parametrize("path", ["/donate", "/donate.html"])
-def test_mollie_page_shows_only_the_test_checkout(
+def test_donation_page_features_the_named_practice_appeal(
     path: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("MOLLIE_TEST_API_KEY", raising=False)
@@ -155,12 +156,52 @@ def test_mollie_page_shows_only_the_test_checkout(
     client = app_client(tmp_path, monkeypatch)
     page = client.get(path).get_data(as_text=True)
 
-    assert "Mollie test checkout" in page
-    assert "Practice a donation on CitizenShares" not in page
-    assert "Try the €5 practice checkout" not in page
+    assert page.index('id="practice"') < page.index('id="mollie-title"')
+    assert "Feldheim Neighbour Aid Association" in page
+    appeal = "/projects/mill-roof/appeal"
+    assert f'href="{appeal}">Open the €5 practice appeal</a>' in page
+    assert client.get(appeal).status_code == 200
     assert "<dd>Village Hall Repair Fund</dd>" in page
-    assert 'id="test-donation-form"' in page
+    assert 'id="test-donation-form" hidden' in page
     assert 'href="/offers/compare?mollie_test=1"' in page
+
+
+@pytest.mark.parametrize("setting", ["paused", "inactive", "not_ready"])
+def test_practice_link_respects_appeal_availability_independently_of_mollie(
+    setting: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MOLLIE_TEST_API_KEY", "test_example")
+    monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
+    client = app_client(tmp_path, monkeypatch)
+    if setting == "paused":
+        monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
+    else:
+        with account_database() as db:
+            if setting == "inactive":
+                charity.set_appeal_active(db, {"id": "mill-roof"}, False)
+            else:
+                charity.set_readiness(db, "mill-roof", {"settlements_enabled": False})
+
+    page = client.get("/donate").text
+    assert 'id="practice"' in page
+    assert '<p class="donation-lead">The on-site practice appeal is currently unavailable.' in page
+    assert 'href="/projects/mill-roof/appeal"' not in page
+    assert '<form id="test-donation-form">' in page
+    assert "test_example" not in page
+
+
+def test_donation_page_disables_hosted_checkout_for_a_non_test_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MOLLIE_TEST_API_KEY", "live_example")
+    client = app_client(tmp_path, monkeypatch)
+    page = client.get("/donate").text
+
+    assert (
+        '<p class="donation-notice">Hosted Mollie test checkout is currently unavailable.' in page
+    )
+    assert '<form id="test-donation-form" hidden>' in page
+    assert "live_example" not in page
 
 
 def test_web_checkout_creates_a_fixed_test_link_and_returns_it_safely(

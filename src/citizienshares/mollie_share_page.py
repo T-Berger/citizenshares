@@ -32,6 +32,11 @@ def _unavailable_reason(project: Record, offer: Record | None) -> str:
     return issue[0] if issue else ""
 
 
+def _euros(amount_minor: int) -> str:
+    euros, cents = divmod(amount_minor, 100)
+    return f"€{euros:,}.{cents:02d}"
+
+
 def project_page(
     file: Path,
     project: Record,
@@ -40,22 +45,31 @@ def project_page(
     organizer_enabled: bool,
     portfolio: str,
 ) -> Response:
-    action = ""
+    terms = ""
     if "offer_version" in project:
-        offer = repository.offer(project["id"])
-        if offer is not None and not _unavailable_reason(project, offer):
+        offer = repository.offer(project["id"], str(project["offer_version"]))
+        if offer is not None:
             minimum, _ = share_quantity_range(offer)
-            euros, cents = divmod(offer["unit_price_minor"], 100)
-            query = urlencode({"mollie_test": 1, "version": offer["version"]})
-            href = f"/projects/{quote(project['id'], safe='')}/offer?{query}"
+            price_minor = offer["unit_price_minor"]
+            path = f"/projects/{quote(project['id'], safe='')}/offer"
+            version_query = urlencode({"version": offer["version"]})
+            action = ""
+            if not _unavailable_reason(project, offer):
+                href = escape(f"{path}?mollie_test=1&{version_query}")
+                action = (
+                    f'<a class="primary-action" id="buy-test-shares" href="{href}" '
+                    'aria-describedby="project-share-price">Buy test shares</a>'
+                )
             template = (LAYOUT / "project-share-checkout.html").read_text(encoding="utf-8")
-            action = Template(template).substitute(
-                href=escape(href),
-                unit_price=f"€{euros:,}.{cents:02d}",
-                minimum_label=f" · Minimum {minimum:,} shares" if minimum > 1 else "",
+            terms = Template(template).substitute(
+                offer_href=escape(f"{path}?{version_query}"),
+                unit_price=_euros(price_minor),
+                minimum_units=f"{minimum:,} {'share' if minimum == 1 else 'shares'}",
+                minimum_amount=_euros(minimum * price_minor),
+                checkout_action=action,
             )
     page = page_response(file, organizer_enabled=organizer_enabled, portfolio=portfolio)
-    page.set_data(page.get_data(as_text=True).replace("<!-- project-share-checkout -->", action))
+    page.set_data(page.get_data(as_text=True).replace("<!-- project-share-checkout -->", terms))
     page.cache_control.no_store = True
     return page
 

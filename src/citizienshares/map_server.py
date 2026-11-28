@@ -23,7 +23,7 @@ from citizienshares.accounts import (
     handle_accounts,
 )
 from citizienshares.charity_web import handle_charity
-from citizienshares.donations import handle_test_checkout
+from citizienshares.donations import donation_page, handle_test_checkout
 from citizienshares.guide import handle_guide
 from citizienshares.idea_share import handle_idea_share
 from citizienshares.mollie_share_page import project_page, share_checkout_page
@@ -250,7 +250,7 @@ def create_app(
         file = public_files.get(path)
         if file is not None and file.is_file():
             if file.name == "donate.html":
-                return page_response(file)
+                return donation_page(file)
             if file.suffix == ".html":
                 return page_response(file, organizer_enabled=organizer_enabled)
             return send_file(file, request.environ, as_attachment=file.suffix == ".pdf")

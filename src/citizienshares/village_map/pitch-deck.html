@@ -278,7 +278,7 @@
       .deck, .presenting .deck { width: 320mm; box-shadow: none; }
       .slide, .slide[hidden] { display: flex !important; height: 179.9mm; break-inside: avoid; break-after: page; }
       .slide:last-child { break-after: auto; }
-      .controls, dialog, .sr-only, .demo-link, .walkthrough-caption button { display: none !important; }
+      .controls, dialog, .sr-only, .demo-link[data-demo-title], .walkthrough-caption button { display: none !important; }
       .receipt { transform: none; }
       .ask-links { display: none; }
       .brand { font-size: 0; }
@@ -423,9 +423,11 @@
           </figure>
           <p>An organizer creates a fictional garden project and publishes an offer at €25 per share. A neighbor chooses two shares. Mollie confirms the €50 test payment.</p>
         </div>
-        <nav class="sources funding-extras" aria-label="Shorter garden walkthroughs">
+        <nav class="sources funding-extras" aria-label="Funding demos and walkthroughs">
+          <a class="demo-link" href="/offers/compare">Compare practice share prices</a>
+          <a class="demo-link" href="/donate#practice">Try a €5 practice donation</a>
           <a class="demo-link" href="feature-gifs/enable-project-gifts.gif" data-demo-title="Enable the garden appeal" data-demo-alt="The garden’s organizer publishes the project and enables its separate €5 practice appeal.">Set up the garden appeal</a>
-          <a class="demo-link" href="feature-gifs/project-practice-gift.gif" data-demo-title="Give €5 to the garden appeal" data-demo-alt="A neighbor checks the association named in the garden appeal, confirms a simulated €5 gift and reads its charity statement.">Try a €5 practice gift</a>
+          <a class="demo-link" href="feature-gifs/project-practice-gift.gif" data-demo-title="Give €5 to the garden appeal" data-demo-alt="A neighbor checks the association named in the garden appeal, confirms a simulated €5 gift and reads its charity statement.">Watch a €5 practice gift</a>
           <a class="demo-link" href="feature-gifs/publish-project-offer.gif" data-demo-title="Publish the garden’s share offer" data-demo-alt="The organizer sets a €25 share price and a one-share minimum, reviews shareholder rights and publishes the dated terms for Alder Mill garden.">Publish the share terms</a>
         </nav>
       </section>
@@ -555,7 +557,7 @@
     const demoPlayer = document.querySelector('.demo-player');
     const demoMedia = document.getElementById('demo-media');
     if (typeof demoPlayer.showModal === 'function') {
-      for (const link of document.querySelectorAll('.demo-link')) {
+      for (const link of document.querySelectorAll('.demo-link[data-demo-title]')) {
         link.setAttribute('aria-haspopup', 'dialog');
         link.addEventListener('click', event => {
           if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

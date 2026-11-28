@@ -73,7 +73,7 @@
 .project-actions > :nth-child(1 of .primary-action:not([hidden])) { border-color: var(--lime, #e9f27a); background: var(--lime, #e9f27a); color: var(--pine); }
 .project-actions a:hover, .project-actions button:enabled:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .project-actions :focus-visible { outline-color: white; }
-#project-donate-off { background: #365b50; border-color: #708e81; color: #d7e6d9; cursor: not-allowed; }
+#project-donate-off { margin-top: 0.75rem; color: #d7e6d9; font-size: 0.9rem; }
 #save-status:not(:empty) { margin-top: 0.8rem; color: #e7f0e9; font-size: 0.9rem; }
 #page-status:not(:empty) { margin-block: 0.8rem; color: var(--muted); }
 

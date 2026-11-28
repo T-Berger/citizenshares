@@ -103,8 +103,35 @@ function createFundingPanel(project, category) {
     location
   );
   popup.append(hero);
-  if (project.location_precision === "town") popup.append(makeNode("p", "popup-summary", project.shape));
-  popup.append(makeNode("p", "popup-summary", (reference && project.source_note?.fact) || project.detail));
+
+  const links = makeNode("div", "popup-project-links", "");
+  const offerLink = addProjectLinks(links, project);
+  if (!reference) {
+    const details = makeNode("div", "funding-description", "");
+    if (offerLink) {
+      details.append(makeNode("strong", "funding-description-title", offer ? offer.price + " per share" : "Published practice offer"));
+      if (offer) {
+        details.append(makeNode("p", "", "Minimum subscription: " + offer.minimumLabel));
+      }
+      offerLink.textContent = project.id === "valley-cycle-lockers" && offer
+        ? "Read the " + offer.price.replace(/\.00$/, "") + " practice offer"
+        : "Review practice share offer";
+      offerLink.removeAttribute("aria-label");
+      offerLink.classList.add("popup-terms");
+      details.append(offerLink);
+    } else {
+      const compare = makeNode("a", "offer-link popup-terms", "Compare practice offers");
+      compare.href = "/offers/compare";
+      details.append(makeNode("strong", "funding-description-title", "No practice share offer published"), compare);
+    }
+    popup.append(details);
+  }
+
+  const cardLink = makeNode("a", "offer-link", "Show project card");
+  cardLink.href = "#card-" + project.id;
+  links.append(cardLink);
+  popup.append(links);
+
   if (project.geometry.type === "Point") {
     const point = layers.get(project.id).getLatLng();
     const neighbors = projects.filter(other => other.geometry.type === "Point" &&
@@ -117,85 +144,22 @@ function createFundingPanel(project, category) {
       select.addEventListener("change", () => {
         const layer = layers.get(select.value);
         layer.openPopup();
-        layer.getPopup().getElement()?.querySelector(".popup-project-picker select")?.focus({ preventScroll: true });
+        focusPopupControl(layer, ".popup-project-picker select");
       });
       label.append(select);
       popup.append(label);
     }
   }
-
-  const links = makeNode("div", "popup-project-links", "");
-  const offerLink = addProjectLinks(links, project);
-  if (offerLink && project.id === "valley-cycle-lockers") {
-    offerLink.textContent = offer
-      ? "Read the " + offer.price.replace(/\.00$/, "") + " practice offer"
-      : "Read the practice offer";
-    offerLink.removeAttribute("aria-label");
-    offerLink.classList.add("popup-terms");
-    hero.after(offerLink);
-  }
-  const cardLink = makeNode("a", "offer-link", "Show project card");
-  cardLink.href = "#card-" + project.id;
-  links.append(cardLink);
-  if (reference) {
-    popup.append(links);
-    return popup;
-  }
-
-  const choices = makeNode("div", "funding-choices", "");
-  choices.setAttribute("role", "group");
-  choices.setAttribute("aria-label", "Possible funding routes");
-  const shares = makeNode("button", "funding-choice", "Invest in shares");
-  const giving = makeNode("button", "funding-choice", "Support a cause");
-  for (const button of [shares, giving]) button.type = "button";
-  shares.setAttribute("aria-pressed", "true");
-  giving.setAttribute("aria-pressed", "false");
-
-  const details = makeNode("div", "funding-description", "");
-  details.setAttribute("aria-live", "polite");
-  const setRoute = investment => {
-    shares.setAttribute("aria-pressed", String(investment));
-    giving.setAttribute("aria-pressed", String(!investment));
-    if (investment && project.offer_version) {
-      details.replaceChildren(
-        makeNode("strong", "funding-description-title", offer ? offer.price + " per share" : "Published practice offer"),
-        makeNode("p", "", offer ? "Minimum subscription: " + offer.minimumLabel + "." : "Read the versioned offer for the price and minimum subscription.")
-      );
-      if (offer?.singleShareUrl) {
-        const link = makeNode("a", "popup-practice", "Buy one practice share · " + offer.price);
-        link.href = offer.singleShareUrl;
-        details.append(link);
-      }
-      return;
-    }
-    if (!investment && project.appeal) {
-      details.replaceChildren(
-        makeNode("strong", "funding-description-title", "Practice donation"),
-        makeNode("p", "", "Choose Donate to read the appeal and try a €5 gift. No money changes hands.")
-      );
-      return;
-    }
-    details.replaceChildren(
-      makeNode("strong", "funding-description-title", investment ? "A possible investment route" : "A separate way to help"),
-      makeNode("p", "", investment
-        ? "If eligible, residents could review a share offer and subscribe through an authorised crowdfunding partner and its approved payment provider."
-        : "For a separate local cause, a registered charity could run its own appeal through an approved provider. Donors would receive no shares or financial return."),
-      makeNode("p", "funding-disclaimer", investment
-        ? "Concept only · no share offer is available here."
-        : "Concept only · no donation or payment is available here.")
-    );
-  };
-  shares.addEventListener("click", () => setRoute(true));
-  giving.addEventListener("click", () => setRoute(false));
-  choices.append(shares, giving);
-  setRoute(true);
+  if (project.location_precision === "town") popup.append(makeNode("p", "popup-summary", project.shape));
+  popup.append(makeNode("p", "popup-summary", (reference && project.source_note?.fact) || project.detail));
+  if (reference) return popup;
 
   const ideasLink = makeNode("a", "popup-ideas-link", "Suggest an idea ↗");
   ideasLink.href = "https://github.com/T-Berger/citizenshares/issues/new";
   ideasLink.target = "_blank";
   ideasLink.rel = "noopener noreferrer";
 
-  popup.append(choices, details, links, ideasLink);
+  popup.append(ideasLink);
   return popup;
 }
 
@@ -206,6 +170,23 @@ function addCardFact(list, label, value, quantity) {
   if (quantity) description.append(" ", makeNode("span", "card-quantity", "(" + quantity + ")"));
   term.append(makeNode("dt", "", label), description);
   list.append(term);
+}
+
+function focusPopupControl(layer, selector) {
+  const focused = document.activeElement;
+  const deadline = performance.now() + 750;
+  const focus = () => {
+    if (document.activeElement !== focused || !layer.isPopupOpen()) return;
+    const control = layer.getPopup().getElement()?.querySelector(selector);
+    if (!control) return;
+    // Leaflet can temporarily hide the popup content while positioning it.
+    if (getComputedStyle(control).visibility === "visible") {
+      control.focus({ preventScroll: true });
+    } else if (performance.now() < deadline) {
+      requestAnimationFrame(focus);
+    }
+  };
+  requestAnimationFrame(focus);
 }
 
 function citationLink(label, href) {
@@ -222,17 +203,15 @@ function addProjectLinks(container, project, cardFacts) {
   const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
   detailLink.setAttribute("aria-label", label + " for " + project.name);
-  const appeal = !reference && project.appeal;
-  const donate = makeNode(appeal ? "a" : "button", "offer-link donate-action", "Donate");
-  donate.setAttribute("aria-label", "Donate in practice for " + project.name);
-  if (appeal) {
-    donate.href = appeal.href;
-  } else {
-    donate.type = "button";
-    donate.disabled = true;
-    donate.title = "Donations are off for this project.";
+  if (!reference && project.appeal) {
+    const donate = makeNode("a", "offer-link donate-action", "Try a €5 practice donation");
+    donate.href = project.appeal.href;
+    donate.setAttribute("aria-label", "Try a €5 practice donation for " + project.name);
+    container.append(donate);
+  } else if (!reference) {
+    container.append(makeNode("span", "donation-status", "Donations not open"));
   }
-  container.append(donate, detailLink);
+  container.append(detailLink);
   if (reference) {
     const note = project.source_note;
     let source = note?.publisher || note?.title;
@@ -551,7 +530,9 @@ async function displayOfferTerms() {
     if (hasText(offer.issuer)) addCardFact(details, "Issuer", offer.issuer);
     if (closingDate) addCardFact(details, "Closing date", closingDate);
     if (details.childElementCount) card.detail.prepend(details);
+    const price = formatEuros(offer.unit_price_minor);
     const entry = formatEuros(minimum).replace(/\.00$/, "");
+    addCardFact(card.offerTerms, "Price per share", price);
     addCardFact(card.offerTerms, "Minimum subscription", entry, formatShares(offer.minimum_units));
     if (Number.isSafeInteger(offer.target_minor) && offer.target_minor > 0) {
       addCardFact(card.offerTerms, "Capital target", formatEuros(offer.target_minor).replace(/\.00$/, ""));
@@ -559,12 +540,9 @@ async function displayOfferTerms() {
     card.offerTerms.hidden = false;
     const labels = { past: "Past practice offer", upcoming: "Upcoming practice offer", current: "Current practice offer" };
     card.stage.textContent = projectStatus(project, labels[stage]);
-    const versionQuery = new URLSearchParams({ offer_id: offer.offer_id, version: offer.version, units: 1 });
     offerFilters.set(project.id, {
       instrument: offer.share_class, stage, minimum, minimumLabel: formatMinimum(offer),
-      price: formatEuros(offer.unit_price_minor), entry,
-      singleShareUrl: offer.minimum_units === 1
-        ? "/projects/" + encodeURIComponent(project.id) + "/offer/provider?" + versionQuery : null,
+      price, entry,
     });
     if (project.geometry.type === "Point") layers.get(project.id)?.setIcon(projectIcon(project));
   }));
@@ -921,7 +899,7 @@ function initialiseMap(categoryById) {
         event.preventDefault();
         selectProject(project.id, false);
         layer.openPopup();
-        layer.getPopup().getElement()?.querySelector("select, .funding-choice, a")?.focus({ preventScroll: true });
+        focusPopupControl(layer, "select, .map-funding-popup a");
       };
     });
     layer.bindPopup(() => createFundingPanel(project, categoryById.get(project.category)), {
