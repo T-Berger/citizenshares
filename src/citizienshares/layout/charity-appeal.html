@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/offer.css">
+  <script src="/charity.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#appeal-title">Skip to the appeal</a>
+  <!-- site-header -->
+  <main class="offer-page">
+    <nav class="offer-navigation" aria-label="Project"><a class="back-link" href="$project_url">← $project</a></nav>
+    <header class="offer-heading"><p>Community support · Fictional charity appeal</p><h1 id="appeal-title">$title</h1><p>$purpose</p></header>
+    <div class="offer-layout">
+      <div class="offer-sections">
+        <section class="offer-card" aria-labelledby="terms-title">
+          <h2 id="terms-title">Where your gift would go</h2>
+          <p><strong>$recipient</strong> runs this appeal in $country. Its fundraising target is <strong>$target</strong>.</p>
+          <h3>If the fund falls short</h3><p>$shortfall</p>
+          <h3>Fees and refunds</h3><p>The simulated processor charges the association $fee per confirmed $gift_amount gift. The processing fee remains payable after a refund. $refund_terms</p>
+          <p>Sample contact <strong>$contact</strong>.</p>
+        </section>
+        <section class="offer-card" aria-labelledby="statement-title">
+          <h2 id="statement-title">Charity statement</h2>
+          <dl class="facts">$rows</dl>
+        </section>
+      </div>
+      <section class="offer-card estimator" aria-labelledby="checkout-title">
+        <h2 id="checkout-title">Give $gift_amount in practice</h2>
+        <p>This local checkout uses fictional euros. Gifts support the appeal and confer no shares or voting rights.</p>
+        <p id="gift-status" role="status">$availability</p>
+        <div class="document-actions" id="gift-actions">
+          <button type="button" data-action="checkout" $disabled>Start practice checkout</button>
+          <button type="button" data-action="pay" hidden>Confirm $gift_amount practice gift</button>
+          <button type="button" data-action="abandon" hidden>Leave checkout</button>
+          <button type="button" data-action="new" hidden>Start another gift</button>
+        </div>
+        <noscript><p>Enable JavaScript to try the practice checkout.</p></noscript>
+        <div id="gift-record" hidden>
+          <h3>Your gift record</h3><p id="gift-details"></p><ul id="gift-adjustments"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

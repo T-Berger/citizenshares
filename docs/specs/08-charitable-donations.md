@@ -1,22 +1,35 @@
 # Optional charitable donations
 
-A neighbor may give to a named charity alongside an investment project. Each appeal has its own terms, goal and accounts. Gifts confer no shares or voting rights.
+On the Mill roof solar project, **Community support** links to the fictional Feldheim energy assistance fund. Its recipient, terms, checkout, gift receipts and statement belong to the appeal. The village grocery has no appeal. Both projects support investment and community participation independently.
 
-## Starting point
+For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This hides the project link and page, and blocks new gifts. The organizer can still reconcile or return earlier gifts.
 
-The CLI supports a single Mollie test profile. The [sandbox tests](../../tests/test_sandbox.py) simulate Mollie’s responses. The proposed live flow uses Connect for Platforms and the charity’s own approved account. An investment project can proceed without a charity appeal. [Community support](07-community-support.md) · [Payment design](../mollie.md)
+## Try the appeal
 
-## Work items
+With the local app running, open [the Mill roof appeal](http://127.0.0.1:8000/projects/mill-roof/appeal). Read the recipient, purpose, €1,000 target, €0.10 processing fee, shortfall policy, sample contact and refund terms. Select **Start practice checkout**, then either leave the checkout or confirm the €5 gift. Refreshing in the same browser tab recovers the gift record.
 
-- [x] **GIFT-01** Preview a gift offline — `uv run citizenshares preview` prints one single-use €5.00 village hall donation request.
-- [x] **GIFT-02** Exercise payment-link creation — the mocked API test verifies the single-use request. The CLI rejects live keys and responses outside test mode.
-- [ ] **GIFT-03** Publish an appeal — its page identifies the charity, purpose, target, fees, refund terms, shortfall policy and contact before checkout.
-- [ ] **GIFT-04** Qualify the live recipient — record the national fundraising review, any required registration and Mollie’s acceptance of the activity. A reviewer can identify the approved recipient and the activities covered. [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
-- [ ] **GIFT-05** Check Connect readiness — read the organizer’s payment and settlement capabilities. If either is disabled, the live checkout is unavailable for that organizer.
-- [ ] **GIFT-06** Create the organizer’s checkout — a saved gift reference and idempotency key recover the same payment after an ambiguous timeout. Check the provider record before creating another attempt.
-- [ ] **GIFT-07** Confirm the gift — retrieve the payment with the organizer’s credentials and match its profile, amount, currency and mode. A verified `paid` result credits the appeal and issues one confirmation even after duplicate notifications.
-- [ ] **GIFT-08** Reconcile adjustments — the charity statement shows fees, confirmed refunds and chargebacks. An abandoned checkout contributes zero and a pending refund stays pending.
+The organizer can rehearse a return using the reference on that record. Replace `GIFT-REFERENCE` with the displayed value. Use the same local data directory as the server.
 
-## Acceptance scenario
+```sh
+uv run citizenshares charity reconcile --reference GIFT-REFERENCE
+uv run citizenshares charity adjust --reference GIFT-REFERENCE --adjustment-id sample-refund-1 --kind refund --amount-minor 500 --state pending
+uv run citizenshares charity adjust --reference GIFT-REFERENCE --adjustment-id sample-refund-1 --kind refund --amount-minor 500 --state confirmed
+uv run citizenshares charity statement
+```
 
-Simulate one €5 gift, replay its paid notification, then confirm a full refund. The appeal shows one gift, one refund and €0 retained from the donor before fees. Investment proceeds, issued shares and voting rights match their starting values throughout.
+The pending €5 refund leaves the appeal balance intact. After confirmation, the statement shows one gift, one full refund, €0 retained from the donor and a €0.10 fee payable by the association. Refresh the gift page to see its adjustment. A chargeback uses `--kind chargeback`. An abandoned checkout contributes zero. The organizer can replay any confirmation with its original identifier.
+
+## Delivery status
+
+- [x] **GIFT-01** Run `uv run citizenshares preview` to print the example standalone €5 village hall donation request offline.
+- [x] **GIFT-02** Run `uv run citizenshares checkout` with a Mollie test key to exercise the standalone test-profile payment link. The mocked tests enforce single-use requests and test mode. [Sandbox tests](../../tests/test_sandbox.py)
+- [x] **GIFT-03** Read the published terms of the named, project-linked appeal before starting its local checkout.
+- [x] **GIFT-04 · Rehearsal** Inspect the sample national fundraising review, registration, recipient profile and covered activity with `uv run citizenshares charity readiness`. Clear a sample reference to exercise an unqualified recipient.
+- [x] **GIFT-05 · Rehearsal** Toggle the simulated receiving and settlement capabilities. For example, `uv run citizenshares charity readiness --no-settlements-enabled` disables new checkouts and blocks a payment at an existing open checkout. Use `--settlements-enabled` to restore the fixture.
+- [x] **GIFT-06 · Rehearsal** Persist the gift and simulated provider payment under one checkout key. A retry after a lost response recovers both references. No donor identity or payment details are collected.
+- [x] **GIFT-07 · Rehearsal** Match the recipient profile, amount, currency and test mode against the local provider record. A verified paid gift earns one dated receipt.
+- [x] **GIFT-08 · Rehearsal** The separate charity statement tracks fees, pending adjustments, confirmed refunds and chargebacks. Checked adjustment references prevent double credit or double return. [Charity tests](../../tests/test_charity.py)
+
+## Live dependencies
+
+The local checkout uses a simulated provider. A real appeal requires a named recipient’s national review, applicable registration, written acceptance of the activity and fees, and its own authorized Connect account. The provider integration would need to retrieve that account’s capabilities and verify payments and adjustments with recipient-scoped credentials. The standalone test link uses the configured test profile. [Payment design](../mollie.md) · [Pilot decision record](../pilot-launch-decision.md)

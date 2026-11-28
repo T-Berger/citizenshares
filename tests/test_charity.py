@@ -1,0 +1,214 @@
+import sqlite3
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
+
+import pytest
+from werkzeug.test import Client
+
+from citizienshares import charity
+from citizienshares.map_server import create_app
+
+PROJECT = "mill-roof"
+KEY = "fictional-neighbour-energy-gift-key-001"
+API = f"/api/v1/projects/{PROJECT}/appeal"
+HEADERS = {"Origin": "http://localhost", "X-CSRF-Protection": "1"}
+
+
+@pytest.fixture
+def db() -> Iterator[sqlite3.Connection]:
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.executescript(charity.SCHEMA)
+        conn.execute("BEGIN IMMEDIATE")
+        yield conn
+
+
+def test_checkouts_and_pending_adjustments(db: sqlite3.Connection) -> None:
+    gift = charity.checkout(db, PROJECT, KEY)
+    assert charity.checkout(db, PROJECT, KEY) == gift
+    assert charity.confirm_payment(db, gift["reference"]) == gift
+    assert charity.statement(db, PROJECT)["gift_count"] == 0
+    paid = charity.simulate_checkout(db, PROJECT, KEY, "paid")
+    assert charity.simulate_checkout(db, PROJECT, KEY, "paid") == paid
+    assert charity.confirm_payment(db, paid["reference"]) == paid
+    assert paid["reference"] == gift["reference"] and paid["confirmed_at"]
+    before = charity.statement(db, PROJECT)
+    assert (before["gift_count"], before["gross_minor"], before["fees_minor"]) == (1, 500, 10)
+    ref = gift["reference"]
+    pending = charity.adjust(db, ref, "refund-1", "refund", 500, "pending")
+    assert charity.adjust(db, ref, "refund-1", "refund", 500, "pending") == pending
+    assert not pending["adjustments"][0]["confirmed_at"]
+    assert charity.statement(db, PROJECT)["pending_refund_minor"] == 500
+    assert charity.statement(db, PROJECT)["net_minor"] == 490
+    returned = charity.adjust(db, ref, "refund-1", "refund", 500, "confirmed")
+    assert returned["adjustments"][0]["confirmed_at"]
+    assert charity.adjust(db, ref, "refund-1", "refund", 500, "pending") == returned
+    assert charity.adjust(db, ref, "refund-1", "refund", 500, "confirmed") == returned
+    after = charity.statement(db, PROJECT)
+    assert (
+        after["gift_count"],
+        after["refund_count"],
+        after["retained_minor"],
+        after["net_minor"],
+    ) == (1, 1, 0, -10)
+    assert after["pending_refund_minor"] == 0
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "national_review",
+        "registration",
+        "provider_acceptance",
+        "payments_enabled",
+        "settlements_enabled",
+    ],
+)
+def test_recipient_gates_block_checkout_and_recheck_open_payment(
+    db: sqlite3.Connection, field: str
+) -> None:
+    gift = charity.checkout(db, PROJECT, KEY)
+    old = charity.readiness(db, PROJECT)[field]
+    disabled = charity.set_readiness(
+        db, PROJECT, {field: False if field.endswith("_enabled") else ""}
+    )
+    assert (
+        disabled["practice_checkout_enabled"] is False
+        and disabled["live_checkout_enabled"] is False
+    )
+    with pytest.raises(ValueError, match="unavailable"):
+        charity.checkout(db, PROJECT, KEY + "B")
+    assert charity.checkout(db, PROJECT, KEY) == gift
+    with pytest.raises(ValueError, match="unavailable"):
+        charity.simulate_checkout(db, PROJECT, KEY, "paid")
+    charity.set_readiness(db, PROJECT, {field: bool(old) if field.endswith("_enabled") else old})
+    assert charity.simulate_checkout(db, PROJECT, KEY, "paid")["status"] == "paid"
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("currency", "USD"), ("mode", "live"), ("amount_minor", 10), ("profile", "test-other")],
+)
+def test_confirmation_checks_recipient_provider_record(
+    db: sqlite3.Connection, field: str, value: object
+) -> None:
+    gift = charity.checkout(db, PROJECT, KEY)
+    db.execute(
+        "INSERT INTO charity_profiles VALUES ('test-other','review','registration','scope',1,1)"
+    )
+    db.execute(f"UPDATE charity_provider_payments SET {field}=?,status='paid'", (value,))
+    with pytest.raises(ValueError, match="provider record"):
+        charity.confirm_payment(db, gift["reference"])
+    assert charity.statement(db, PROJECT)["gift_count"] == 0
+
+
+def test_abandonment_and_chargeback_limits(db: sqlite3.Connection) -> None:
+    first = charity.checkout(db, PROJECT, KEY)
+    abandoned = charity.simulate_checkout(db, PROJECT, KEY, "abandoned")
+    assert abandoned["status"] == "abandoned" and abandoned["confirmed_at"] is None
+    with pytest.raises(ValueError, match="finished"):
+        charity.simulate_checkout(db, PROJECT, KEY, "paid")
+    with pytest.raises(ValueError, match="confirmed practice gift"):
+        charity.adjust(db, first["reference"], "cb-1", "chargeback", 500, "confirmed")
+    assert charity.statement(db, PROJECT)["gross_minor"] == 0
+
+    second = charity.checkout(db, PROJECT, KEY + "B")
+    charity.simulate_checkout(db, PROJECT, KEY + "B", "paid")
+    ref = second["reference"]
+    charity.adjust(db, ref, "cb-1", "chargeback", 350, "pending")
+    with pytest.raises(ValueError, match="remaining"):
+        charity.adjust(db, ref, "refund-2", "refund", 250, "confirmed")
+    with pytest.raises(ValueError, match="already identifies"):
+        charity.adjust(db, ref, "cb-1", "refund", 350, "confirmed")
+    charity.adjust(db, ref, "cb-1", "chargeback", 350, "confirmed")
+    charity.adjust(db, ref, "refund-2", "refund", 150, "confirmed")
+    statement = charity.statement(db, PROJECT)
+    assert statement["chargeback_count"] == 1 and statement["chargeback_minor"] == 350
+    assert statement["refund_minor"] == 150 and statement["net_minor"] == -10
+
+
+def test_concurrent_checkouts_and_notifications(tmp_path: Path) -> None:
+    path = tmp_path / "charity.sqlite3"
+    with closing(sqlite3.connect(path)) as conn:
+        conn.executescript(charity.SCHEMA)
+
+    def contribute(_: int) -> tuple[str, str]:
+        with closing(sqlite3.connect(path)) as conn, conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN IMMEDIATE")
+            opened = charity.checkout(conn, PROJECT, KEY)
+            paid = charity.simulate_checkout(conn, PROJECT, KEY, "paid")
+            return opened["payment_id"], paid["confirmed_at"]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(contribute, range(8)))
+    assert len(set(results)) == 1
+    with closing(sqlite3.connect(path)) as conn:
+        assert charity.statement(conn, PROJECT)["gross_minor"] == 500
+
+
+def test_public_appeal_and_private_rehearsal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("CITIZENSHARES_DB_PATH", raising=False)
+    client = Client(create_app())
+    page = client.get(f"/projects/{PROJECT}/appeal").get_data(as_text=True)
+    assert "Feldheim Neighbour Aid Association" in page and "€1,000.00" in page and "€0.10" in page
+    assert client.get("/projects/village-grocery/appeal").status_code == 404
+    assert charity.appeal_link("village-grocery") is None
+    assert client.get(API).get_json()["statement"]["gross_minor"] == 0
+    body = {"key": KEY}
+    assert client.get(API + "/pay").status_code == 405
+    assert client.post(API + "/checkout", json=body).status_code == 403
+    assert (
+        client.post(
+            API + "/checkout", json=body, headers={**HEADERS, "Origin": "https://elsewhere.invalid"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            API + "/checkout", json={**body, "amount_minor": 1}, headers=HEADERS
+        ).status_code
+        == 400
+    )
+    first = client.post(API + "/checkout", json=body, headers=HEADERS).get_json()["gift"]
+    paid = client.post(API + "/pay", json=body, headers=HEADERS).get_json()["gift"]
+    assert first["payment_id"] == paid["payment_id"] and paid["status"] == "paid"
+    assert (
+        client.post(API + "/receipt", json={"key": KEY + "X"}, headers=HEADERS).status_code == 400
+    )
+    assert client.post(API + "/receipt", json=body, headers=HEADERS).get_json()["gift"] == paid
+    public = client.get(API).get_json()
+    assert public["statement"]["gift_count"] == 1
+    assert paid["reference"] not in str(public) and paid["payment_id"] not in str(public)
+
+
+def test_unpublished_appeal_preserves_gift_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("CITIZENSHARES_DB_PATH", raising=False)
+    monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
+    client = Client(create_app())
+    client.post(API + "/checkout", json={"key": KEY}, headers=HEADERS)
+    assert (
+        client.post(API + "/pay", json={"key": KEY}, headers=HEADERS).get_json()["gift"]["status"]
+        == "paid"
+    )
+    monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
+    assert charity.appeal_link(PROJECT) is None
+    assert client.get("/projects/mill-roof/appeal").status_code == 404
+    assert (
+        client.post(API + "/checkout", json={"key": KEY + "X"}, headers=HEADERS).status_code == 404
+    )
+    assert (
+        client.post(API + "/receipt", json={"key": KEY}, headers=HEADERS).get_json()["gift"][
+            "status"
+        ]
+        == "paid"
+    )
