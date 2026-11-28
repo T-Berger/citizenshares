@@ -41,6 +41,7 @@ def test_navigation_connects_the_public_pages_and_organizer(
     home = client.get("/").get_data(as_text=True)
     assert 'id="projects"' in home and 'id="map"' in home
     assert 'href="/pitch-deck.html">View the pitch deck</a>' in home
+    assert 'href="/donate">Try the Mollie test donation</a>' in home
     guide = client.get("/guide").get_data(as_text=True)
     assert 'id="voice-input"' in guide and 'id="speak-answer"' in guide
     assert "only the transcript is sent to the project guide" in guide
