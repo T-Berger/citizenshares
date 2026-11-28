@@ -78,13 +78,16 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
     comparison = ask(api, "Compare Mill roof solar and Village grocery")
     assert (
         comparison["mode"] == "local"
-        and "€60" in comparison["answer"]
-        and "€100" in comparison["answer"]
+        and "€20" in comparison["answer"]
+        and "€25" in comparison["answer"]
     )
     assert [s["url"] for s in comparison["sources"]] == [
-        "/projects/mill-roof/offer?version=1",
-        "/projects/village-grocery/offer?version=1",
+        "/projects/mill-roof/offer?version=2",
+        "/projects/village-grocery/offer?version=2",
     ]
+    assert "1 share at €25" in comparison["answer"] and "1 share at €20" in comparison["answer"]
+    single = ask(api, "Which projects can I try with one share?")
+    assert single["sources"] == comparison["sources"]
     risks = ask(api, "What could go wrong with Mill roof solar?")
     assert "roof defect" in risks["answer"].lower() and len(risks["sources"]) == 1
     farms = ask(api, "Find agriculture projects in Feldheim")
@@ -93,7 +96,7 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
         "/projects/local-farm",
     }
     solar_farm = ask(api, "What is the minimum for Community solar farm?")
-    assert "no published share offer" in solar_farm["answer"] and "€100" not in solar_farm["answer"]
+    assert "no published share offer" in solar_farm["answer"] and "€25" not in solar_farm["answer"]
     assert solar_farm["sources"][0]["url"] == "/projects/solar-farm"
     missing = ask(api, "Lunar tramway on Jupiter")
     assert "No matching" in missing["answer"] and missing["sources"][0]["url"] == "/#projects"
@@ -107,7 +110,7 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
     requests = []
     search = tool_call("search_projects", "call_search", {"query": "mill roof and village grocery"})
     terms = tool_call("read_offer_terms", "call_terms", {"project_ids": ["mill-roof"]})
-    source_id = "offer:mill-roof:1"
+    source_id = "offer:mill-roof:2"
 
     def exchange(request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
@@ -137,7 +140,7 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
             history[4]["call_id"] == "call_terms" and history[4]["type"] == "function_call_output"
         )
         offer = json.loads(history[4]["output"])["offers"][0]
-        assert offer["minimum_subscription"] == "€100" and offer["source_id"] == source_id
+        assert offer["minimum_subscription"] == "€25" and offer["source_id"] == source_id
         assert set(offer).isdisjoint({"url", "signatory"})
         return completed(answer("A roof defect could consume installation funds.", [source_id]))
 
@@ -149,8 +152,8 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
         "mode": "openai",
         "sources": [
             {
-                "label": "Mill roof solar · offer version 1",
-                "url": "/projects/mill-roof/offer?version=1",
+                "label": "Mill roof solar · offer version 2",
+                "url": "/projects/mill-roof/offer?version=2",
             }
         ],
     }
@@ -183,9 +186,9 @@ def test_unavailable_or_ungrounded_models_fall_back(
 
     mock_model(monkeypatch, exchange)
     result = ask(api, "Village grocery minimum subscription")
-    assert result["mode"] == "local" and "€60" in result["answer"]
+    assert result["mode"] == "local" and "€20" in result["answer"]
     assert "private upstream message" not in str(result)
-    assert result["sources"][0]["url"] == "/projects/village-grocery/offer?version=1"
+    assert result["sources"][0]["url"] == "/projects/village-grocery/offer?version=2"
 
 
 def test_hosted_opt_in_and_budgets(api: Client, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -247,11 +250,11 @@ def test_financial_comparison_requires_exact_minimums_and_both_versioned_offers(
     outcome: str,
 ) -> None:
     question = "Compare the minimum subscriptions and risks for Mill roof solar and Village grocery"
-    source_ids = ["offer:mill-roof:1", "offer:village-grocery:1"]
+    source_ids = ["offer:mill-roof:2", "offer:village-grocery:2"]
     lookup = tool_call("read_offer_terms", "terms", {"project_ids": ["mill-roof"]})
     expected = (
-        "Mill roof solar has a €100 minimum and a risk of expensive roof repairs. "
-        "Village grocery has a €60 minimum and could lose money on spoiled stock."
+        "Mill roof solar has a €25 minimum and a risk of expensive roof repairs. "
+        "Village grocery has a €20 minimum and could lose money on spoiled stock."
     )
     payloads: list[dict[str, Any]] = []
 
@@ -270,7 +273,7 @@ def test_financial_comparison_requires_exact_minimums_and_both_versioned_offers(
         result = json.loads(payload["input"][2]["output"])
         retrieved = result.get("offers", []) + result["related_requested_offers"]
         assert [o["source_id"] for o in retrieved] == source_ids
-        assert [o["minimum_subscription"] for o in retrieved] == ["€100", "€60"]
+        assert [o["minimum_subscription"] for o in retrieved] == ["€25", "€20"]
         if outcome == "profiles_only":
             return completed(
                 answer(
@@ -279,20 +282,45 @@ def test_financial_comparison_requires_exact_minimums_and_both_versioned_offers(
             )
         if outcome == "missing_minimum":
             # Capital targets containing the minimum as a numeric prefix cannot pass validation.
-            return completed(answer("The targets are €100,000 and €60,000.", source_ids))
+            return completed(answer("The targets are €25,000 and €20,000.", source_ids))
         return completed(answer(expected, source_ids))
 
     mock_model(monkeypatch, exchange)
     response = ask(api, question)
     assert [s["url"] for s in response["sources"]] == [
-        "/projects/mill-roof/offer?version=1",
-        "/projects/village-grocery/offer?version=1",
+        "/projects/mill-roof/offer?version=2",
+        "/projects/village-grocery/offer?version=2",
     ]
     if outcome == "valid":
         assert len(payloads) == 2 and response["mode"] == "openai"
         assert response["answer"] == expected
     else:
         assert len(payloads) == 3 and response["mode"] == "local"
-        for value in ("€60", "€100", "roof defect", "grocery"):
+        for value in ("€20", "€25", "roof defect", "grocery"):
             assert value in response["answer"].lower()
         assert "unavailable" not in response["answer"]
+
+
+def test_archived_guide_citations_still_resolve_after_single_share_update(tmp_path: Path) -> None:
+    database = tmp_path / "catalog.sqlite3"
+    catalog_file = PACKAGE / "village_map/projects.json"
+    projects = json.loads(catalog_file.read_text())
+    for project in projects:
+        if project.get("offer_version"):
+            project["offer_version"] = 1
+    earlier_catalog = tmp_path / "earlier.json"
+    earlier_catalog.write_text(json.dumps(projects))
+    old = guide.PublicCatalog(OfferRepository(database, earlier_catalog, PACKAGE / "offers"))
+    question = "Compare Mill roof solar and Village grocery"
+    earlier = old.local_answer(question, old.offer_question(question))
+    latest_repository = OfferRepository(database, catalog_file, PACKAGE / "offers")
+    assert [s["url"] for s in earlier["sources"]] == [
+        "/projects/mill-roof/offer?version=1",
+        "/projects/village-grocery/offer?version=1",
+    ]
+    for project_id, old_units, old_minimum in (("mill-roof", 4, 100), ("village-grocery", 3, 60)):
+        original = latest_repository.offer(project_id, "1")
+        assert original is not None and original["minimum_units"] == old_units
+        assert f"€{old_minimum} minimum for {old_units} shares" in earlier["answer"]
+        current = latest_repository.offer(project_id)
+        assert current is not None and current["version"] == 2 and current["minimum_units"] == 1

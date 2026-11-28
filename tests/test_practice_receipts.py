@@ -54,12 +54,17 @@ def test_receipt_uses_reviewed_terms_even_after_an_offer_revision(
     source = resident.get("/api/v1/projects/mill-roof/offer").get_json()
     terms = tmp_path / "offers" / "mill-roof"
     terms.mkdir(parents=True)
-    (terms / "1.json").write_text(json.dumps(source))
-    (terms / "2.json").write_text(json.dumps(source | {"version": 2, "unit_price_minor": 2000}))
+    for version in range(1, source["version"] + 1):
+        archived = resident.get(f"/api/v1/projects/mill-roof/offer/versions/{version}").get_json()
+        (terms / f"{version}.json").write_text(json.dumps(archived))
+    revision = source["version"] + 1
+    (terms / f"{revision}.json").write_text(
+        json.dumps(source | {"version": revision, "unit_price_minor": 2000})
+    )
     catalog = tmp_path / "projects.json"
-    catalog.write_text(json.dumps([{"id": "mill-roof", "offer_version": 2}]))
+    catalog.write_text(json.dumps([{"id": "mill-roof", "offer_version": revision}]))
     OfferRepository(volume / "offers.sqlite3", catalog, terms.parent)
-    assert resident.get("/api/v1/projects/mill-roof/offer").get_json()["version"] == 2
+    assert resident.get("/api/v1/projects/mill-roof/offer").get_json()["version"] == revision
 
     before = datetime.now(UTC).replace(microsecond=0)
     confirmation = resident.post(RECEIPTS, headers=HEADERS, json=ORDER)
@@ -79,9 +84,35 @@ def test_receipt_uses_reviewed_terms_even_after_an_offer_revision(
     deadline = datetime.fromisoformat(receipt["withdrawal_deadline"])
     assert before <= confirmed <= datetime.now(UTC)
     assert deadline - confirmed == timedelta(days=4)
-    assert resident.post(RECEIPTS, headers=HEADERS, json=ORDER | {"version": 2}).status_code == 409
+    changed = resident.post(RECEIPTS, headers=HEADERS, json=ORDER | {"version": revision})
+    assert changed.status_code == 409
     assert resident.get(RECEIPTS).get_json() == {"receipts": [receipt]}
     assert resident.get(BASE + "/practice-investments").get_json() == {"investments": []}
+
+
+@pytest.mark.parametrize(("project", "price"), [("mill-roof", 2500), ("village-grocery", 2000)])
+def test_one_share_from_the_current_offer_creates_a_private_practice_receipt(
+    volume: Path, project: str, price: int
+) -> None:
+    resident = register()
+    offer = resident.get(f"/api/v1/projects/{project}/offer").get_json()
+    order = {
+        "project_id": project,
+        "offer_id": offer["offer_id"],
+        "version": offer["version"],
+        "units": 1,
+        "confirmation_key": str(uuid4()),
+    }
+    assert resident.post(RECEIPTS, headers=HEADERS, json=order | {"units": 0}).status_code == 400
+    response = resident.post(RECEIPTS, headers=HEADERS, json=order)
+    assert response.status_code == 201
+    receipt = response.get_json()["receipt"]
+    assert (receipt["units"], receipt["amount_minor"], receipt["version"]) == (
+        1,
+        price,
+        offer["version"],
+    )
+    assert resident.get(RECEIPTS).get_json()["receipts"] == [receipt]
 
 
 @pytest.mark.parametrize("restore_backup", [False, True], ids=["restart", "restored-volume"])

@@ -21,7 +21,7 @@ function changeProject() {
   }
   activeProject = project.value;
   const draft = drafts.get(activeProject);
-  for (const field of fields) field.value = draft?.[field.name] ?? "";
+  for (const field of fields) field.value = draft?.[field.name] ?? field.defaultValue;
   terms.disabled = !activeProject;
   example.hidden = !cafeAvailable || (activeProject !== "" && activeProject !== "cafe-bakery");
   exampleStatus.textContent = "";

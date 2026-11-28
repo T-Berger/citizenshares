@@ -59,7 +59,7 @@ Publication uses a signed-in JSON POST to `/api/v1/account/projects` with the sa
 
 1. Open the directory, choose **Energetic Projects** and select **Mill roof solar** from the list or map.
 2. Follow **Read the share offer**. Find the fictional issuer, closing minimum, use of funds and downside if the roof needs repairs.
-3. Enter **10** whole shares. At €25 each the calculator shows **€250**. Enter **3** or **4.5** to see why the input is invalid. The example minimum is four whole shares. The calculation runs in the browser.
+3. Choose **Buy one practice share · €25.00** to review one solar share. For a larger amount, use the calculator. Ten shares cost €250. Zero and fractional quantities are invalid.
 4. Open the version link and bookmark that URL to return to the same terms. Go back to the map and choose **Retail → Village grocery**. Its link opens the same layout with the shop’s issuer, share price and risk from unsold fresh food.
 5. Choose **Compare offers**. Check the minimum investment and funding target for each business, then follow either project’s link to its dated terms.
 
@@ -92,7 +92,7 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/projects/mill-roof/offer/provider?offer_id=mill-roof-ordinary&version=1` | Review those terms in the local provider simulator |
 | `/healthz` | HTTP 200 with `{"status":"ok"}` when the server is responding |
 
-Unknown projects and unpublished versions return HTTP 404 from the offer API. The JSON represents euro amounts in integer cents and quantities in whole shares. In the solar example, `unit_price_minor` is 2500 and `minimum_units` is 4. Multiplying them gives 10,000 cents, or €100. `minimum_raise_minor` and `target_minor` apply to the whole project.
+Unknown projects and unpublished versions return HTTP 404 from the offer API. The JSON represents euro amounts in integer cents and quantities in whole shares. In the current solar offer, `unit_price_minor` is 2500 and `minimum_units` is 1. One share costs €25. The original version 1 offer still shows its four-share minimum. `minimum_raise_minor` and `target_minor` apply to the whole project.
 
 ## How the pieces fit
 

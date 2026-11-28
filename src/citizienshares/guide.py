@@ -88,7 +88,8 @@ _STOP = frozenset(
     "shares show subscription tell terms the there these to two village what which with would "
     "wrong the their capital target much cost price prices please available me all list look up "
     "money plans get might investment invest investing differences between versus vs minimums "
-    "subscriptions financial potential requirements key both associated".split()
+    "subscriptions financial potential requirements key both associated one 1 single try practice "
+    "practise where buy start".split()
 )
 
 
@@ -280,7 +281,7 @@ class PublicCatalog:
         selected = list(matched.values())[:3]
         offers = self.terms([p["id"] for p in selected])["offers"]
         minimum_field = None
-        if re.search(r"\bminimums?\b", words):
+        if re.search(r"\b(?:minimums?|(?:one|single|1)[ -]share)\b", words):
             minimum_field = (
                 "minimum_raise" if re.search(r"minimum raise", words) else "minimum_subscription"
             )
@@ -303,7 +304,9 @@ class PublicCatalog:
                     if not selection.risk or selection.minimum_field:
                         details.append(
                             f"{offer['minimum_subscription']} minimum for "
-                            f"{offer['minimum_shares']} shares at {offer['price_per_share']} each. "
+                            f"{offer['minimum_shares']} "
+                            f"{'share' if offer['minimum_shares'] == 1 else 'shares'} "
+                            f"at {offer['price_per_share']} each. "
                             f"The capital target is {offer['capital_target']}."
                         )
                     if selection.minimum_field == "minimum_raise":

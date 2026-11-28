@@ -8,6 +8,12 @@ function element(id) {
   return document.getElementById(id);
 }
 
+function providerUrl(offer, units) {
+  return pagePath + "/provider?" + new URLSearchParams({
+    offer_id: offer.offer_id, version: String(offer.version), units: String(units),
+  });
+}
+
 function setupEstimator(offer, maximumUnits) {
   const input = element("units");
   const error = element("estimate-error");
@@ -38,9 +44,7 @@ function setupEstimator(offer, maximumUnits) {
       provider.removeAttribute("href");
       provider.setAttribute("aria-disabled", "true");
     } else {
-      provider.href = pagePath + "/provider?" + new URLSearchParams({
-        offer_id: offer.offer_id, version: String(offer.version), units: String(units),
-      });
+      provider.href = providerUrl(offer, units);
       provider.removeAttribute("aria-disabled");
     }
     element("save-practice").disabled = Boolean(message) || input.disabled;
@@ -201,6 +205,12 @@ function renderOffer(offer, requestedVersion) {
   element("minimum").textContent = formatMinimum(offer);
   element("threshold").textContent = formatEuros(offer.minimum_raise_minor);
   element("target").textContent = formatEuros(offer.target_minor);
+  if (offer.minimum_units === 1) {
+    const singleShare = element("single-share");
+    singleShare.href = providerUrl(offer, 1);
+    singleShare.textContent = "Buy one practice share · " + formatEuros(price);
+    singleShare.hidden = false;
+  }
   setupEstimator(offer, maximumUnits);
 }
 
