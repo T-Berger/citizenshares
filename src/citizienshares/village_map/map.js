@@ -73,9 +73,12 @@ function matchesSearch(names, terms) {
   return terms.every(term => text.includes(term));
 }
 
-function projectStatus(project) {
+function projectStatus(project, offerLabel = "Practice offer") {
   if (project.source === "public_reference") return "Documented project · no CitizenShares offer";
-  if (project.offer_version) return "Practice offer";
+  if (project.offer_version) {
+    return project.source === "concept" && project.submitted_by
+      ? "Project concept · " + offerLabel : offerLabel;
+  }
   return project.source === "resident" ? "Resident proposal" : "Project concept";
 }
 
@@ -410,7 +413,7 @@ async function displayOfferTerms() {
     }
     card.offerTerms.hidden = false;
     const labels = { past: "Past practice offer", upcoming: "Upcoming practice offer", current: "Current practice offer" };
-    card.stage.textContent = labels[stage];
+    card.stage.textContent = projectStatus(project, labels[stage]);
     const versionQuery = new URLSearchParams({ offer_id: offer.offer_id, version: offer.version, units: 1 });
     offerFilters.set(project.id, {
       instrument: offer.share_class, stage, minimum, minimumLabel: formatMinimum(offer),
