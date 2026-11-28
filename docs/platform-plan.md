@@ -1,33 +1,40 @@
-# From a village map to shared projects
+# Investing in village projects
 
-Every project answers three questions. Where will the work happen? How can a resident help? Who can be held to the commitments on the page?
+A resident opens the village map to find businesses raising capital nearby. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to investors. The examples below are fictional.
 
-| Example project | What the map shows | Ways to take part | What residents can check |
+| Investment project | Map view | What pays for the business | A question for the investor |
 | --- | --- | --- | --- |
-| Repair the village hall roof | A pin at the public hall | Donate euros or offer materials | The signed budget, shortfall plan, refund contact and inspection after the repair |
-| Restore a riverside footpath | The route, with public meeting points | Join a work shift or lend tools, even if the project needs no money | Which sections have reopened and which shifts still need people |
-| Explore a village solar cooperative | The proposed service area | Follow a feasibility meeting or answer a site-design poll | The feasibility report and the proposed member rights. A separate prototype demonstrates fictional share allocations. |
+| Rooftop solar company | Site of the proposed installation | Electricity sales under a proposed supply agreement | What happens to cash available for dividends if the installation is delayed or electricity sales fall? |
+| Village heating network | Route of proposed heat pipes | Connection fees and heat sales | How many homes must connect to cover construction and running costs? |
+| Rural broadband operator | Proposed service area | Subscriber fees | How would lower take-up affect the business, and how long might investors need to hold their shares? |
 
-## Build the resident pilot
+## First investment pilot
 
-1. **Map and list.** Store one public location per project as a point, route or area. Share village, status and “Ways to help” filters between the map and a keyboard-accessible list. Searching by village should work without location permission. For a sensitive site, publish only a village-level location. Keep private addresses and volunteer rosters off the map.
-2. **Supporter participation.** The organizer posts a specific need, quantity, date and coordinator. A resident can claim a shift, offer materials or follow updates. The coordinator confirms the offer and closes it when filled. For an advisory poll, give each participating supporter one response regardless of donation amount. Publish the result and the organizer’s decision. Public recognition is opt-in.
-3. **Donations and accountability.** Verify the association and its signatory, then publish its agreement, budget, target, deadline and shortfall policy. Show fees and refund terms before Mollie checkout. Confirm the donation against Mollie, issue a receipt and show gross donations, refunds, fees and net funds. Settle to the association on its normal schedule. Give residents a complaint channel and reviewers authority to pause new donations. [Payment design](mollie.md)
+Use a rooftop solar operating company and one ordinary share class as the design example. A company, country and provider still need to be selected. Each step below is proposed.
 
-## Prototype two smart contracts
+1. **Find and compare.** Open the map on investment projects. Give the keyboard-accessible list the same filters for village, sector, instrument and offer stage. Show the issuer, minimum subscription, target and closing date. Let residents search by village without sharing their location.
+2. **Read the offer.** Identify the operator, verify the issuer and signatory, and publish the use of proceeds, milestones, fees and downside scenario. Explain voting, dividend and transfer rights, including how hard it may be to sell. Distinguish forecast electricity income from a dividend the issuer has actually declared. Link the provider’s approved offer documents and risk disclosures.
+3. **Subscribe through the provider.** For the proposed partner model, the authorized provider hosts the regulated offer, handles investor onboarding and applicable protections, and supplies payment instructions. Show a dated commitment, its status and any withdrawal deadline. Track cancelled commitments and failed closings as well as successful ones. Follow the provider’s process for returning funds if the offer fails. [EU launch brief](eu-launch.md) · [Payment design](mollie.md)
+4. **Close and issue.** Reconcile accepted subscriptions and cleared funds against the final allotment. Show capital committed, capital raised at closing and units issued as separate figures. Each investor can see their own allotment and the terms they accepted. Only the authorized registrar records issuance.
+5. **Report to owners.** Publish construction milestones and operating results, such as electricity generated versus forecast. Show each investor their holding, any declared distributions and any voting rights attached to the shares. Give investors direct access to the provider’s complaints contact.
 
-Start on a local test chain with fictional records. The public project page shows milestone decisions, the current share class and aggregate units issued. Residents can read these records without a wallet. Member-level entries belong in a restricted register view.
+## Agreement and share smart contracts
 
-| Contract | What it enforces in the prototype | Who decides in practice |
+Prototype both contracts on a local test chain with fictional accounts. Residents can read published project decisions and aggregate share figures without using a wallet.
+
+| Contract | First demonstration | Authoritative record |
 | --- | --- | --- |
-| Project agreement | Record a fingerprint of each published terms version. The organizer submits a milestone against a specific version. Only a separate, designated reviewer can accept or return it. Amendments and dispute resolutions add dated entries and preserve the original. | The association signs the agreement off-chain. A reviewer checks real-world evidence, such as a roof inspection. Residents can see which version they accepted. Mollie handles euro settlement and refunds independently. |
-| Share register | For a fictional share class, enforce the issuance cap and registrar-only entries for allotments, permitted transfers and corrections. Preserve previous entries and reconcile unit totals to the issuer’s register. | The issuer defines eligibility, voting, transfer and redemption rights in its rules. Its designated registrar approves changes. For a live design, local law determines the authoritative register and the legal effect of an entry. |
+| Project agreement | Record the published terms version. The issuer submits evidence that the solar array was commissioned. Only a designated independent reviewer can accept or return it. Amendments and dispute decisions preserve the earlier terms. | Signed agreements and inspection records remain available off-chain. A recorded approval identifies who checked the work. |
+| Share register | Enforce the issue cap and registrar permissions for allotments, permitted transfers and corrections. Reconcile outstanding units to the issuer’s register. | The register recognized in the launch jurisdiction determines ownership. Investor identity, individual holdings and payment references belong in access-controlled records. |
 
-Keep signed documents, contact details, individual holdings and payment references in access-controlled records. Use invented accounts for the share demo. Before choosing a live ledger, assess whether shared verification justifies it and whether identifiers or fingerprints could identify residents. [European Data Protection Board blockchain guidance](https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_en)
+Assess whether a live ledger is justified and whether its identifiers could identify investors before choosing a network. [European Data Protection Board blockchain guidance](https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_en)
 
-## Pilot milestones
+## Optional community support
 
-- **First village trial.** A resident finds a project by village in either view, fills an open volunteer shift, and sees the organizer confirm it. Another resident follows the same project without paying.
-- **Money and commitments rehearsal.** Simulate a €5 donation and a full refund in Mollie test mode. The report shows €5 received and €5 refunded, with any fees on their own line. Separately, the reviewer approves the inspection against the agreed terms. The approval and advisory poll still show their original outcomes after the refund.
-- **Ownership rehearsal.** On the test chain, issue ten fictional units, record an authorized transfer and reconcile ten outstanding units. Check that an over-cap issue, an unauthorized transfer and an organizer approving their own milestone all fail. A donation or supporter vote leaves holdings unchanged.
-- **Live decisions.** Launch donations only after the local terms and recipient are reviewed and Mollie accepts the model. A share offer is a later decision for the issuer, its legal advisers and any required authorized provider. Confirm the instrument, register, offering rules and payment arrangements before inviting subscriptions. [EU launch brief](eu-launch.md)
+A solar project could feature a separate appeal from a local association helping households with energy bills. Place **Donate to the energy assistance fund** under **Community support**, with its own recipient, purpose, goal, terms, Mollie checkout and receipt. Donations count only toward the appeal. Give non-paying supporters ways to participate, such as joining a meeting, offering time or answering an advisory poll. Show the poll result and the organizer’s response separately from shareholder votes.
+
+## What the first rehearsal should prove
+
+- A resident can find the solar project, read the downside scenario, submit a fictional subscription and exercise an applicable withdrawal. A withdrawn subscription produces no allotment.
+- A second test subscription closes. The registrar issues ten fictional shares once, and the investor sees ten in their holding. A repeated closing notification or a milestone approval cannot issue extra shares. An over-cap issue and an unauthorized transfer both fail.
+- A separate €5 test gift and refund appear on the charity statement. Investment capital, share count and shareholder voting rights remain the same. The investment rehearsal also works for a project with no charity appeal.

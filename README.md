@@ -2,23 +2,25 @@
 
 ![Citizienshares.com village wordmark](brand/wordmark.svg)
 
-Find a project on the village map and choose how to help. A resident could donate to the hall roof repair, join a Saturday crew restoring a footpath, or help shape a proposed solar cooperative. Each project names the people responsible and tells residents how to check the outcome.
+Citizienshares.com is a proposed investment platform for village projects. A resident could find a rooftop solar business on a map, see how it plans to earn money, review the risk of losing their investment and decide whether to buy shares. After the offer closes, they could track the shares issued to them and what the business does with the capital.
 
-**The repository includes** the visual identity and a Python starter with an offline preview and a €5 Mollie test checkout. The map, supporter features and two smart contracts below are planned. The first field pilot would use one registered association in one EU country.
+A project can also have a **Community support** section. A resident could volunteer or make a separate gift to a named charity, such as a local energy assistance fund. Gifts and volunteer work confer no shares.
 
 ## Short feature plan
 
-| Stage | What residents and organizers can do |
+| Stage | Resident experience |
 | --- | --- |
-| 1. Find a project | Browse the same verified projects on a map or in a searchable list. Filter by village and by what is needed, such as volunteers, materials or donations. |
-| 2. Join as a supporter | Follow updates, take a volunteer shift, offer materials or vote in an advisory project poll. Participation is open without a donation or crypto wallet. |
-| 3. Fund the work | Donate euros to the named association through Mollie Connect. See the budget, fees, deadline and shortfall policy before checkout, then track net funds, spending reports, complaints and refunds. |
-| 4. Verify commitments | Prototype an agreement smart contract that records the published terms version and enforces who can approve each milestone. Residents can trace an approval to the evidence and reviewer behind it. |
-| 5. Explore community ownership | Prototype a second smart contract for a cooperative share register using fictional units. Any real offering needs a defined issuer, member rights, a legally recognized register and an approved distribution route. |
+| 1. Discover investments | Browse a map or accessible list of village projects. Compare the issuer, type of investment, capital target, minimum subscription and offer status. |
+| 2. Assess an offer | Read how the project earns revenue, how capital will be used, which rights the shares carry, what could go wrong, and whether or when an investor can exit. |
+| 3. Subscribe and track ownership | Enter the approved investment provider’s flow to review disclosures and subscribe. Track the commitment, cancellation window where applicable, closing, and the shares actually allotted. |
+| 4. Follow the business | See the agreed milestones, reviewer decisions, operating reports and any distributions declared. Prototype one smart contract for the project agreement and another for authorized changes to the share register. |
+| 5. Support a local cause | Follow meetings, volunteer or choose a separately labeled charity appeal. Its recipient, target, payment, receipt and progress are independent of the investment offer. |
 
-**Pilot decision.** Choose the village and association, have local counsel check the fundraising terms and remedies, and obtain Mollie’s acceptance before taking donations. Build and test the share prototype separately. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Mollie payment design](docs/mollie.md)
+**Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-## Try the Python starter
+**Available today.** The repository contains the visual identity and a Python starter for the optional donation flow. The investment journey, map, supporter features and smart contracts are planned.
+
+## Try the donation sandbox
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root. The preview shows the €5 village hall example offline.
 

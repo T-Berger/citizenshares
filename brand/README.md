@@ -24,4 +24,6 @@ The [stylesheet](identity.css) scopes the palette and typography to `.cs-theme`.
 
 ## Voice
 
-Name the people involved and give residents numbers they can check. A project update might read “The village hall association received €620 on 12 May. The roof repair estimate is €1,400.” Label each amount with its stage, such as “Goal”, “Donations received” or “Paid to the association”. Pair each status color with a plain-language label.
+For a fictional Riverbend village shop, lead with “Review the Riverbend investment offer”. Give its optional charitable appeal a separate action, “Donate to Riverbend’s community pantry”. Both labels make sense when a screen reader reads them on their own.
+
+Date each update and name the recipient. For example, “On 12 May, residents had subscribed €8,000 for shop shares. Riverbend Shop Cooperative had issued €6,000 of those shares. Riverbend Pantry Association had received €420 in donations.” Describe investment risks in plain language before residents commit.
