@@ -28,10 +28,23 @@ def test_navigation_connects_the_public_pages_and_organizer(
         html = page.get_data(as_text=True)
         assert '<nav class="site-nav" aria-label="Main navigation">' in html
         assert '<nav aria-label="Footer navigation">' in html
-        for target in ("/#projects", "/#map", "/offers/compare", "/ideas", "/account", "/guide"):
+        for target in (
+            "/#projects",
+            "/#map",
+            "/offers/compare",
+            "/ideas",
+            "/account",
+            "/guide",
+            "/pitch-deck.html",
+        ):
             assert f'href="{target}"' in html
     home = client.get("/").get_data(as_text=True)
     assert 'id="projects"' in home and 'id="map"' in home
+    assert 'href="/pitch-deck.html">View the pitch deck</a>' in home
+    deck = client.get("/pitch-deck.html")
+    assert deck.status_code == 200 and deck.mimetype == "text/html"
+    assert 'id="title-introduction"' in deck.get_data(as_text=True)
+    assert client.get("/village-panorama.jpg").status_code == 404
 
 
 def test_every_catalog_project_has_a_public_profile(

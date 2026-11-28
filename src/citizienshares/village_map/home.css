@@ -56,6 +56,8 @@
   line-height: 1.5;
 }
 
+.hero-description a { display: inline-block; color: var(--lime); font-weight: 650; text-underline-offset: .2em; }
+
 #community-count {
   color: #dfecdd;
   font-size: 0.86rem;
