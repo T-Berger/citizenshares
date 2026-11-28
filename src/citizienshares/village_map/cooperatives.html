@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>Cooperative workspace · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/cooperatives.css">
+  <script src="/cooperatives.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#coop-title">Skip to cooperative workspace</a>
+  <!-- site-header -->
+  <main class="coop">
+    <header class="coop-hero">
+      <div>
+        <h1 id="coop-title" tabindex="-1">Cooperative workspace</h1>
+        <p>A private space for cooperatives (Genossenschaften) to manage projects and stay in touch with their shareholders.</p>
+      </div>
+      <a id="coop-sign-in" class="coop-button coop-light" href="/account?next=cooperatives" hidden>Sign in or create an account</a>
+    </header>
+    <p class="coop-notice" id="coop-notice" role="status" aria-live="polite">Loading workspace…</p>
+    <button type="button" id="coop-retry" class="coop-button coop-secondary" hidden>Try again</button>
+    <noscript>Enable JavaScript to manage cooperative projects and read shareholder updates.</noscript>
+    <section class="coop-guest coop-card" id="coop-guest" aria-label="Workspace access" hidden>
+      <div><h2>For cooperative managers</h2><p>Create a private project, track its next milestone and invite shareholders to discuss updates.</p></div>
+      <div><h2>For shareholders</h2><p>Sign in with your resident account and enter the invitation code from your cooperative to join its project.</p></div>
+    </section>
+    <div id="coop-workspace" class="coop-layout" hidden>
+      <aside class="coop-sidebar">
+        <section class="coop-card" aria-labelledby="coop-list-title">
+          <h2 id="coop-list-title" tabindex="-1">My projects</h2>
+          <nav aria-label="Your cooperative projects" id="coop-projects"></nav>
+          <p class="coop-muted" id="coop-no-projects" hidden>Your projects will appear here.</p>
+          <div class="coop-actions">
+            <button type="button" class="coop-button" id="coop-create">Create project</button>
+            <button type="button" class="coop-button coop-secondary" id="coop-join">Join with a code</button>
+          </div>
+        </section>
+      </aside>
+      <div class="coop-content">
+        <section class="coop-card" id="coop-start" hidden>
+          <h2>Your first cooperative project</h2>
+          <p>Create a project if you manage a cooperative. If your cooperative invited you, choose “Join with a code.”</p>
+        </section>
+        <section class="coop-card" id="coop-editor" aria-labelledby="coop-editor-title" hidden>
+          <h2 id="coop-editor-title" tabindex="-1">Create a project</h2>
+          <form id="coop-project-form" method="post">
+            <label>Cooperative name<input name="cooperative" required maxlength="120"></label>
+            <label>Project name<input name="name" required maxlength="120"></label>
+            <label>Project description <small>(optional)</small><textarea name="description" rows="3" maxlength="1000"></textarea></label>
+            <label>Project status<select name="status">
+              <option value="planning">Planning</option><option value="active">Active</option>
+              <option value="paused">Paused</option><option value="completed">Completed</option>
+            </select></label>
+            <label>Next milestone <small>(optional)</small><input name="next_milestone" maxlength="250"></label>
+            <div class="coop-actions"><button class="coop-button" id="coop-save" type="submit">Create project</button><button class="coop-button coop-secondary" type="button" data-coop-cancel>Cancel</button></div>
+          </form>
+        </section>
+        <section class="coop-card" id="coop-join-panel" aria-labelledby="coop-join-title" hidden>
+          <h2 id="coop-join-title" tabindex="-1">Join a project</h2>
+          <p>Enter the single-use invitation code your cooperative shared with you. Joining gives your account access to this project’s updates and discussions.</p>
+          <form id="coop-join-form" method="post">
+            <label>Invitation code<input name="token" required maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <div class="coop-actions"><button class="coop-button" type="submit">Join project</button><button class="coop-button coop-secondary" type="button" data-coop-cancel>Cancel</button></div>
+          </form>
+        </section>
+        <div id="coop-detail" hidden>
+          <section class="coop-card coop-overview" aria-labelledby="coop-project-title">
+            <p class="coop-org" id="coop-org"></p>
+            <h2 id="coop-project-title" tabindex="-1"></h2>
+            <p class="coop-prose" id="coop-description" hidden></p>
+            <dl class="coop-facts">
+              <div><dt>Project status</dt><dd id="coop-status"></dd></div>
+              <div><dt>Your access</dt><dd id="coop-role"></dd></div>
+              <div><dt>Next milestone</dt><dd id="coop-milestone"></dd></div>
+            </dl>
+            <button type="button" class="coop-button coop-secondary" id="coop-edit" hidden>Edit project</button>
+          </section>
+          <section class="coop-card" aria-labelledby="coop-updates-title">
+            <h2 id="coop-updates-title" tabindex="-1">Shareholder updates</h2>
+            <details id="coop-compose" class="coop-disclosure" hidden>
+              <summary>Write an update</summary>
+              <form id="coop-update-form" method="post">
+                <label>Update title<input name="title" required maxlength="120"></label>
+                <label>Message to shareholders<textarea name="body" required rows="4" maxlength="2000"></textarea></label>
+                <button class="coop-button" type="submit">Post update</button>
+              </form>
+            </details>
+            <p class="coop-muted" id="coop-no-updates" hidden>No updates have been posted yet.</p>
+            <div id="coop-updates"></div>
+          </section>
+          <section class="coop-card" id="coop-access" aria-labelledby="coop-access-title" hidden>
+            <h2 id="coop-access-title" tabindex="-1">Shareholder access</h2>
+            <p>Give each shareholder their own code. A code can be used once and expires after seven days.</p>
+            <button type="button" class="coop-button" id="coop-invite">Create invitation code</button>
+            <div id="coop-invite-result" class="coop-invite-result" hidden>
+              <label for="coop-invite-code">New invitation code</label>
+              <div class="coop-code-line"><input id="coop-invite-code" readonly autocomplete="off" spellcheck="false"><button type="button" id="coop-copy" class="coop-button coop-secondary">Copy code</button></div>
+              <p class="coop-muted" id="coop-expires"></p>
+            </div>
+            <div class="coop-access-row"><p class="coop-muted" id="coop-invite-count"></p><button type="button" id="coop-cancel-invites" class="coop-link-button" hidden>Cancel unused codes</button></div>
+            <h3>Shareholders with access</h3>
+            <p class="coop-muted" id="coop-no-members" hidden>Shareholders will appear here when they join.</p>
+            <ul id="coop-members" class="coop-members"></ul>
+            <div class="coop-confirm" id="coop-confirm" hidden>
+              <p id="coop-confirm-text"></p>
+              <div class="coop-actions"><button class="coop-button" type="button" id="coop-approve"></button><button class="coop-button coop-secondary" type="button" id="coop-keep">Keep access</button></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

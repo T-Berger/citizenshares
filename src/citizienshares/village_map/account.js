@@ -47,6 +47,7 @@ function setFormMode(create) {
   let purpose = "share ideas, save projects and try a practice investment.";
   if (returnProject) purpose = "save " + returnProject.name + ".";
   else if (returnPage === "/ideas") purpose = "share your idea with the village.";
+  else if (returnPage === "/cooperatives") purpose = "open your cooperative workspace.";
   else if (returnPage?.endsWith("#community-support")) purpose = "participate in this project's community activities.";
   else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
   else if (returnPage?.includes("/offer/provider?")) purpose = "return to your selected quantity and confirm a practice investment.";
@@ -454,6 +455,8 @@ async function load() {
       }
     } else if (params.get("next") === "ideas") {
       returnPage = "/ideas";
+    } else if (params.get("next") === "cooperatives") {
+      returnPage = "/cooperatives";
     } else if (params.get("next") === "community" && projects.has(params.get("project_id"))) {
       returnPage = "/projects/" + encodeURIComponent(params.get("project_id")) + "#community-support";
     } else if (params.get("next") === "project-new") {

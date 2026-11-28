@@ -354,6 +354,8 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "guide.html").write_text("Project guide")
     (tmp_path / "legal-guide.html").write_text("Legal startup guide")
     (tmp_path / "account.html").write_text("Resident account")
+    (tmp_path / "cooperatives.html").write_text("Cooperative workspace")
+    (tmp_path / "waitlist.html").write_text("Launch waitlist")
     (tmp_path / "ideas.html").write_text("Village ideas")
     (tmp_path / "new-project.html").write_text("Add a project")
     (tmp_path / "donate.html").write_text("Test donation")

@@ -22,6 +22,7 @@ def page_response(file: Path, *, organizer_enabled: bool = False) -> Response:
     header = HEADER.format(
         compare_current=current if file.name == "compare.html" else "",
         ideas_current=current if file.name == "ideas.html" else "",
+        cooperatives_current=current if file.name == "cooperatives.html" else "",
         resident_label=(
             '<span id="resident-access">Sign in</span>'
             if file.name == "index.html"

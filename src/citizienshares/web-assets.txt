@@ -16,6 +16,9 @@ community.js
 compare.css
 compare.html
 compare.js
+cooperatives.css
+cooperatives.html
+cooperatives.js
 donate.css
 donate.html
 donate.js
@@ -73,4 +76,8 @@ vendor/images/marker-shadow.png
 vendor/leaflet.css
 vendor/leaflet.js
 vendor/leaflet.js.map
+waitlist-village.jpg
+waitlist.css
+waitlist.html
+waitlist.js
 wordmark.svg

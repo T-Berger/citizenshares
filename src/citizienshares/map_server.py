@@ -24,6 +24,7 @@ from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
 from citizienshares.responses import json_response, page_response
+from citizienshares.waitlist import handle_waitlist
 
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
@@ -81,6 +82,8 @@ def create_app(
     public_files["/"] = public_files["/index.html"]
 
     public_files["/account"] = public_files["/account.html"]
+    public_files["/cooperatives"] = public_files["/cooperatives.html"]
+    public_files["/waitlist"] = public_files["/waitlist.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/projects/mill-roof/contracts"] = public_files["/solar-chain/index.html"]
@@ -117,6 +120,9 @@ def create_app(
         donation_response = handle_test_checkout(request)
         if donation_response is not None:
             return donation_response
+        waitlist_response = handle_waitlist(request)
+        if waitlist_response is not None:
+            return waitlist_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 

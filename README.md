@@ -6,6 +6,14 @@ Imagine neighbors putting solar panels on the village hall. Who would own the pa
 
 There’s also a place for **community supporters**. A neighbor might help at a village meeting or donate to a local association that helps households with energy bills. Each charitable appeal has its own recipient and goal. Gifts and volunteer work confer no shares.
 
+## Launch waitlist and cooperative workspaces
+
+Neighbors can join the launch waitlist with an email address to hear when real investing opens. Keep the private removal link from the original signup to leave the list before launch. [Join the launch waitlist](https://citizenshares-production.up.railway.app/waitlist)
+
+Cooperatives, including German Genossenschaften, can use a private project workspace today. A manager creates a project, tracks its status and next milestone, then shares a single-use invitation privately with each shareholder. Invited shareholders can read project updates and reply. The manager controls access. The cooperative maintains its own legal share register. [Open the cooperative workspace](https://citizenshares-production.up.railway.app/cooperatives)
+
+Launch signups and cooperative records use the same persistent SQLite storage as resident accounts. To prepare a launch mailing, an operator with access to the deployment's data can export current opt-ins to a new private text file, one address per line, with `uv run python -m citizienshares.waitlist export /private/path/launch-contacts.txt`. Signing up stores consent for a launch notice. Sending the notice is a separate operator action.
+
 ## Run the app
 
 With Git and uv installed, run these commands in a terminal. The repository pins Python 3.13 and the dependency versions. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
