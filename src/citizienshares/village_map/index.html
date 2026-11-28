@@ -63,6 +63,7 @@
               <label for="budget">Investment budget</label>
               <select id="budget">
                 <option value="">Any budget</option>
+                <option value="20">Up to €20</option>
                 <option value="75">Up to €75</option><option value="100">Up to €100</option><option value="500">Up to €500</option><option value="1000">Up to €1,000</option>
               </select>
             </div>
@@ -77,20 +78,22 @@
         <div>
           <h2 id="directory-title" tabindex="-1">Village infrastructure projects</h2>
           <p id="count" role="status"></p>
+          <button type="button" id="clear-map-area" hidden>Clear map area</button>
         </div>
-        <div class="sort-field">
+        <div class="discovery-actions">
+          <div class="result-views" role="group" aria-label="Project view">
+            <button id="list-view" type="button" aria-controls="list-panel" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-list"/></svg>List</button>
+            <button id="map-view" type="button" aria-controls="map-panel" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-map"/></svg>Map</button>
+          </div>
+          <div class="sort-field">
           <label for="sort">Sort by</label>
           <select id="sort">
             <option value="recommended">Recommended</option>
             <option value="minimum">Lowest minimum investment</option>
             <option value="name">Project name</option>
           </select>
+          </div>
         </div>
-      </div>
-
-      <div class="result-views" role="group" aria-label="Project view">
-        <button id="list-view" type="button" aria-controls="list-panel" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-list"/></svg>List</button>
-        <button id="map-view" type="button" aria-controls="map-panel" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-map"/></svg>Map</button>
       </div>
 
       <div class="discovery-layout">
@@ -129,7 +132,10 @@
         </div>
 
         <section id="map-panel" class="home-map-section" aria-labelledby="map-title">
-          <h3 id="map-title"><svg aria-hidden="true"><use href="#icon-map"/></svg>Project map</h3>
+          <div class="map-toolbar">
+            <h3 id="map-title"><svg aria-hidden="true"><use href="#icon-map"/></svg>Project map</h3>
+            <button type="button" id="search-map-area" hidden>Search this area</button>
+          </div>
           <div class="map-panel">
             <div id="map" tabindex="0" aria-label="Village project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
             <button type="button" id="reset-view" hidden>Reset view</button>

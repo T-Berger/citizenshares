@@ -23,7 +23,7 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 ## Three-minute hackathon demo
 
-1. Search for **Feldheim** and choose an investment instrument. The map and project list update together. The offer cards identify the issuer and show when each fictional offer closes.
+1. Search for **Feldheim**, choose **Map**, then pan or zoom and select **Search this area**. Open a project on the map or switch to **List** to see the same results. Choose **Clear map area**, then **Up to €20** to find the village grocery’s one-share offer.
 2. Open **Ask the project guide** and select **Compare Mill roof solar and Village grocery**. The current minimums are one €25 solar share and one €20 grocery share. Follow a source below the answer to read the dated terms. With OpenAI enabled, the guide can choose catalog tools to answer questions. Without a key, the same examples work from the local catalog. [Project guide](http://127.0.0.1:8000/guide)
 3. On the solar offer, open **Risk disclosure** and see what roof repairs could do to income. Return to the offer and choose **Buy one practice share · €25.00**. Sign in, check the one-share total and choose **Confirm practice investment**. Open **My account → Practice receipts** to find the reference and the terms you accepted. The simulator uses fictional euros and creates no financial commitment. [Solar offer](http://127.0.0.1:8000/projects/mill-roof/offer)
 
@@ -57,7 +57,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 ## Explore the village map
 
-**Live map:** [Open the deployed CitizenShares site](https://citizenshares-production.up.railway.app/).
+[Open the live project map](https://citizenshares-production.up.railway.app/#map).
 
 The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village or project name to filter both the map and list. **Clear search** removes the search and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
@@ -66,6 +66,8 @@ Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by village or project name filters the directory and refits the map to matching projects without opening a popup.
+
+To browse by location, choose **Map**, pan or zoom, then select **Search this area**. The area works alongside the project type, offer stage and budget filters. Use **Clear map area** to return to all locations matching those filters.
 
 ## Explore a proposal and save it
 

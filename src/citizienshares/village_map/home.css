@@ -178,7 +178,6 @@
 }
 
 .sort-field select { width: 10rem; }
-.result-views { display: none; }
 
 .discovery-layout {
   display: grid;
@@ -354,9 +353,6 @@
   .search-button { grid-column: 1 / -1; min-height: 2.65rem; margin-top: 0.25rem; }
   .results-heading { flex-wrap: wrap; margin-bottom: 0.75rem; gap: 0.65rem; }
   .sort-field select { height: 2.45rem; }
-  .result-views { display: inline-flex; gap: 0.2rem; margin-bottom: 0.75rem; padding: 0.2rem; border: 1px solid var(--catalog-border); border-radius: 0.6rem; background: white; }
-  .result-views button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.44rem 0.8rem; min-height: 2.45rem; border: 0; border-radius: 0.42rem; color: var(--catalog-subtle); background: transparent; font: inherit; font-size: 0.84rem; }
-  .result-views button[aria-pressed="true"] { background: var(--catalog-green); color: white; }
   .discovery-layout { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
   .filter-rail, .home-map-section { position: static; }
   .filter-rail { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -382,4 +378,66 @@
 @media (forced-colors: active) {
   #project-search select { appearance: auto; background-image: none; }
   .category-pill[aria-pressed="true"], .result-views button[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+
+.discovery-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; }
+.result-views {
+  display: inline-flex;
+  gap: .15rem;
+  margin: 0;
+  padding: .16rem;
+  border: 1px solid var(--catalog-border);
+  border-radius: .65rem;
+  background: white;
+}
+.result-views button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .43rem;
+  min-height: 2.55rem; padding: .45rem .85rem; border: 0; border-radius: .48rem;
+  background: transparent; color: var(--catalog-green); font: inherit; font-size: .87rem; font-weight: 650;
+}
+.result-views button[aria-pressed="true"], #search-map-area { background: var(--catalog-green); color: white; }
+.result-views button:hover:not([aria-pressed="true"]) { background: #eef3eb; }
+.map-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem; padding: .45rem .65rem; }
+#map-title { min-height: 2rem; padding: 0; }
+#search-map-area { min-height: 2.4rem; padding: .4rem .72rem; border: 0; border-radius: 1.5rem; font: inherit; font-size: .79rem; font-weight: 650; }
+#search-map-area:hover { background: #326248; }
+#clear-map-area { min-height: 2rem; padding: .2rem 0; border: 0; background: transparent; color: var(--catalog-green); font: inherit; font-size: .82rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.project.map-hovered { border-color: #6e907b; }
+.home-map-section .map-panel { container-type: size; }
+.leaflet-marker-icon.project-pin { display: inline-flex; width: max-content; height: auto; translate: -50% -100%; }
+.project-pin .pin-content {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.75rem; min-height: 1.75rem; padding: .28rem;
+  border: 2px solid white; border-radius: 50% 50% 50% 12%;
+  background: #476852; color: white; box-shadow: 0 2px 6px rgb(17 48 31 / 30%);
+}
+.project-pin svg { width: 1rem; height: 1rem; }
+.project-pin .offer-pin {
+  min-width: 2.75rem; padding-inline: .53rem; border-color: #1f4e38; border-radius: .75rem .75rem .75rem .15rem;
+  background: #edf5ba; color: #173d2b; font: 750 .85rem/1 system-ui, sans-serif; white-space: nowrap;
+}
+.project-pin:is(.selected-pin, .highlighted-pin, :focus-visible) .pin-content {
+  background: #183f2e; color: white; outline: 3px solid #f8d26f; outline-offset: 1px;
+}
+.leaflet-overlay-pane path:is(.highlighted-pin, .selected-pin, :focus-visible) { stroke-width: 7; }
+.home-map-section .leaflet-container .project-funding-popup .leaflet-popup-content {
+  width: min(18rem, calc(100cqw - 3.5rem)) !important;
+  max-height: min(29rem, calc(100cqh - 4rem)); overflow-y: auto; overscroll-behavior: contain;
+}
+.map-funding-popup .popup-practice { margin-top: .45rem; font-weight: 700; text-underline-offset: .18em; }
+@media (min-width: 1101px) {
+  .home[data-view="map"] .discovery-layout { grid-template-columns: clamp(10.5rem, 13vw, 12.5rem) minmax(16rem, .69fr) minmax(0, 1.4fr); }
+  .home[data-view="map"] .project { grid-template-columns: 4.1rem minmax(0, 1fr); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .home[data-view="map"] .discovery-layout { grid-template-columns: minmax(14rem, .75fr) minmax(0, 1.25fr); }
+  .home[data-view="map"] .project { grid-template-columns: 3.5rem minmax(0, 1fr); }
+}
+@media (min-width: 761px) {
+  .home[data-view="map"] .home-map-section .map-panel { height: clamp(22rem, 73svh, 48rem); }
+  .home[data-view="map"] .card-art > svg { width: 2rem; }
+}
+@media (max-width: 760px) {
+  .discovery-actions { width: 100%; justify-content: space-between; }
+  .sort-field select { width: min(9.8rem, 32vw); }
 }

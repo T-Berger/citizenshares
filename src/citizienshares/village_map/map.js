@@ -10,6 +10,8 @@ const directory = document.querySelector("#project-cards");
 const catalogStatus = document.querySelector("#catalog-status");
 const mapStatus = document.querySelector("#map-status");
 const resetView = document.querySelector("#reset-view");
+const searchArea = document.querySelector("#search-map-area");
+const clearArea = document.querySelector("#clear-map-area");
 const mapElement = document.querySelector("#map");
 const cards = new Map();
 const layers = new Map();
@@ -25,6 +27,8 @@ let savedProjects = new Set();
 let map;
 let group;
 let selectedId = null;
+let areaIds = null;
+let fitOnReveal = false;
 
 function makeNode(tag, className, text) {
   const element = document.createElement(tag);
@@ -34,9 +38,17 @@ function makeNode(tag, className, text) {
 }
 
 function createFundingPanel(project) {
+  const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
+  popup.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      map.closePopup();
+      layers.get(project.id)?.getElement()?.focus({ preventScroll: true });
+    }
+  });
   popup.append(
-    makeNode("span", "popup-eyebrow", "Fictional project · funding idea"),
+    makeNode("span", "popup-eyebrow", project.offer_version ? "Fictional share offer" : "Project proposal"),
     makeNode("h3", "popup-title", project.name),
     makeNode("p", "popup-summary", project.detail)
   );
@@ -55,6 +67,18 @@ function createFundingPanel(project) {
   const setRoute = investment => {
     shares.setAttribute("aria-pressed", String(investment));
     giving.setAttribute("aria-pressed", String(!investment));
+    if (investment && project.offer_version) {
+      details.replaceChildren(
+        makeNode("strong", "funding-description-title", offer ? offer.price + " per share" : "Published example offer"),
+        makeNode("p", "", offer ? "Minimum subscription: " + offer.minimumLabel + "." : "Read the versioned offer for the price and minimum subscription.")
+      );
+      if (offer?.singleShareUrl) {
+        const link = makeNode("a", "popup-practice", "Buy one practice share · " + offer.price);
+        link.href = offer.singleShareUrl;
+        details.append(link);
+      }
+      return;
+    }
     details.replaceChildren(
       makeNode("strong", "funding-description-title", investment ? "A possible investment route" : "A separate way to help"),
       makeNode("p", "", investment
@@ -203,8 +227,8 @@ function createCard(project, category) {
   mapLink.href = "#map";
   mapLink.setAttribute("aria-label", "Show " + project.name + " on the village map");
   mapLink.addEventListener("click", () => {
-    selectProject(project.id);
     setView("map");
+    requestAnimationFrame(() => selectProject(project.id));
   });
   detail.append(mapLink);
   button.setAttribute("aria-controls", detail.id);
@@ -219,6 +243,10 @@ function createCard(project, category) {
   item.append(art, body);
   directory.append(item);
   cards.set(project.id, { project, item, button, detail, offerTerms, stage, bookmark });
+  function highlightPin() {
+    layers.get(project.id)?.getElement()?.classList.toggle("highlighted-pin", item.matches(":hover, :focus-within"));
+  }
+  for (const event of ["pointerenter", "pointerleave", "focusin", "focusout"]) item.addEventListener(event, highlightPin);
 }
 
 function setUpCategories(categories) {
@@ -283,7 +311,14 @@ async function displayOfferTerms() {
     card.offerTerms.hidden = false;
     const labels = { past: "Past example offer", upcoming: "Upcoming example offer", current: "Current example offer" };
     card.stage.textContent = labels[stage];
-    offerFilters.set(project.id, { instrument: offer.share_class, stage, minimum });
+    const versionQuery = new URLSearchParams({ offer_id: offer.offer_id, version: offer.version, units: 1 });
+    offerFilters.set(project.id, {
+      instrument: offer.share_class, stage, minimum, minimumLabel: formatMinimum(offer),
+      price: formatEuros(offer.unit_price_minor), entry: formatEuros(minimum).replace(/\.00$/, ""),
+      singleShareUrl: offer.minimum_units === 1
+        ? "/projects/" + encodeURIComponent(project.id) + "/offer/provider?" + versionQuery : null,
+    });
+    if (project.geometry.type === "Point") layers.get(project.id)?.setIcon(projectIcon(project));
   }));
   const instruments = new Set([...offerFilters.values()].map(offer => offer.instrument));
   for (const name of [...instruments].sort()) instrumentSelect.add(new Option(name, name));
@@ -293,35 +328,36 @@ async function displayOfferTerms() {
     document.getElementById("offer-filter-status").textContent =
       "Some offer terms could not be loaded. You can still open the published offers.";
   }
-  showProjects();
+  showProjects({ refit: false });
 }
 
 function fitVisible() {
-  if (map && mapElement.clientWidth) {
-    const bounds = group.getBounds();
-    if (bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16, animate: false });
-    }
-  }
+  if (!map) return;
+  fitOnReveal = !mapElement.clientWidth;
+  if (fitOnReveal) return;
+  let bounds = group.getBounds();
+  if (!bounds.isValid() && map.getZoom() === undefined) bounds = L.featureGroup([...layers.values()]).getBounds();
+  if (bounds.isValid()) map.fitBounds(bounds, { padding: [35, 35], maxZoom: 16, animate: false });
 }
 
-function selectProject(id) {
-  map?.closePopup();
+function selectProject(id, refit = true) {
+  if (!id || !layers.get(id)?.isPopupOpen()) map?.closePopup();
   selectedId = id;
   for (const [projectId, card] of cards) {
     const active = projectId === id;
     card.button.setAttribute("aria-expanded", String(active));
     card.detail.hidden = !active;
     card.item.classList.toggle("selected-card", active);
+    layers.get(projectId)?.getElement()?.classList.toggle("selected-pin", active);
     if (!active) layers.get(projectId)?.closeTooltip();
   }
 
   const layer = layers.get(id);
-  if (layer && mapElement.clientWidth) {
+  if (refit && layer && mapElement.clientWidth) {
     const bounds = L.featureGroup([layer]).getBounds();
     map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17, animate: false });
     layer.openPopup();
-  } else {
+  } else if (refit) {
     fitVisible();
   }
 }
@@ -342,7 +378,7 @@ function orderedProjects() {
   });
 }
 
-function showProjects({ clearSelection = false } = {}) {
+function showProjects({ clearSelection = false, refit = true } = {}) {
   group?.clearLayers();
   const category = categorySelect.value;
   for (const pill of categoryPills.children) {
@@ -353,7 +389,8 @@ function showProjects({ clearSelection = false } = {}) {
   for (const project of orderedProjects()) {
     const offer = offerFilters.get(project.id);
     const stage = project.offer_version ? offer?.stage : "proposal";
-    const visible = (category === "all" || project.category === category) &&
+    const visible = (!areaIds || areaIds.has(project.id)) &&
+      (category === "all" || project.category === category) &&
       (!instrumentSelect.value || offer?.instrument === instrumentSelect.value) &&
       (!stageSelect.value || stage === stageSelect.value) &&
       (budget === null || (offer && offer.minimum <= budget)) &&
@@ -366,14 +403,15 @@ function showProjects({ clearSelection = false } = {}) {
       if (group) group.addLayer(layers.get(project.id));
     }
   }
-  count.textContent = total + (total === 1 ? " project" : " projects");
+  count.textContent = total + (total === 1 ? " project" : " projects") + (areaIds ? " in the searched map area" : "");
+  clearArea.hidden = !areaIds;
   catalogStatus.hidden = total > 0;
   const emptyMessage = searchText
     ? `No projects match "${searchText}". Try a village or project name, or clear the search.`
     : "No projects match these filters.";
-  catalogStatus.textContent = total ? "" : emptyMessage;
+  catalogStatus.textContent = total ? "" : areaIds ? "No matching projects in this map area. Move the map and search again, or clear the map area." : emptyMessage;
   const selected = cards.get(selectedId);
-  selectProject(!clearSelection && selected && !selected.item.hidden ? selectedId : null);
+  selectProject(!clearSelection && selected && !selected.item.hidden ? selectedId : null, refit && !areaIds);
 }
 
 function initialiseSearch() {
@@ -410,6 +448,7 @@ function initialiseSearch() {
     document.getElementById("directory-title").focus();
   });
   document.querySelector("#reset-filters").addEventListener("click", () => {
+    areaIds = null;
     categorySelect.value = "all";
     instrumentSelect.value = stageSelect.value = budgetSelect.value = "";
     sortSelect.value = "recommended";
@@ -425,9 +464,12 @@ function setView(view) {
   document.querySelector("#map-view").setAttribute("aria-pressed", String(view === "map"));
   if (map && (view === "map" || !mobile.matches)) {
     requestAnimationFrame(() => {
+      const center = map.getZoom() === undefined ? null : map.getCenter();
       map.invalidateSize({ pan: false });
-      if (selectedId) selectProject(selectedId);
-      else fitVisible();
+      if (!center || fitOnReveal) {
+        fitOnReveal = false;
+        selectProject(selectedId);
+      } else map.setView(center, map.getZoom(), { animate: false });
     });
   }
 }
@@ -448,7 +490,8 @@ function viewFromHash() {
 function setupViews() {
   for (const view of ["list", "map"]) {
     document.getElementById(view + "-view").addEventListener("click", () => {
-      history.replaceState(null, "", view === "map" ? "#map" : "#projects");
+      const hash = view === "map" ? "#map" : "#projects";
+      if (location.hash !== hash) history.pushState(null, "", hash);
       setView(view);
     });
   }
@@ -460,6 +503,35 @@ function setupViews() {
 function showStatus(message) {
   mapStatus.textContent = message;
   mapStatus.hidden = !message;
+}
+
+function projectIcon(project) {
+  const offer = offerFilters.get(project.id);
+  const pin = makeNode("span", "pin-content" + (project.offer_version ? " offer-pin" : ""), "");
+  if (offer) pin.textContent = offer.entry;
+  else pin.append(icon(document.getElementById("icon-" + project.category) ? project.category : "pin"));
+  pin.setAttribute("aria-hidden", "true");
+  return L.divIcon({ className: "project-pin", html: pin, iconSize: null, iconAnchor: [0, 0] });
+}
+
+function geometryInView(geometry, bounds) {
+  const projectPoint = ([lng, lat]) => map.project([lat, lng]);
+  if (geometry.type === "Point") return bounds.contains(projectPoint(geometry.coordinates));
+  const polygon = geometry.type === "Polygon";
+  const paths = polygon ? geometry.coordinates : [geometry.coordinates];
+  const center = bounds.getCenter();
+  let inside = false;
+  for (const path of paths) {
+    const points = path.map(projectPoint);
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      if (L.LineUtil.clipSegment(a, b, bounds)) return true;
+      // When no edge enters the viewport, its center decides inclusion in an area or a hole.
+      if (polygon && (a.y > center.y) !== (b.y > center.y) &&
+          center.x < a.x + (center.y - a.y) * (b.x - a.x) / (b.y - a.y)) inside = !inside;
+    }
+  }
+  return inside;
 }
 
 function initialiseMap() {
@@ -495,23 +567,53 @@ function initialiseMap() {
         dashArray: kind === "route" ? "11 7" : null,
         fillOpacity: 0.25,
       },
-      pointToLayer: (_, latlng) => L.circleMarker(latlng, {
-        pane: kind, radius: 11, color: "#fffdf6", weight: 3, fillColor: color, fillOpacity: 1,
+      pointToLayer: (_, latlng) => L.marker(latlng, {
+        pane: kind, icon: projectIcon(project), title: project.name, alt: project.name,
+        riseOnHover: true, zIndexOffset: project.offer_version ? 100 : 0,
       }),
     }).getLayers()[0];
     layer.bindTooltip(document.createTextNode(project.name), { className: "project-tip", direction: "top" });
-    layer.on("click", () => selectProject(project.id));
-    layer.bindPopup(createFundingPanel(project), {
+    layer.on("click", () => selectProject(project.id, false));
+    layer.on("mouseover", () => cards.get(project.id).item.classList.add("map-hovered"));
+    layer.on("mouseout remove", () => cards.get(project.id).item.classList.remove("map-hovered"));
+    layer.on("add", () => {
+      const element = layer.getElement();
+      element.setAttribute("aria-label", project.name);
+      element.setAttribute("tabindex", "0");
+      element.setAttribute("role", "button");
+      element.onkeydown = event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        selectProject(project.id, false);
+        layer.openPopup();
+        layer.getPopup().getElement()?.querySelector(".funding-choice")?.focus({ preventScroll: true });
+      };
+    });
+    layer.bindPopup(() => createFundingPanel(project), {
       className: "project-funding-popup",
       maxWidth: 380,
-      minWidth: 290,
-      autoPanPadding: [24, 24],
+      minWidth: 150,
+      autoPanPadding: [12, 12],
     });
-    layer.on("popupopen", () => layer.closeTooltip());
+    layer.on("popupopen", () => {
+      layer.closeTooltip();
+      if (selectedId !== project.id) selectProject(project.id, false);
+    });
     layers.set(project.id, layer);
   }
   resetView.hidden = false;
   resetView.addEventListener("click", () => selectProject(null));
+  searchArea.hidden = false;
+  searchArea.addEventListener("click", () => {
+    const bounds = map.getPixelBounds();
+    areaIds = new Set(projects.filter(project => geometryInView(project.geometry, bounds)).map(project => project.id));
+    showProjects({ clearSelection: true, refit: false });
+  });
+  clearArea.addEventListener("click", () => {
+    areaIds = null;
+    showProjects({ clearSelection: true });
+    (mapElement.clientWidth ? searchArea : document.getElementById("directory-title")).focus();
+  });
 }
 
 async function readCatalogFile(path) {

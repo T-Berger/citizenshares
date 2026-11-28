@@ -16,3 +16,5 @@ A neighbor can browse Village Infrastructure Projects by category and see where 
 - [x] **MAP-07** Verify the discovery flow with a keyboard and screen reader. In Chromium 156 with Orca 48.1, searching for Feldheim, choosing Energetic Projects and filtering for ordinary voting shares reduced the announced count from 16 projects to 4 and then 1. With street tiles unavailable, focus remained visible and Enter opened version 1 from the announced Mill roof solar offer link. Keyboard-only checks also passed at 320, 768 and 1280 pixels.
 
 **Acceptance scenario.** Search for Feldheim without sharing a location, choose Energetic Projects and open the Mill roof solar offer using the keyboard. Clear the filters and the full catalog reappears.
+
+**Map exploration.** Open the map, zoom in on a project and choose **Search this area**. Switch to the list to see projects in that area. A resident can clear the geographic filter, set a €20 budget and open the grocery’s dated one-share offer.
