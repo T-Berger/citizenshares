@@ -20,6 +20,7 @@ from werkzeug.wrappers import Request, Response
 from . import (
     charity,
     community,
+    cooperatives,
     participation,
     practice_agreements,
     practice_closing,
@@ -106,6 +107,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
                 + community.SCHEMA
                 + charity.SCHEMA
                 + "PRAGMA user_version = 5; COMMIT;"
+            )
+        if version < 6:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + cooperatives.SCHEMA + "PRAGMA user_version = 6; COMMIT;"
             )
         with db:
             yield db
@@ -324,6 +329,7 @@ def handle_accounts(
     withdrawal = re.fullmatch(r"practice-receipts/(CS-[0-9a-f]{32})/withdraw", action)
     participation_methods = participation.allowed_methods(action)
     community_route = community.ROUTE.fullmatch(action)
+    cooperative_route = cooperatives.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
@@ -331,6 +337,8 @@ def handle_accounts(
         allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
         allowed = participation_methods
+    elif cooperative_route:
+        allowed = cooperatives.methods(cooperative_route)
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -374,6 +382,8 @@ def handle_accounts(
             return _error("Send an application/json object.", 415)
         # Allow the full text lengths even with escaped Unicode in JSON.
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
+        if cooperative_route:
+            body_limit = 32_768
         body = request.stream.read(body_limit + 1)
         if len(body) > body_limit:
             return _error("The account request is too large.", 413)
@@ -391,9 +401,24 @@ def handle_accounts(
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
-            elif action in {"practice-settlement", "holdings"}:
+            elif cooperative_route or action in {"practice-settlement", "holdings"}:
                 db.execute("BEGIN")
             now = int(time.time())
+            if cooperative_route:
+                user = _session(db, token_hash, now)
+                if (
+                    not reading
+                    and user
+                    and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
+                ):
+                    return _error("Your signed-in account changed. Reload the workspace.", 409)
+                try:
+                    payload, status = cooperatives.handle(
+                        db, cooperative_route, request.method, data, user, now
+                    )
+                except ValueError as exc:
+                    return _error(str(exc), 400)
+                return _json(payload, status)
             if community_route:
                 user = _session(db, token_hash, now)
                 if (

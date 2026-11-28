@@ -78,14 +78,14 @@ body { margin: 0; }
 .site-footer p { margin: .35rem 0 0; color: var(--muted); font-size: .84rem; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
 .site-footer nav a { padding-block: .4rem; font-size: .85rem; }
-@media (max-width: 760px) {
+@media (max-width: 66rem) {
   .site-bar, .footer-inner { width: calc(100% - 2rem); }
   .site-bar {
     grid-template-columns: 1fr auto;
     gap: .18rem .5rem;
     padding-top: .65rem;
   }
-  .site-nav { grid-row: 2; grid-column: 1 / -1; gap: 1.3rem; }
+  .site-nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; gap: 0 1.3rem; }
   .site-nav a { min-height: 2.65rem; font-size: .86rem; }
   .site-account { grid-column: 2; grid-row: 1; min-height: 2.35rem; padding: .4rem .8rem; }
 }
@@ -95,7 +95,7 @@ body { margin: 0; }
   .site-account { padding-inline: .7rem; }
 }
 @media (max-width: 470px) {
-  .site-nav { justify-content: space-between; gap: .4rem; }
+  .site-nav { justify-content: flex-start; gap: 0 .75rem; }
   .site-nav .nav-extra { display: none; }
   .site-nav a[href="/#map"] { text-transform: capitalize; }
 }

@@ -1,0 +1,80 @@
+.waitlist, .waitlist * { box-sizing: border-box; }
+.waitlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  width: min(68rem, calc(100% - 3rem));
+  margin: clamp(2rem, 6vw, 5.5rem) auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+.waitlist-intro { display: flex; flex-direction: column; background: var(--pine); color: white; }
+.waitlist-intro h1, .waitlist-intro p { margin-inline: clamp(1.6rem, 4.4vw, 3.6rem); }
+.waitlist-intro h1 {
+  max-width: 11ch;
+  margin-block: clamp(2rem, 5vw, 4rem) 0;
+  font-size: clamp(2.75rem, 5vw, 4.8rem);
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+.waitlist-intro p { max-width: 32ch; margin-block: 1.1rem 2rem; line-height: 1.55; color: #e4edde; }
+.waitlist-intro img { display: block; width: 100%; height: auto; margin-top: auto; }
+.waitlist-panel { align-self: center; padding: clamp(1.5rem, 4.5vw, 3.5rem); }
+.waitlist-panel h2 {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  color: var(--pine);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.waitlist-panel p { line-height: 1.5; }
+.waitlist-panel label { display: block; margin-bottom: .5rem; font-weight: 650; }
+.waitlist-panel input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid #84978d;
+  border-radius: .55rem;
+  padding: .6rem .8rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.waitlist-panel .waitlist-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  margin: 1.15rem 0 1.4rem;
+  font-weight: 450;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.waitlist-consent input { width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; flex: none; accent-color: var(--pine); }
+.waitlist-panel button {
+  min-height: 2.85rem;
+  padding: .55rem 1rem;
+  border: 1px solid var(--pine);
+  border-radius: .6rem;
+  color: white;
+  background: var(--pine);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.waitlist-panel .secondary { background: white; color: var(--pine); }
+.waitlist-panel button:hover { filter: brightness(.92); }
+.waitlist-panel button:disabled { opacity: .65; cursor: wait; }
+.waitlist-note { margin: .85rem 0 0; color: var(--muted); font-size: .88rem; }
+.waitlist-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.waitlist-panel a { color: var(--pine); font-weight: 650; text-underline-offset: .2em; }
+.waitlist-panel :focus-visible, .skip-link:focus-visible { outline: 3px solid #a3462d; outline-offset: 3px; }
+#waitlist-status { margin-bottom: 0; }
+#waitlist-status:empty { margin: 0; }
+#waitlist-status[data-error="true"] { color: #8a321f; }
+.skip-link { position: absolute; z-index: 10; top: .5rem; left: .5rem; padding: .6rem 1rem; background: white; color: var(--pine); transform: translateY(-180%); }
+.skip-link:focus { transform: none; }
+@media (max-width: 780px) {
+  .waitlist { grid-template-columns: minmax(0, 1fr); max-width: 34rem; width: calc(100% - 2rem); }
+  .waitlist-intro h1 { max-width: none; }
+  .waitlist-intro img { max-height: 8rem; object-fit: cover; }
+}

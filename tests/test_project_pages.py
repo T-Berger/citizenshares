@@ -23,6 +23,8 @@ def test_navigation_connects_the_public_pages_and_organizer(
         "/guide",
         "/account",
         "/ideas",
+        "/waitlist",
+        "/cooperatives",
         "/admin/offers/new",
     ):
         page = client.get(path, environ_base={"REMOTE_ADDR": "127.0.0.1"})
@@ -38,12 +40,16 @@ def test_navigation_connects_the_public_pages_and_organizer(
             "/account",
             "/guide",
             "/pitch-deck.html",
+            "/waitlist",
+            "/cooperatives",
         ):
             assert f'href="{target}"' in html
     home = client.get("/").get_data(as_text=True)
     assert 'id="projects"' in home and 'id="map"' in home
     assert 'href="/pitch-deck.html">View the pitch deck</a>' in home
     assert 'href="/donate">Try the Mollie test donation</a>' in home
+    assert 'href="/waitlist">Join the launch waitlist</a>' in home
+    assert 'href="/cooperatives" aria-current="page"' in client.get("/cooperatives").text
     guide = client.get("/guide").get_data(as_text=True)
     assert 'id="voice-input"' in guide and 'id="speak-answer"' in guide
     assert "only the transcript is sent to the project guide" in guide

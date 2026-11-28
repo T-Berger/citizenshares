@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Launch waitlist · CitizenShares</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/waitlist.css">
+  <script src="/waitlist.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#waitlist-heading">Skip to the waitlist</a>
+  <!-- site-header -->
+  <main class="waitlist">
+    <div class="waitlist-intro">
+      <h1 id="waitlist-heading" tabindex="-1">Join the launch waitlist</h1>
+      <p>Want to hear when CitizenShares opens? Get one email when the platform launches.</p>
+      <img src="/waitlist-village.jpg" width="1000" height="333" alt="">
+    </div>
+    <div class="waitlist-panel">
+      <section id="signup" aria-labelledby="signup-title">
+        <h2 id="signup-title">Get the launch email</h2>
+        <form id="signup-form" action="/api/v1/waitlist" method="post">
+          <label for="launch-email">Email address</label>
+          <input id="launch-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+          <label class="waitlist-consent"><input id="consent" name="consent" type="checkbox" required>
+            <span>I agree to CitizenShares storing my email address to send me one launch notification.</span>
+          </label>
+          <button id="join" type="submit" disabled>Join the waitlist</button>
+        </form>
+        <p class="waitlist-note">You’ll get a private link to remove your address at any time.</p>
+      </section>
+      <section id="manage" hidden aria-labelledby="manage-title">
+        <h2 id="manage-title" tabindex="-1">Manage your signup</h2>
+        <p id="received" hidden>Your signup request has been received.</p>
+        <p>Save the private link from your original signup. You can use it to remove your email before launch.</p>
+        <label for="removal-link">Private removal link</label>
+        <input id="removal-link" type="url" readonly spellcheck="false">
+        <div class="waitlist-actions">
+          <button type="button" id="copy">Copy link</button>
+          <button type="button" id="remove" class="secondary">Remove my email</button>
+        </div>
+      </section>
+      <section id="removed" hidden aria-labelledby="removed-title">
+        <h2 id="removed-title" tabindex="-1">Removal request received</h2>
+        <p>Any email associated with this private link has been removed from the launch list.</p>
+        <a href="/">Back to CitizenShares</a>
+      </section>
+      <p id="waitlist-status" role="status"></p>
+      <noscript><p>Enable JavaScript to join or manage the launch waitlist.</p></noscript>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

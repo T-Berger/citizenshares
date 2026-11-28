@@ -56,7 +56,10 @@
   line-height: 1.5;
 }
 
-.hero-description a { display: inline-block; color: var(--lime); font-weight: 650; text-underline-offset: .2em; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.15rem; margin-top: .85rem; }
+.hero-actions a { display: inline-block; color: var(--lime); font-weight: 650; text-underline-offset: .2em; }
+.hero-actions .launch-action { padding: .6rem .95rem; border-radius: .55rem; background: var(--lime); color: var(--pine); text-decoration: none; }
+.launch-action:hover { background: #f1f6a9; }
 
 #community-count {
   color: #dfecdd;

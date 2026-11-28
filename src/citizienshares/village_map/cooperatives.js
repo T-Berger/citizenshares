@@ -1,0 +1,408 @@
+const byId = id => document.getElementById("coop-" + id);
+const api = "/api/v1/account/cooperatives";
+const statusNames = { planning: "Planning", active: "Active", paused: "Paused", completed: "Completed" };
+const roleNames = { manager: "Manager", shareholder: "Shareholder" };
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+let workspaceOwner = null;
+let projects = [];
+let selectedId = null;
+let detail = null;
+let editingId = null;
+let readVersion = 0;
+let writing = false;
+let pendingRemoval = null;
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function notify(message, error = false) {
+  byId("notice").textContent = message;
+  byId("notice").dataset.error = String(error);
+}
+
+function showPanel(panel) {
+  for (const id of ["start", "editor", "join-panel", "detail"]) byId(id).hidden = id !== panel;
+}
+
+function clearCode() {
+  byId("invite-result").hidden = true;
+  byId("invite-code").value = "";
+  byId("expires").textContent = "";
+}
+
+function closeConfirmation() {
+  pendingRemoval = null;
+  byId("confirm").hidden = true;
+}
+
+function resetForms() {
+  for (const name of ["project-form", "join-form", "update-form"]) byId(name).reset();
+  byId("compose").open = false;
+  clearCode();
+  closeConfirmation();
+}
+
+function showGuest() {
+  readVersion++;
+  workspaceOwner = null;
+  selectedId = null;
+  detail = null;
+  projects = [];
+  resetForms();
+  for (const id of ["projects", "updates", "members", "org", "project-title", "milestone", "description"]) {
+    byId(id).replaceChildren();
+  }
+  showPanel(null);
+  byId("workspace").hidden = byId("retry").hidden = true;
+  byId("guest").hidden = byId("sign-in").hidden = false;
+}
+
+async function request(path = "", method = "GET", body) {
+  const options = { method, cache: "no-store", credentials: "same-origin" };
+  if (body !== undefined) {
+    options.headers = {
+      "Content-Type": "application/json", "X-CSRF-Protection": "1", "X-Draft-Owner": workspaceOwner,
+    };
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch(api + path, options);
+  const result = await response.json().catch(() => ({}));
+  if (response.ok) return result;
+  const error = new Error(result.error || "The workspace request failed. Please try again.");
+  error.status = response.status;
+  throw error;
+}
+
+function projectPath(id = selectedId) {
+  return "/" + encodeURIComponent(id);
+}
+
+function onError(error) {
+  if (error.status === 401) {
+    showGuest();
+    notify("Sign in to open your cooperative workspace.");
+    return;
+  }
+  notify(error.message || "The workspace could not be reached. Please try again.", true);
+}
+
+function drawList() {
+  const nav = byId("projects");
+  nav.replaceChildren();
+  byId("no-projects").hidden = projects.length > 0;
+  for (const project of projects) {
+    const button = node("button", "coop-project-choice");
+    button.type = "button";
+    button.append(node("span", "", project.name), node("small", "", project.cooperative));
+    if (project.id === selectedId) button.setAttribute("aria-current", "true");
+    button.addEventListener("click", () => openProject(project.id, true));
+    nav.append(button);
+  }
+}
+
+function readFields(form) {
+  return Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, value.trim()]));
+}
+
+function postMeta(item) {
+  const meta = node("p", "coop-meta");
+  const when = node("time", "", dateFormat.format(new Date(item.created_at)));
+  when.dateTime = item.created_at;
+  meta.append(item.author + " · " + roleNames[item.role] + " · ", when);
+  return meta;
+}
+
+function drawUpdate(item) {
+  const article = node("article", "coop-update");
+  const heading = node("h3", "", item.title);
+  heading.id = "coop-update-" + item.id;
+  heading.tabIndex = -1;
+  article.setAttribute("aria-labelledby", heading.id);
+  article.append(heading, postMeta(item), node("p", "coop-prose", item.body));
+  if (item.replies.length) {
+    const list = node("ol", "coop-replies");
+    list.setAttribute("aria-label", "Replies to " + item.title);
+    for (const reply of item.replies) {
+      const row = node("li", "coop-reply");
+      row.append(postMeta(reply), node("p", "coop-prose", reply.body));
+      list.append(row);
+    }
+    article.append(list);
+  }
+  const disclosure = node("details", "coop-disclosure");
+  const summary = node("summary", "", "Reply to update");
+  summary.setAttribute("aria-label", "Reply to " + item.title);
+  const form = node("form");
+  form.method = "post";
+  const label = node("label", "", "Your reply");
+  const message = node("textarea");
+  message.name = "body";
+  message.rows = 3;
+  message.maxLength = 2000;
+  message.required = true;
+  label.append(message);
+  const submit = node("button", "coop-button", "Post reply");
+  submit.type = "submit";
+  form.append(label, submit);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    mutate(async () => {
+      await request(projectPath() + "/updates/" + encodeURIComponent(item.id) + "/replies", "POST", readFields(form));
+      await refreshDetail();
+      document.getElementById(heading.id)?.focus();
+      notify("Your reply was posted.");
+    });
+  });
+  disclosure.append(summary, form);
+  article.append(disclosure);
+  return article;
+}
+
+function prepareRemoval(username, trigger) {
+  pendingRemoval = { username, trigger };
+  byId("confirm-text").textContent = username
+    ? "Remove " + username + "’s access to this project and its private updates?"
+    : "Cancel all unused invitations to this project?";
+  byId("approve").textContent = username ? "Remove access" : "Cancel unused codes";
+  byId("keep").textContent = username ? "Keep access" : "Keep codes";
+  byId("confirm").hidden = false;
+  byId("keep").focus();
+}
+
+function drawAccess() {
+  const count = detail.pending_invitations;
+  byId("invite-count").textContent = count === 1 ? "1 unused invitation." : count + " unused invitations.";
+  byId("cancel-invites").hidden = count === 0;
+  byId("no-members").hidden = detail.members.length > 0;
+  byId("members").replaceChildren(...detail.members.map(member => {
+    const row = node("li", "coop-member");
+    const remove = node("button", "coop-link-button", "Remove access");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Remove access for " + member.username);
+    remove.addEventListener("click", () => prepareRemoval(member.username, remove));
+    row.append(node("span", "", member.username), remove);
+    return row;
+  }));
+}
+
+function drawProject() {
+  const project = detail.project;
+  const manager = project.role === "manager";
+  byId("org").textContent = project.cooperative;
+  byId("project-title").textContent = project.name;
+  byId("description").textContent = project.description;
+  byId("description").hidden = !project.description;
+  byId("status").textContent = statusNames[project.status];
+  byId("role").textContent = roleNames[project.role];
+  byId("milestone").textContent = project.next_milestone || "No milestone set";
+  byId("edit").hidden = byId("compose").hidden = byId("access").hidden = !manager;
+  byId("updates").replaceChildren(...detail.updates.map(drawUpdate));
+  byId("no-updates").hidden = detail.updates.length > 0;
+  if (manager) drawAccess();
+  showPanel("detail");
+}
+
+async function refreshDetail() {
+  const version = ++readVersion;
+  const result = await request(projectPath());
+  if (version !== readVersion) return false;
+  detail = result;
+  drawProject();
+  return true;
+}
+
+async function openProject(id, focus = false) {
+  selectedId = id;
+  detail = null;
+  resetForms();
+  drawList();
+  showPanel(null);
+  notify("Loading project…");
+  byId("retry").hidden = true;
+  const version = readVersion + 1;
+  try {
+    if (!await refreshDetail()) return;
+    notify("");
+    if (focus) byId("project-title").focus();
+  } catch (error) {
+    if (version !== readVersion) return;
+    onError(error);
+    if (error.status !== 401) byId("retry").hidden = false;
+  }
+}
+
+async function load() {
+  const version = ++readVersion;
+  byId("retry").hidden = true;
+  notify("Loading workspace…");
+  try {
+    const result = await request();
+    if (version !== readVersion) return;
+    workspaceOwner = result.username;
+    projects = result.projects;
+    byId("guest").hidden = byId("sign-in").hidden = true;
+    byId("workspace").hidden = false;
+    const selected = projects.find(project => project.id === selectedId) || projects[0];
+    if (selected) {
+      await openProject(selected.id);
+    } else {
+      selectedId = detail = null;
+      resetForms();
+      drawList();
+      showPanel("start");
+      notify("");
+    }
+  } catch (error) {
+    if (version !== readVersion) return;
+    if (error.status === 401) {
+      showGuest();
+      notify("");
+    } else {
+      onError(error);
+      byId("retry").hidden = false;
+    }
+  }
+}
+
+function openForm(panel, project = null) {
+  readVersion++;
+  notify("");
+  clearCode();
+  closeConfirmation();
+  byId("retry").hidden = true;
+  if (panel === "editor") {
+    editingId = project?.id ?? null;
+    const form = byId("project-form");
+    form.reset();
+    if (project) {
+      for (const field of ["cooperative", "name", "description", "status", "next_milestone"]) {
+        form.elements.namedItem(field).value = project[field];
+      }
+    }
+    byId("editor-title").textContent = project ? "Edit project" : "Create a project";
+    byId("save").textContent = project ? "Save changes" : "Create project";
+  } else {
+    byId("join-form").reset();
+  }
+  showPanel(panel);
+  byId(panel === "editor" ? "editor-title" : "join-title").focus();
+}
+
+async function mutate(operation) {
+  if (writing) return;
+  writing = true;
+  byId("workspace").setAttribute("aria-busy", "true");
+  const controls = Array.from(byId("workspace").querySelectorAll("button"));
+  for (const button of controls) button.disabled = true;
+  try {
+    await operation();
+  } catch (error) {
+    if (error.status === 409) {
+      showGuest();
+      await load();
+    }
+    if ([403, 404].includes(error.status) && selectedId && byId("join-panel").hidden) await load();
+    onError(error);
+  } finally {
+    writing = false;
+    byId("workspace").removeAttribute("aria-busy");
+    for (const button of controls) button.disabled = false;
+  }
+}
+
+function submitForm(name, operation) {
+  const form = byId(name);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    mutate(() => operation(readFields(form)));
+  });
+}
+
+async function selectSaved(project, message) {
+  const index = projects.findIndex(existing => existing.id === project.id);
+  if (index === -1) projects.unshift(project);
+  else projects[index] = project;
+  await openProject(project.id, true);
+  if (detail?.project.id === project.id) notify(message);
+}
+
+byId("retry").addEventListener("click", load);
+byId("create").addEventListener("click", () => openForm("editor"));
+byId("edit").addEventListener("click", () => openForm("editor", detail.project));
+byId("join").addEventListener("click", () => openForm("join-panel"));
+for (const button of document.querySelectorAll("[data-coop-cancel]")) {
+  button.addEventListener("click", () => {
+    notify("");
+    if (selectedId) openProject(selectedId, true);
+    else {
+      showPanel("start");
+      byId("list-title").focus();
+    }
+  });
+}
+submitForm("project-form", async values => {
+  const editing = Boolean(editingId);
+  const result = await request(editing ? projectPath(editingId) : "", editing ? "PUT" : "POST", values);
+  await selectSaved(result.project, editing ? "Project changes saved." : "Project created.");
+});
+submitForm("join-form", async values => {
+  const result = await request("/redeem", "POST", values);
+  await selectSaved(result.project, "You joined the project.");
+});
+submitForm("update-form", async values => {
+  await request(projectPath() + "/updates", "POST", values);
+  byId("update-form").reset();
+  byId("compose").open = false;
+  await refreshDetail();
+  byId("updates-title").focus();
+  notify("Your update was posted.");
+});
+byId("invite").addEventListener("click", () => mutate(async () => {
+  const { token, expires_at } = await request(projectPath() + "/invitations", "POST", {});
+  byId("invite-code").value = token;
+  byId("expires").textContent = "Expires " + dateFormat.format(new Date(expires_at)) + ". Share this code privately.";
+  byId("invite-result").hidden = false;
+  byId("invite-code").focus();
+  byId("invite-code").select();
+  await refreshDetail();
+  notify("Invitation created. Copy the code before leaving this project.");
+}));
+byId("copy").addEventListener("click", async () => {
+  const input = byId("invite-code");
+  try {
+    await navigator.clipboard.writeText(input.value);
+    notify("Invitation code copied.");
+  } catch {
+    input.focus();
+    input.select();
+    notify("The code is selected. Use your device’s copy command.");
+  }
+});
+byId("cancel-invites").addEventListener("click", event => prepareRemoval(null, event.currentTarget));
+byId("keep").addEventListener("click", () => {
+  const trigger = pendingRemoval?.trigger;
+  closeConfirmation();
+  trigger?.focus();
+});
+byId("approve").addEventListener("click", () => mutate(async () => {
+  const { username } = pendingRemoval;
+  const suffix = username ? "/members" : "/invitations";
+  await request(projectPath() + suffix, "DELETE", username ? { username } : {});
+  closeConfirmation();
+  if (!username) clearCode();
+  await refreshDetail();
+  byId("access-title").focus();
+  notify(username ? "Shareholder access removed." : "Unused invitations cancelled.");
+}));
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    showGuest();
+    load();
+  }
+});
+load();
