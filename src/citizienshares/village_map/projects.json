@@ -699,5 +699,295 @@
       "fact": "MiiMOSA recorded €6,625 from 87 contributors against a €6,500 target for the bakery’s fittings and shopfront. It marked the rewards-based donation campaign funded on 11 May 2026.",
       "location_note": "The pin marks Puyméras town hall as a reference for the campaign’s town."
     }
+  },
+  {
+    "id": "montanges-farm-creamery",
+    "name": "Mont des Anges farm creamery",
+    "village": "Montanges",
+    "region": "Auvergne-Rhône-Alpes",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Montanges town hall",
+    "detail": "A dairy farm in Montanges raised €8,450 in donations with rewards to start making cheese on the farm. The farmers budgeted €9,000 for the first stage, a processing room and its equipment.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        5.8011,
+        46.165
+      ]
+    },
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Création d’une fromagerie fermière dans l’Ain",
+      "url": "https://miimosa.com/projects/creation-d-une-fromagerie-fermiere-dans-l-ain",
+      "fact": "On 3 December 2023, MiiMOSA marked the campaign funded with €8,450 from 87 contributors. The farm’s first €9,000 spending target allowed €5,000 for wall panels and €4,000 for cheesemaking equipment.",
+      "location_note": "The pin marks Montanges town hall. The campaign identifies the farm’s commune as Montanges in Ain."
+    }
+  },
+  {
+    "id": "bouglainval-le-juliette",
+    "name": "Le Juliette village grocery and café",
+    "village": "Bouglainval",
+    "region": "Centre-Val de Loire",
+    "country": "France",
+    "category": "retail",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Bouglainval town hall",
+    "detail": "Le Juliette sought a loan to finish fitting out a village grocery and café. MiiMOSA recorded the full €30,000 target as funded on 2 November 2023.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        1.5049,
+        48.5654
+      ]
+    },
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Création d’un bar-épicerie favorisant les circuits courts",
+      "url": "https://miimosa.com/projects/creation-d-un-bar-epicerie-favorisant-les-circuits-courts",
+      "fact": "MiiMOSA marked the €30,000 loan funded on 2 November 2023 against a €30,000 target. The financing plan totalled €90,000. The loan terms listed 6.5% annual interest for 60 months.",
+      "location_note": "The pin marks Bouglainval town hall. The campaign identifies Bouglainval in Eure-et-Loir as the site of the shop."
+    }
+  },
+  {
+    "id": "etrechy-juine-et-renarde-solar",
+    "name": "EnR Juine et Renarde solar park",
+    "village": "Étréchy",
+    "region": "Île-de-France",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Étréchy town hall",
+    "detail": "A public and citizen-backed company built a solar park on unused industrial land at Les Hautes Prasles in Étréchy. Énergie Partagée reports investing €157,795 in the project company against a €4 million project budget.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.1903,
+        48.4936
+      ]
+    },
+    "source_note": {
+      "publisher": "Énergie Partagée",
+      "title": "EnR Juine et Renarde, un parc solaire photovoltaïque à Étréchy",
+      "url": "https://energie-partagee.org/projets/parc-solaire-au-sol-enr-juine-et-renarde-etrechy/",
+      "fact": "Énergie Partagée records its €157,795 investment in the company behind the €4 million park. It held 25% of the capital through Tener’IF. The installation began operating in June 2023.",
+      "location_note": "The pin marks Étréchy town hall in Essonne. The solar park occupies the former industrial site at Les Hautes Prasles in the same commune."
+    }
+  },
+  {
+    "id": "laura-comptoir-antan",
+    "village": "Saint-Hilaire-du-Harcouët",
+    "region": "Normandie",
+    "country": "France",
+    "location_precision": "town",
+    "category": "retail",
+    "name": "L’Aura Comptoir d’Antan grocery",
+    "shape": "Town reference point at Saint-Hilaire-du-Harcouët town hall",
+    "detail": "A grocer sought equipment to sell unpackaged goods by weight at an existing shop. On 26 June 2022, 73 lenders had covered the full €15,000 MiiMOSA target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -1.0919,
+        48.5771
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Ouverture d’une épicerie vrac en circuit-court",
+      "url": "https://miimosa.com/projects/ouverture-d-une-epicerie-vrac-en-circuit-court",
+      "fact": "MiiMOSA marked the €15,000 loan funded on 26 June 2022. The 73 lenders financed part of an €80,000 plan. The published terms were 4.35% annual interest over 60 months.",
+      "location_note": "The pin marks Saint-Hilaire-du-Harcouët town hall. The organiser described the shop as being on the D976 at the entrance to town."
+    }
+  },
+  {
+    "id": "big-luck-marquette",
+    "village": "Marquette-lez-Lille",
+    "region": "Hauts-de-France",
+    "country": "France",
+    "location_precision": "town",
+    "category": "social-events",
+    "name": "Big Luck board-game restaurant and brewery",
+    "shape": "Town reference point at Marquette-lez-Lille town hall",
+    "detail": "La Luck and Brasserie du Goulot planned a board-game restaurant and microbrewery inside a former flour mill. Their rewards campaign raised €23,715 against a €30,000 target while the opening was delayed.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        3.0643,
+        50.6767
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Big Luck : microbrasserie, restaurant et jeux de société",
+      "url": "https://miimosa.com/projects/big-luck-microbrasserie-restaurant-et-jeux-de-societe",
+      "fact": "MiiMOSA recorded €23,715 from 106 contributors against a €30,000 target and marked the rewards campaign funded on 9 January 2024. The organisers offered beer from an early batch to bring in cash before opening.",
+      "location_note": "The pin marks Marquette-lez-Lille town hall. The campaign identifies one venue in the former Grands Moulins de Paris flour mill in the same commune."
+    }
+  },
+  {
+    "id": "conca-doru-grain-mill",
+    "village": "Patrimonio",
+    "region": "Corse",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Conca d’Oru heritage grain mill",
+    "shape": "Town reference point at Patrimonio town hall",
+    "detail": "Farmers in Patrimonio sought a stone mill to make flour from heritage grains. Their rewards campaign raised €12,128 against a €20,000 target, enough for the €12,000 mill stage.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        9.362,
+        42.6972
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Le blé en Conca d’Oru – le retour des variétés anciennes !",
+      "url": "https://miimosa.com/projects/le-ble-en-conca-d-oru-le-retour-des-varietes-anciennes",
+      "fact": "MiiMOSA recorded €12,128 from 115 contributors and marked the rewards campaign funded on 10 October 2026. Of the €20,000 target, the growers budgeted €12,000 for the mill, €5,000 for a grain sorter and €3,000 for a huller.",
+      "location_note": "The pin marks Patrimonio town hall as a reference for the growers’ village in the Conca d’Oru."
+    }
+  },
+  {
+    "id": "sainte-rose-wind-farm",
+    "village": "Sainte-Rose",
+    "region": "Guadeloupe",
+    "country": "France",
+    "location_precision": "town",
+    "category": "energy",
+    "name": "Sainte-Rose wind farm",
+    "shape": "Town reference point at Sainte-Rose town hall",
+    "detail": "Eight turbines at Bellevue and L’Espérance feed Guadeloupe’s electricity grid. A lending campaign for Sainte-Rose Energies reached its €500,000 target with 514 lenders.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -61.6984,
+        16.3332
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Parc éolien de Sainte-Rose, en Guadeloupe",
+      "url": "https://lendosphere.com/les-projets/parc-eolien-de-sainte-rose-en-guadeloupe",
+      "fact": "Lendosphere reports €500,000 raised from 514 lenders against a €500,000 target, after a first threshold of €250,000. Sainte-Rose Energies borrowed the money through five-year minibons.",
+      "location_note": "The pin marks Sainte-Rose town hall. The turbines stand at Bellevue and L’Espérance within the commune."
+    }
+  },
+  {
+    "id": "le-lorrain-maison-du-cacao",
+    "village": "Le Lorrain",
+    "region": "Martinique",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Maison du Cacao de Martinique",
+    "shape": "Town reference point at Le Lorrain town hall",
+    "detail": "VALCACO set out to turn a former sugar works in Le Lorrain into a centre for cocoa growers and visitors. Its rewards campaign raised €9,030 from 58 contributors against an initial €15,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -61.0556,
+        14.8327
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Maison du Cacao de Martinique",
+      "url": "https://miimosa.com/projects/maison-du-cacao-de-martinique",
+      "fact": "MiiMOSA marked the rewards-based donation campaign funded on 31 December 2024 with €9,030 from 58 contributors. VALCACO set funding stages of €15,000, €30,000 and €50,000.",
+      "additional_title": "Martinique Tourism Authority – Maison du Cacao Martinique, VALCACO",
+      "additional_url": "https://www.martinique.org/fr/que-faire/culture-patrimoine/maison-du-cacao-martinique-valcaco",
+      "location_note": "The pin marks Le Lorrain town hall. VALCACO places the Maison du Cacao at a former sugar works in this commune, and the tourism authority lists it on Route de Macédoine."
+    }
+  },
+  {
+    "id": "saint-paul-cambaie-solar",
+    "village": "Saint-Paul",
+    "region": "La Réunion",
+    "country": "France",
+    "location_precision": "town",
+    "category": "energy",
+    "name": "Cambaie solar farm",
+    "shape": "Town reference point at Saint-Paul town hall",
+    "detail": "A former landfill in Saint-Paul became the Écocité Phaonce solar farm. A share issue reserved for La Réunion residents raised €210,100 from 23 investors against a €210,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        55.2696,
+        -21.0097
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Centrale solaire au sol de Cambaie à la Réunion",
+      "url": "https://lendosphere.com/les-projets/centrale-solaire-au-sol-de-cambaie-a-la-reunion",
+      "fact": "Lendosphere records €210,100 from 23 investors against a €210,000 target. Residents bought shares through a company that invested in the solar project company, Helio 974 Sol1.",
+      "additional_title": "Territoire de l’Ouest – Inauguration de la Centrale Photovoltaïque de l’Ecocité Phaonce",
+      "additional_url": "https://www.tco.re/presse/inauguration-de-la-centrale-photovoltaique-de-lecocite-phaonce",
+      "location_note": "The pin marks Saint-Paul town hall. The solar farm occupies the former Cambaie landfill within the commune."
+    }
+  },
+  {
+    "id": "macouria-miellerie",
+    "name": "La Miellerie de Macouria organic honey",
+    "village": "Macouria",
+    "region": "Guyane",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Macouria town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -52.4742,
+        5.0139
+      ]
+    },
+    "detail": "A family apiary sought support for its switch to organic honey production. Its rewards campaign raised €10,510 from 66 contributors.",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Préserver le plus pur des biotopes",
+      "url": "https://miimosa.com/projects/preserver-le-plus-pur-des-biotopes",
+      "fact": "After passing its €3,000 and €6,000 milestones, the apiary raised its target to €10,000. MiiMOSA marked the campaign funded on 24 September 2020 with €10,510 from 66 contributors.",
+      "location_note": "The pin marks Macouria town hall. The campaign identifies the honey business on Route de la Carapa in the same commune."
+    }
+  },
+  {
+    "id": "mamoudzou-yes-we-can-nette",
+    "name": "Yes We Can Nette community grocery",
+    "village": "Mamoudzou",
+    "region": "Mayotte",
+    "country": "France",
+    "category": "retail",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Mamoudzou town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        45.2324,
+        -12.7807
+      ]
+    },
+    "detail": "In Cavani, residents could exchange used drinks cans for a discount on groceries and basic supplies. A rewards campaign raised €5,040 to support the shop.",
+    "source_note": {
+      "publisher": "KissKissBankBank",
+      "title": "Mayotte plus propre – par et pour ses habitants !!!",
+      "url": "https://www.kisskissbankbank.com/fr/projects/mayotte-plus-propre-par-et-pour-ses-habitants",
+      "fact": "The rewards campaign closed successfully on 13 May 2016 with €5,040 from 58 contributions against a €5,000 target. The organisers budgeted €4,500 a year for food and essentials and €500 for a shared phone service.",
+      "location_note": "The pin marks Mamoudzou town hall. The organisers placed their grocery in the Cavani neighbourhood of Mamoudzou."
+    }
   }
 ]

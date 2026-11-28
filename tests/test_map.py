@@ -112,19 +112,28 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
 
 
 @pytest.mark.parametrize(
-    ("project_id", "town", "coordinates", "source_host", "funding_facts"),
+    ("project_id", "town", "region", "coordinates", "source_host", "funding_facts"),
     [
         (
             "selestat-centrales-villageoises",
             "Sélestat",
+            "Grand Est",
             [7.4541, 48.2592],
             "www.centralsace.centralesvillageoises.fr",
             ("€50", "€60,000", "€100,000", "€327,000"),
         ),
-        ("figeac-enr", "Béduer", [1.9487, 44.5813], "energie-partagee.org", ("€15,802", "€79,109")),
+        (
+            "figeac-enr",
+            "Béduer",
+            "Occitanie",
+            [1.9487, 44.5813],
+            "energie-partagee.org",
+            ("€15,802", "€79,109"),
+        ),
         (
             "beganne-begawatts",
             "Béganne",
+            "Bretagne",
             [-2.2394, 47.5957],
             "energie-partagee.org",
             ("€1.4 million", "€11,275,926"),
@@ -132,6 +141,7 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
         (
             "grand-gueret-solar",
             "Guéret",
+            "Nouvelle-Aquitaine",
             [1.8715, 46.1694],
             "lendosphere.com",
             ("€200,000", "5.5%"),
@@ -139,6 +149,7 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
         (
             "hennebont-ping-center-solar",
             "Hennebont",
+            "Bretagne",
             [-3.2752, 47.806],
             "lendosphere.com",
             ("€75,000", "6.5%", "€7,450", "10 lenders", "28 November 2026"),
@@ -146,6 +157,7 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
         (
             "montbizot-agrimontbigaz",
             "Montbizot",
+            "Pays de la Loire",
             [0.1829, 48.1454],
             "lendosphere.com",
             ("€400,000", "7.5%"),
@@ -153,17 +165,121 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
         (
             "les-pressoirs-de-la-tille",
             "Til-Châtel",
+            "Bourgogne-Franche-Comté",
             [5.1752, 47.5156],
             "miimosa.com",
             ("€2,300", "€3,000", "€8,000"),
         ),
-        ("comme-trois-pommes", "Nouvoitou", [-1.5462, 48.042], "miimosa.com", ("€4,747", "€5,000")),
-        ("la-base-puymeras", "Puyméras", [5.1282, 44.2707], "miimosa.com", ("€6,625", "€6,500")),
+        (
+            "comme-trois-pommes",
+            "Nouvoitou",
+            "Bretagne",
+            [-1.5462, 48.042],
+            "miimosa.com",
+            ("€4,747", "€5,000"),
+        ),
+        (
+            "la-base-puymeras",
+            "Puyméras",
+            "Provence-Alpes-Côte d'Azur",
+            [5.1282, 44.2707],
+            "miimosa.com",
+            ("€6,625", "€6,500"),
+        ),
+        (
+            "montanges-farm-creamery",
+            "Montanges",
+            "Auvergne-Rhône-Alpes",
+            [5.8011, 46.165],
+            "miimosa.com",
+            ("€8,450", "€9,000"),
+        ),
+        (
+            "bouglainval-le-juliette",
+            "Bouglainval",
+            "Centre-Val de Loire",
+            [1.5049, 48.5654],
+            "miimosa.com",
+            ("€30,000", "€90,000"),
+        ),
+        (
+            "etrechy-juine-et-renarde-solar",
+            "Étréchy",
+            "Île-de-France",
+            [2.1903, 48.4936],
+            "energie-partagee.org",
+            ("€157,795", "€4 million"),
+        ),
+        (
+            "laura-comptoir-antan",
+            "Saint-Hilaire-du-Harcouët",
+            "Normandie",
+            [-1.0919, 48.5771],
+            "miimosa.com",
+            ("€15,000", "€80,000"),
+        ),
+        (
+            "big-luck-marquette",
+            "Marquette-lez-Lille",
+            "Hauts-de-France",
+            [3.0643, 50.6767],
+            "miimosa.com",
+            ("€23,715", "€30,000"),
+        ),
+        (
+            "conca-doru-grain-mill",
+            "Patrimonio",
+            "Corse",
+            [9.362, 42.6972],
+            "miimosa.com",
+            ("€12,128", "€20,000"),
+        ),
+        (
+            "sainte-rose-wind-farm",
+            "Sainte-Rose",
+            "Guadeloupe",
+            [-61.6984, 16.3332],
+            "lendosphere.com",
+            ("€500,000", "€250,000"),
+        ),
+        (
+            "le-lorrain-maison-du-cacao",
+            "Le Lorrain",
+            "Martinique",
+            [-61.0556, 14.8327],
+            "miimosa.com",
+            ("€9,030", "€15,000"),
+        ),
+        (
+            "saint-paul-cambaie-solar",
+            "Saint-Paul",
+            "La Réunion",
+            [55.2696, -21.0097],
+            "lendosphere.com",
+            ("€210,100", "€210,000"),
+        ),
+        (
+            "macouria-miellerie",
+            "Macouria",
+            "Guyane",
+            [-52.4742, 5.0139],
+            "miimosa.com",
+            ("€10,510", "€10,000"),
+        ),
+        (
+            "mamoudzou-yes-we-can-nette",
+            "Mamoudzou",
+            "Mayotte",
+            [45.2324, -12.7807],
+            "www.kisskissbankbank.com",
+            ("€5,040", "€5,000"),
+        ),
     ],
 )
 def test_french_documented_projects_cite_funding_and_use_town_hall_pins(
     project_id: str,
     town: str,
+    region: str,
     coordinates: list[float],
     source_host: str,
     funding_facts: tuple[str, ...],
@@ -172,7 +288,7 @@ def test_french_documented_projects_cite_funding_and_use_town_hall_pins(
     projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}
     project = projects[project_id]
     assert project["source"] == "public_reference" and "offer_version" not in project
-    assert (project["village"], project["country"]) == (town, "France")
+    assert (project["village"], project["region"], project["country"]) == (town, region, "France")
     assert project["location_precision"] == "town"
     assert project["geometry"] == {"type": "Point", "coordinates": coordinates}
     source = project["source_note"]
