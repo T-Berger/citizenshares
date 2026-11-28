@@ -8,6 +8,8 @@ from werkzeug.exceptions import MethodNotAllowed, NotFound, RequestEntityTooLarg
 from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
+from . import charity
+from .accounts import account_database
 from .offer_repository import TEXT_FIELDS, OfferConflictError, OfferRepository
 from .practice_desk import handle_desk
 from .responses import json_response, page_response
@@ -101,6 +103,31 @@ def handle_organizer(
     path = request.path
     if path == "/admin/practice" or path.startswith("/admin/practice/"):
         return handle_desk(request, repository, assets, csrf_valid=valid_submission(request))
+    if match := re.fullmatch(r"/admin/projects/([\w-]+)/donations", path):
+        if request.method != "PUT":
+            raise MethodNotAllowed(valid_methods=["PUT"])
+        if not valid_submission(request):
+            return json_response({"error": "Reopen the organizer form and try again."}, 403)
+        if request.mimetype != "application/json":
+            return json_response({"error": "Send the donation setting as JSON."}, 415)
+        request.max_content_length = 1024
+        try:
+            data = request.get_json(silent=True)
+        except RequestEntityTooLarge:
+            return json_response({"error": "Donation setting is too large."}, 413)
+        if (
+            not isinstance(data, dict)
+            or set(data) != {"active"}
+            or type(data["active"]) is not bool
+        ):
+            return json_response({"error": "Set active to true or false."}, 400)
+        project = repository.project_detail(match[1])
+        if project is None or project.get("source") == "public_reference":
+            return json_response({"error": "Choose a village project with a practice appeal."}, 404)
+        with account_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            charity.set_appeal_active(db, project, data["active"])
+        return json_response({"active": data["active"]})
     if path == "/admin/offers":
         if request.method != "POST":
             raise MethodNotAllowed(valid_methods=["POST"])
@@ -130,7 +157,21 @@ def handle_organizer(
     if path == "/admin/offers/context":
         token = csrf_token(request)
         projects = [{"id": p["id"], "name": p["name"]} for p in repository.eligible_projects()]
-        response = json_response({"projects": projects, "csrf_token": token})
+        with account_database() as db:
+            active_ids = charity.active_project_ids(db)
+        donation_projects = [
+            {"id": p["id"], "name": p["name"], "active": p["id"] in active_ids}
+            for p in repository.projects()
+            if p.get("source") != "public_reference"
+        ]
+        response = json_response(
+            {
+                "projects": projects,
+                "donation_projects": donation_projects,
+                "donations_paused": charity.appeals_paused(),
+                "csrf_token": token,
+            }
+        )
         response.set_cookie(
             COOKIE_NAME,
             token,

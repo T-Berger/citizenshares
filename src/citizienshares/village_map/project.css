@@ -71,6 +71,7 @@
 .project-actions > .primary-action { border-color: var(--lime, #e9f27a); background: var(--lime, #e9f27a); color: var(--pine); }
 .project-actions a:hover, .project-actions button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .project-actions :focus-visible { outline-color: white; }
+#donations-off { color: #d7e6d9; font-size: .875rem; }
 #save-status:not(:empty) { margin-top: 0.8rem; color: #e7f0e9; font-size: 0.9rem; }
 #page-status:not(:empty) { margin-block: 0.8rem; color: var(--muted); }
 

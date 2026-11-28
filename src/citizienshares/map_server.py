@@ -21,7 +21,7 @@ from citizienshares.charity_web import handle_charity
 from citizienshares.donations import donation_page, handle_test_checkout
 from citizienshares.guide import handle_guide
 from citizienshares.offer_demo import handle_offer_demo
-from citizienshares.offer_repository import OfferRepository
+from citizienshares.offer_repository import OfferRepository, Record
 from citizienshares.organizer import handle_organizer
 from citizienshares.responses import json_response, page_response
 from citizienshares.waitlist import handle_waitlist
@@ -33,6 +33,18 @@ PACKAGE = Path(__file__).resolve().parent
 MAP_ASSETS = PACKAGE / "village_map"
 OFFER_API = re.compile(r"/api/v1/projects/([^/]+)/offer(?:/versions/([1-9][0-9]*))?")
 OFFER_PAGE = re.compile(r"/projects/([^/]+)/offer")
+
+
+def _add_appeal_links(projects: list[Record]) -> None:
+    active = charity.DEFAULT_ACTIVE_PROJECTS
+    # A first-time directory visitor can browse before anyone creates a local ledger.
+    if account_database_path().exists():
+        with account_database() as db:
+            active = frozenset(charity.active_project_ids(db))
+    for project in projects:
+        if project.get("source") != "public_reference":
+            if link := charity.appeal_link(project["id"], active):
+                project["appeal"] = link
 
 
 def offer_repository() -> OfferRepository:
@@ -108,7 +120,7 @@ def create_app(
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["X-Content-Type-Options"] = "nosniff"
             return response
-        gift = handle_charity(request)
+        gift = handle_charity(request, repository)
         if gift is not None:
             return gift
         guide = handle_guide(request, repository, local_preview=local_preview)
@@ -157,16 +169,13 @@ def create_app(
                 project["category_label"] = labels[project["category"]]
                 if "profile" not in project:
                     project["profile"] = profiles[project_id]
+                _add_appeal_links([project])
                 return json_response(project)
         if path == "/healthz":
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":
             projects = repository.projects()
-            for entry in projects:
-                if entry.get("source") != "public_reference" and (
-                    appeal := charity.appeal_link(entry["id"])
-                ):
-                    entry["appeal"] = appeal
+            _add_appeal_links(projects)
             return json_response(projects)
         if path == "/api/v1/offers":
             return json_response(repository.current_offers())

@@ -8,6 +8,11 @@
 .organizer-intro h1 { font-size: clamp(2.55rem, 5vw, 4.7rem); letter-spacing: -0.06em; }
 .organizer-intro > p:last-child { max-width: 62ch; margin-top: 0.9rem; color: var(--muted); line-height: 1.6; }
 .organizer-label { margin-bottom: 0.55rem; color: var(--pine); font-size: 0.9rem; font-weight: 650; }
+.organizer-tools { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1rem; }
+#project-donations { margin-top: 1.2rem; }
+#donation-settings, #donation-state:not(:empty), #donation-error:not(:empty), #donations-paused { margin-top: 1rem; }
+#donation-project-link { margin-inline-start: 0.75rem; }
+#donation-error { color: var(--route); }
 
 .admin-page .organizer-card {
   min-width: 0;

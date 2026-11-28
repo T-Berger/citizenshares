@@ -402,6 +402,22 @@
   font-size: .88rem;
   font-weight: 640;
 }
+.card-links .donate-action, .popup-project-links .donate-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .4rem 1rem;
+  border-radius: 2rem;
+  background: var(--catalog-green);
+  color: white;
+  font-weight: 650;
+  text-decoration: none;
+}
+.card-links .donate-action:hover, .popup-project-links .donate-action:hover {
+  background: var(--pine);
+  text-decoration: underline;
+}
+.donations-off { align-self: center; color: var(--catalog-subtle); font-size: .8rem; }
 .card-photo { display: none; }
 @container (max-width: 25rem) {
   .card-header { grid-template-areas: "symbol meta save" "title title title" "place place place"; align-items: center; }

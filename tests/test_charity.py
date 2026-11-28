@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pytest
 from werkzeug.test import Client
+from werkzeug.wrappers import Response
 
 from citizienshares import charity
+from citizienshares.accounts import account_database
 from citizienshares.map_server import create_app
 
 PROJECT = "mill-roof"
@@ -159,7 +161,6 @@ def test_public_appeal_and_private_rehearsal(
     page = client.get(f"/projects/{PROJECT}/appeal").get_data(as_text=True)
     assert "Feldheim Neighbour Aid Association" in page and "€1,000.00" in page and "€0.10" in page
     assert client.get("/projects/village-grocery/appeal").status_code == 404
-    assert charity.appeal_link("village-grocery") is None
     assert client.get(API).get_json()["statement"]["gross_minor"] == 0
     body = {"key": KEY}
     assert client.get(API + "/pay").status_code == 405
@@ -204,7 +205,7 @@ def test_unpublished_appeal_preserves_gift_records(
     monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
     client = Client(create_app())
     links = {p["id"]: p["appeal"] for p in client.get("/projects.json").get_json() if "appeal" in p}
-    assert links == {PROJECT: charity.appeal_link(PROJECT)}
+    assert set(links) == {PROJECT}
     assert client.get(links[PROJECT]["href"]).status_code == 200
     client.post(API + "/checkout", json={"key": KEY}, headers=HEADERS)
     assert (
@@ -213,7 +214,6 @@ def test_unpublished_appeal_preserves_gift_records(
     )
     monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
     assert all("appeal" not in p for p in client.get("/projects.json").get_json())
-    assert charity.appeal_link(PROJECT) is None
     assert client.get("/projects/mill-roof/appeal").status_code == 404
     assert (
         client.post(API + "/checkout", json={"key": KEY + "X"}, headers=HEADERS).status_code == 404
@@ -224,6 +224,66 @@ def test_unpublished_appeal_preserves_gift_records(
         ]
         == "paid"
     )
+
+
+def test_switching_an_appeal_keeps_its_gifts_and_recipient_separate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("CITIZENSHARES_DB_PATH", raising=False)
+    client = Client(create_app())
+    path = "/api/v1/projects/village-grocery"
+    project = client.get(path).get_json()
+    appeal = path + "/appeal"
+
+    def gift(action: str, key: str) -> Response:
+        return client.post(appeal + "/" + action, json={"key": key}, headers=HEADERS)
+
+    with account_database() as conn:
+        charity.set_appeal_active(conn, project, True)
+    assert client.get(path).get_json()["appeal"]["href"] == "/projects/village-grocery/appeal"
+    recipient = client.get(appeal).get_json()["recipient"]
+    assert project["name"] in recipient
+    assert gift("checkout", KEY).get_json()["gift"]["recipient"] == recipient
+    paid = gift("pay", KEY).get_json()["gift"]
+    assert paid["status"] == "paid" and paid["project_id"] == project["id"]
+    assert client.get(API).get_json()["statement"]["gift_count"] == 0
+    assert client.post(API + "/receipt", json={"key": KEY}, headers=HEADERS).status_code == 400
+
+    assert gift("checkout", KEY + "B").get_json()["gift"]["status"] == "open"
+    with account_database() as conn:
+        charity.set_appeal_active(conn, project, False)
+    assert "appeal" not in client.get(path).get_json()
+    assert client.get(appeal).status_code == 404
+    assert gift("checkout", KEY + "C").status_code == 404
+    assert gift("pay", KEY + "B").status_code == 404
+    assert gift("receipt", KEY).get_json()["gift"] == paid
+    assert gift("abandon", KEY + "B").get_json()["gift"]["status"] == "abandoned"
+
+    with account_database() as conn:
+        charity.set_appeal_active(conn, project, True)
+        charity.set_appeal_active(conn, project, True)
+    reopened = client.get(appeal).get_json()
+    assert reopened["practice_checkout_enabled"] and reopened["recipient"] == recipient
+    assert reopened["statement"]["gift_count"] == 1
+    assert gift("receipt", KEY).get_json()["gift"] == paid
+
+
+def test_existing_ledger_keeps_recipient_capabilities_and_gift_history_on_upgrade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    with account_database() as conn:
+        charity.checkout(conn, PROJECT, KEY)
+        paid = charity.simulate_checkout(conn, PROJECT, KEY, "paid")
+        charity.set_readiness(conn, PROJECT, {"payments_enabled": False})
+        conn.execute("DROP TABLE charity_appeals")
+        conn.execute("PRAGMA user_version = 10")
+    with account_database() as conn:
+        assert charity.active_project_ids(conn) == {PROJECT}
+        assert not charity.readiness(conn, PROJECT)["practice_checkout_enabled"]
+        assert charity.gift_receipt(conn, PROJECT, KEY) == paid
+        assert charity.statement(conn, PROJECT)["gross_minor"] == 500
 
 
 def test_missing_profile_disables_checkouts_until_all_evidence_is_present(

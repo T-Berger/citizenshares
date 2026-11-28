@@ -11,9 +11,12 @@ from werkzeug.wrappers import Request, Response
 
 from . import charity
 from .accounts import account_database
+from .offer_repository import OfferRepository
 from .responses import LAYOUT, json_response, page_response
 
-ROUTE = re.compile(r"(/api/v1)?/projects/([a-z0-9-]+)/appeal(?:/(checkout|receipt|pay|abandon))?")
+ROUTE = re.compile(
+    r"(/api/v1)?/projects/([a-zA-Z0-9_-]+)/appeal(?:/(checkout|receipt|pay|abandon))?"
+)
 STATEMENT_ROWS = (
     ("gross_minor", "Confirmed gifts"),
     ("pending_refund_minor", "Pending refunds"),
@@ -31,11 +34,19 @@ def _euro(minor: int) -> str:
     return f"{'−' if minor < 0 else ''}€{euros:,}.{cents:02d}"
 
 
-def _handle(request: Request, project: str, api: bool, action: str | None) -> Response:
-    if project not in charity.APPEALS or (action and not api):
-        return json_response({"error": "This project has no such appeal resource."}, 404)
-    if not charity.appeal_link(project) and action not in {"receipt", "abandon"}:
-        return json_response({"error": "This project has no such appeal resource."}, 404)
+def _missing() -> Response:
+    return json_response({"error": "This project has no such appeal resource."}, 404)
+
+
+def _handle(
+    request: Request, repository: OfferRepository, project: str, api: bool, action: str | None
+) -> Response:
+    if action and not api:
+        return _missing()
+    if action not in {"receipt", "abandon"}:
+        entry = repository.project_detail(project)
+        if entry is None or entry.get("source") == "public_reference":
+            return _missing()
     allowed = ("POST",) if action else ("GET", "HEAD")
     if request.method not in allowed:
         response = json_response({"error": "Method not allowed."}, 405)
@@ -44,9 +55,11 @@ def _handle(request: Request, project: str, api: bool, action: str | None) -> Re
     if not action:
         with account_database() as db:
             db.execute("BEGIN")
+            if not charity.is_published(db, project):
+                return _missing()
+            appeal = charity.appeal_terms(db, project)
             enabled = charity.readiness(db, project)["practice_checkout_enabled"]
             statement = charity.statement(db, project)
-        appeal = charity.APPEALS[project]
         if api:
             return json_response(
                 {
@@ -66,6 +79,7 @@ def _handle(request: Request, project: str, api: bool, action: str | None) -> Re
         terms = {k: escape(str(v)) for k, v in appeal.items()}
         terms.update(
             project_url=f"/projects/{project}",
+            country=terms["country"] or "the project's village",
             target=_euro(int(appeal["target_minor"])),
             gift_amount=_euro(charity.GIFT_MINOR),
             fee=_euro(charity.FEE_MINOR),
@@ -109,6 +123,8 @@ def _handle(request: Request, project: str, api: bool, action: str | None) -> Re
         return json_response({"error": "Supply only your practice checkout key."}, 400)
     with account_database() as db:
         db.execute("BEGIN" if action == "receipt" else "BEGIN IMMEDIATE")
+        if action in {"checkout", "pay"} and not charity.is_published(db, project):
+            return _missing()
         if action == "checkout":
             gift = charity.checkout(db, project, data["key"])
         elif action == "receipt":
@@ -120,12 +136,12 @@ def _handle(request: Request, project: str, api: bool, action: str | None) -> Re
         return json_response({"gift": gift, "statement": charity.statement(db, project)})
 
 
-def handle_charity(request: Request) -> Response | None:
+def handle_charity(request: Request, repository: OfferRepository) -> Response | None:
     match = ROUTE.fullmatch(request.path)
     if not match:
         return None
     try:
-        response = _handle(request, match[2], bool(match[1]), match[3])
+        response = _handle(request, repository, match[2], bool(match[1]), match[3])
     except charity.UnverifiedPayment as exc:
         response = json_response({"error": str(exc)}, 503)
     except ValueError as exc:

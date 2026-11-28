@@ -11,6 +11,7 @@ import httpx
 from werkzeug.wrappers import Request, Response
 
 from citizienshares import charity
+from citizienshares.accounts import account_database
 from citizienshares.responses import LAYOUT, json_response, page_response
 from citizienshares.sandbox import create_test_link
 
@@ -19,11 +20,14 @@ CHECKOUT_PATH = "/api/v1/donations/checkout"
 
 def donation_page(file: Path) -> Response:
     practice = ""
-    if link := charity.appeal_link("mill-roof"):
-        template = Template((LAYOUT / "donation-practice.html").read_text(encoding="utf-8"))
-        practice = template.substitute(
-            href=escape(link["href"]), recipient=escape(charity.APPEALS["mill-roof"]["recipient"])
-        )
+    with account_database() as db:
+        db.execute("BEGIN")
+        if link := charity.appeal_link("mill-roof", charity.active_project_ids(db)):
+            terms = charity.appeal_terms(db, "mill-roof")
+            template = Template((LAYOUT / "donation-practice.html").read_text(encoding="utf-8"))
+            practice = template.substitute(
+                href=escape(link["href"]), recipient=escape(terms["recipient"])
+            )
     page = page_response(file)
     page.set_data(page.get_data(as_text=True).replace("<!-- practice-appeal -->", practice))
     return page

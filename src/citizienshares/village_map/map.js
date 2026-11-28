@@ -168,12 +168,9 @@ function createFundingPanel(project) {
       return;
     }
     if (!investment && project.appeal) {
-      const link = makeNode("a", "popup-practice", project.appeal.label);
-      link.href = project.appeal.href;
       details.replaceChildren(
-        makeNode("strong", "funding-description-title", "Separate charity appeal"),
-        makeNode("p", "", "Read how the energy assistance fund would use a gift and try its practice checkout."),
-        link,
+        makeNode("strong", "funding-description-title", "Practice donation"),
+        makeNode("p", "", "Choose Donate to read the appeal and try a €5 gift. No money changes hands.")
       );
       return;
     }
@@ -183,7 +180,7 @@ function createFundingPanel(project) {
         ? "If eligible, residents could review a share offer and subscribe through an authorised crowdfunding partner and its approved payment provider."
         : "For a separate local cause, a registered charity could run its own appeal through an approved provider. Donors would receive no shares or financial return."),
       makeNode("p", "funding-disclaimer", investment
-        ? "Concept only · no offer or payment is available here."
+        ? "Concept only · no share offer is available here."
         : "Concept only · no donation or payment is available here.")
     );
   };
@@ -232,8 +229,17 @@ function addProjectLinks(container, project, cardFacts) {
       addCardFact(cardFacts, "Source", source);
       cardFacts.hidden = false;
     }
+    return;
   }
-  if (!reference && project.offer_version) {
+  if (project.appeal) {
+    const donate = makeNode("a", "offer-link donate-action", "Donate");
+    donate.href = project.appeal.href;
+    donate.setAttribute("aria-label", "Donate in practice for " + project.name);
+    container.prepend(donate);
+  } else {
+    container.append(makeNode("span", "donations-off", "Donations off"));
+  }
+  if (project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
     offerLink.href = path + "/offer?version=" + project.offer_version;
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);

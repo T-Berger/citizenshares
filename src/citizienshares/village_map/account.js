@@ -300,20 +300,43 @@ async function loadReceipts(generation) {
   }
 }
 
+function publishedProjectRow(project, paused) {
+  const row = document.createElement("li");
+  const details = document.createElement("div");
+  const link = document.createElement("a");
+  link.href = "/projects/" + encodeURIComponent(project.id);
+  link.textContent = project.name;
+  const state = document.createElement("small");
+  state.setAttribute("role", "status");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "text-action";
+
+  function showSetting(active, sitePaused) {
+    project.donations_active = active;
+    state.textContent = active ? "€5 practice donations on" : "Practice donations off";
+    if (active && sitePaused) state.textContent += " · Checkout paused sitewide";
+    toggle.textContent = active ? "Deactivate donations" : "Activate donations";
+    toggle.setAttribute("aria-label", toggle.textContent + " for " + project.name);
+  }
+  showSetting(project.donations_active, paused);
+  toggle.addEventListener("click", () => run(toggle, async () => {
+    const result = await accountRequest("/projects/" + encodeURIComponent(project.id) + "/donations",
+      "PUT", { active: !project.donations_active });
+    if (row.isConnected) showSetting(result.active, result.paused);
+  }));
+  details.append(link, state);
+  row.append(details, toggle);
+  return row;
+}
+
 async function loadPublishedProjects(generation) {
   const status = get("published-status");
   status.textContent = "Loading your proposals…";
   try {
     const result = await accountRequest("/projects");
     if (generation !== accountGeneration) return;
-    const links = result.projects.map(project => {
-      const row = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = "/projects/" + encodeURIComponent(project.id);
-      link.textContent = project.name;
-      row.append(link);
-      return row;
-    });
+    const links = result.projects.map(project => publishedProjectRow(project, result.donations_paused));
     get("published-list").replaceChildren(...links);
     status.textContent = links.length ? "" : "You haven’t published a project yet.";
   } catch {
