@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/project.css">
   <script src="/vendor/leaflet.js" defer></script>
   <script src="/practice-reporting.js" defer></script>
+  <script src="/trial-contributions.js" defer></script>
   <script src="/project.js" defer></script>
   <script src="/community.js" type="module"></script>
 </head>
@@ -109,6 +110,7 @@
               <h5 class="demand-outcome"></h5>
               <p class="demand-reason"></p>
               <p class="demand-next"></p>
+              <a class="demand-contributions" href="#trial-contributions" hidden>View trial contributions</a>
             </div>
             <form class="demand-form demand-decision" hidden>
               <label>Decision<select name="outcome" required>
@@ -125,6 +127,51 @@
           <p class="demand-status" role="status"></p>
           <button class="demand-retry" type="button" hidden>Refresh demand check</button>
         </article></li>
+      </template>
+    </section>
+    <section id="trial-contributions" class="project-story" aria-labelledby="trial-title" hidden>
+      <h2 id="trial-title" tabindex="-1">Trial contributions</h2>
+      <p id="trial-empty" hidden>No contributions have been requested yet.</p>
+      <details id="trial-create" hidden>
+        <summary>Request a contribution</summary>
+        <form id="trial-create-form" class="trial-form">
+          <label>Contribution type<select name="kind" required>
+            <option value="">Choose a type</option>
+            <option value="time">Skilled time</option>
+            <option value="equipment">Equipment loan</option>
+            <option value="materials">Materials</option>
+          </select></label>
+          <label>Request title<input name="title" maxlength="120" placeholder="Chairs for Saturday" required></label>
+          <div class="trial-quantities">
+            <label>Quantity needed<input name="target" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="20" required></label>
+            <label>Unit<input name="unit" maxlength="40" placeholder="chairs" required></label>
+          </div>
+          <button type="submit">Publish request</button>
+        </form>
+      </details>
+      <div id="trial-requests"></div>
+      <p><a id="trial-login" hidden>Sign in to pledge</a></p>
+      <p id="trial-status" role="status"></p>
+      <button id="trial-retry" type="button" hidden>Refresh contributions</button>
+      <template id="trial-request">
+        <article class="trial-request">
+          <h3 tabindex="-1"></h3>
+          <p class="trial-type"></p>
+          <dl class="trial-totals"></dl>
+          <p class="trial-mine" hidden></p>
+          <form class="trial-pledge trial-form" hidden>
+            <label><span></span><input name="quantity" type="number" inputmode="decimal" step="0.01" required></label>
+            <div class="trial-actions">
+              <button type="submit">Save pledge</button>
+              <button type="button" class="trial-withdraw" hidden>Withdraw remaining pledge</button>
+            </div>
+          </form>
+          <details class="trial-manage" hidden>
+            <summary>Manage pledges</summary>
+            <div class="trial-pledges"></div>
+          </details>
+          <p class="trial-feedback" role="status"></p>
+        </article>
       </template>
     </section>
     <section id="community-support" class="project-story" aria-labelledby="community-title" hidden>

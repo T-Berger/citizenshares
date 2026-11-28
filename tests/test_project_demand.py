@@ -246,4 +246,40 @@ def test_existing_suggestion_and_reply_survive_the_demand_check_migration(
         demand(cafe.author.put(cafe.demand + "/interest", json={}, headers=HEADERS))["count"] == 1
     )
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (9,)
+        assert db.execute("PRAGMA user_version").fetchone() == (10,)
+
+
+def test_contribution_migration_preserves_demand_decision_and_participant(
+    cafe: Suggestion, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert cafe.owner.put(cafe.demand, json=QUESTION, headers=HEADERS).status_code == 200
+    assert cafe.author.put(cafe.demand + "/interest", json={}, headers=HEADERS).status_code == 200
+    monkeypatch.setattr("citizienshares.accounts.time.time", lambda: CLOSE)
+    decision = DECISION | {"reason": "One resident offered to visit."}
+    assert (
+        cafe.owner.put(cafe.demand + "/decision", json=decision, headers=HEADERS).status_code == 200
+    )
+    before = demand(cafe.author.get(cafe.listing))
+    path = tmp_path / "accounts.sqlite3"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TABLE contribution_pledges")
+        db.execute("DROP TABLE contribution_requests")
+        db.execute("PRAGMA user_version = 9")
+
+    contributions = cafe.listing.removesuffix("/suggestions") + "/contributions"
+    guest = Client(create_app())
+    assert guest.get(contributions).get_json()["requests"] == []
+    request = {
+        "request_id": str(uuid4()),
+        "title": "Arrange tables",
+        "kind": "time",
+        "target": "1.5",
+        "unit": "hours",
+    }
+    assert cafe.owner.post(contributions, json=request, headers=HEADERS).status_code == 200
+    assert demand(cafe.author.get(cafe.listing)) == before
+    assert before["my_interest"] is True and before["count"] == 1
+    assert (
+        guest.get(cafe.listing).get_json()["suggestions"][0]["demand"]["decision"]
+        == before["decision"]
+    )

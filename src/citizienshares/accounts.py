@@ -20,6 +20,7 @@ from werkzeug.wrappers import Request, Response
 from . import (
     charity,
     community,
+    contributions,
     cooperatives,
     demand_checks,
     participation,
@@ -128,6 +129,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
         if version < 9:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + demand_checks.SCHEMA + "PRAGMA user_version = 9; COMMIT;"
+            )
+        if version < 10:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + contributions.SCHEMA + "PRAGMA user_version = 10; COMMIT;"
             )
         with db:
             yield db
@@ -348,6 +353,7 @@ def handle_accounts(
     community_route = community.ROUTE.fullmatch(action)
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
+    contribution_route = contributions.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
@@ -359,6 +365,8 @@ def handle_accounts(
         allowed = cooperatives.methods(cooperative_route)
     elif suggestion_route:
         allowed = project_suggestions.methods(suggestion_route)
+    elif contribution_route:
+        allowed = ("PUT",) if contribution_route[2] else ("GET", "HEAD", "POST")
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -426,6 +434,7 @@ def handle_accounts(
             elif (
                 cooperative_route
                 or suggestion_route
+                or contribution_route
                 or action in {"practice-settlement", "holdings"}
             ):
                 db.execute("BEGIN")
@@ -445,7 +454,7 @@ def handle_accounts(
                 except ValueError as exc:
                     return _error(str(exc), 400)
                 return _json(payload, status)
-            if community_route or suggestion_route:
+            if community_route or suggestion_route or contribution_route:
                 user = _session(db, token_hash, now)
                 if (
                     not reading
@@ -453,19 +462,31 @@ def handle_accounts(
                     and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
-                if suggestion_route:
-                    project = repository.project_detail(suggestion_route[1])
+                resident_project_route = suggestion_route or contribution_route
+                if resident_project_route:
+                    project = repository.project_detail(resident_project_route[1])
                     if project is None or project.get("source") != "resident":
                         return _error("Resident project not found.", 404)
-                    payload, status = project_suggestions.handle(
-                        db,
-                        suggestion_route,
-                        request.method,
-                        project["submitted_by"],
-                        data,
-                        user,
-                        now,
-                    )
+                    if suggestion_route:
+                        payload, status = project_suggestions.handle(
+                            db,
+                            suggestion_route,
+                            request.method,
+                            project["submitted_by"],
+                            data,
+                            user,
+                            now,
+                        )
+                    else:
+                        assert contribution_route is not None
+                        payload, status = contributions.handle(
+                            db,
+                            contribution_route,
+                            request.method,
+                            project["submitted_by"],
+                            data,
+                            user,
+                        )
                 else:
                     assert community_route is not None
                     payload, status = community.handle(

@@ -207,6 +207,7 @@ function connectDemandCheck(item, suggestion, listing) {
         demandTime(result.published_at, check.time_zone);
       find("reason").textContent = result.reason;
       find("next").textContent = "Next action · " + result.next_action;
+      find("contributions").hidden = result.outcome === "pause" || get("trial-contributions").hidden;
     }
     if (!check.closed) {
       const remaining = Date.parse(check.deadline) - Date.parse(data.server_now);
@@ -393,6 +394,7 @@ function showProject(project) {
     if (project.source_note) showSource(project.source_note);
   }
   if (resident) {
+    window.showTrialContributions?.(projectId);
     get("project-author").textContent = "Proposed by " + project.submitted_by;
     get("project-author").hidden = false;
     get("conversation-retry").addEventListener("click", loadConversation);

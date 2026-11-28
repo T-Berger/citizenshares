@@ -6,9 +6,10 @@ The directory groups village infrastructure projects into seven categories. The 
 
 **Available in the app.** A resident suggests opening the village café on Saturdays and attaches the idea to the café’s project profile. The organizer asks “Would you visit on a Saturday morning?” and explains that interest from 12 neighbors by Friday would justify considering a trial. Residents can respond or withdraw, see the count, and return to the same conversation for the decision. If only eight people respond, the organizer can explain the shortfall and propose a market-day opening instead. Either outcome gives contributors an answer. [First-release tasks and acceptance scenario](specs/07-community-support.md#try-the-saturday-opening-pilot)
 
-| After the demand check | Proposed next step | What the community learns |
+**Organize the trial.** The organizer can post requests for setup hours, borrowed equipment and supplies on the project. Neighbors can revise their pledges, and the organizer records what each neighbor has provided. If 12 chairs are pledged and five have arrived for a 20-chair trial, seven are on the way and eight still need a supplier. [Try pledges and deliveries](specs/07-community-support.md#coordinate-trial-contributions)
+
+| After the trial | Proposed next step | What the community learns |
 | --- | --- | --- |
-| Organize the trial | Use existing volunteer places for setup shifts. Add requests with quantities for skilled hours, equipment loans and materials. Contributors can withdraw an offer and the coordinator records deliveries. | If 12 chairs are pledged and five arrive, the team knows to follow up on seven and find eight more for its 20-chair trial. |
 | Make a cooperative decision | If the trial leads to a proposal to buy an oven, bring it to a general assembly. First support cooperative-wide membership applications, board admission and dated exits. Use the membership record on the meeting’s eligibility date to run the ballot and record the result in the minutes. | Any resident can suggest the purchase. Under the café’s terms, two admitted members holding one and ten shares respectively each get one vote. |
 | Report what happened | Publish the trial’s planned and actual costs, how many people visited and what the organizer will try next. Share a summary from the private workspace back to the original public discussion. | Residents can compare expressions of interest with actual attendance. Members can check the spending against the approved budget. |
 

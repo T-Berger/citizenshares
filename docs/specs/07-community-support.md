@@ -26,7 +26,17 @@ A neighbor can suggest what a project should do, attend a meeting, volunteer or 
 
 A response is a nonbinding expression of interest. Removing the original idea also removes its project conversation, including the demand check and its decision.
 
-**Acceptance scenario.** Eleven fictional residents have expressed interest in a Saturday café trial. One more resident responds twice and the count reaches 12. They withdraw before the deadline and the count returns to 11. After closing, another response leaves the total at 11. A signed-out neighbor follows the original idea and reads why the organizer chose to try a smaller market-day opening. The demand check can finish here, without a payment or a member ballot. [Later work on pledges, member decisions and reporting](../platform-plan.md#village-crowdsourcing-pilot)
+**Acceptance scenario.** Eleven fictional residents have expressed interest in a Saturday café trial. One more resident responds twice and the count reaches 12. They withdraw before the deadline and the count returns to 11. After closing, another response leaves the total at 11. A signed-out neighbor follows the original idea and reads why the organizer chose to try a smaller market-day opening. The demand check can finish here, without a payment or a member ballot. [Trial roadmap](../platform-plan.md#village-crowdsourcing-pilot)
+
+## Coordinate trial contributions
+
+Open **Trial contributions** on a resident project. The resident who published the project can request time, equipment or materials. Give each request a target in a single unit, such as six hours of setup help, 20 folding chairs or three kilograms of coffee.
+
+1. A signed-in neighbor opens the chair request and pledges 12 chairs. The public totals show 12 promised and eight more to find. The neighbor can later change their total or withdraw the outstanding part.
+2. When five chairs arrive, the organizer finds that neighbor’s pledge and records five received. Seven chairs are still expected from that neighbor and eight still need a supplier. Enter the total received to date for that pledge. If three more chairs arrive later, enter eight. For a time request, record the hours actually worked.
+3. If only five arrived and the neighbor can no longer bring the other seven, they can withdraw the remainder. The five delivered chairs stay in the count, and the project now needs offers for 15 more.
+
+Guests can follow the totals. Each contributor can see their own pledge, and the project organizer can see the contributor list to record individual deliveries.
 
 ## Try the local community desk
 

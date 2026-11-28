@@ -50,6 +50,7 @@ function setFormMode(create) {
   else if (returnPage === "/cooperatives") purpose = "open your cooperative workspace.";
   else if (returnPage?.includes("#suggestion-")) purpose = "respond to the project's demand check.";
   else if (returnPage?.endsWith("#community-support")) purpose = "participate in this project's community activities.";
+  else if (returnPage?.endsWith("#trial-contributions")) purpose = "pledge time, equipment or materials for the trial.";
   else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
   else if (returnPage?.includes("/offer/provider?")) purpose = "return to your selected quantity and confirm a practice investment.";
   else if (returnPage) purpose = "return to the offer and choose a practice investment.";
@@ -460,6 +461,8 @@ async function load() {
       returnPage = "/cooperatives";
     } else if (params.get("next") === "community" && projects.has(params.get("project_id"))) {
       returnPage = "/projects/" + encodeURIComponent(params.get("project_id")) + "#community-support";
+    } else if (params.get("next") === "contributions" && projects.has(params.get("project_id"))) {
+      returnPage = "/projects/" + encodeURIComponent(params.get("project_id")) + "#trial-contributions";
     } else if (params.get("next") === "demand" && projects.has(params.get("project_id")) &&
                /^[1-9]\d{0,18}$/.test(params.get("idea") || "")) {
       returnPage = "/projects/" + encodeURIComponent(params.get("project_id")) + "#suggestion-" + params.get("idea");

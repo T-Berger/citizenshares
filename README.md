@@ -53,7 +53,7 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
-**Café crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? On a resident project, the organizer can open a demand check beneath a suggestion. Neighbors can register or withdraw interest until the deadline. Everyone can see the total and read the organizer’s decision, reason and next step when published. Equipment pledges and trial reports are planned. [Try the café pilot](docs/specs/07-community-support.md#try-the-saturday-opening-pilot)
+**Café crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? On a resident project, the organizer can open a demand check beneath a suggestion. Neighbors can register or withdraw interest until the deadline. Everyone can see the total and read the organizer’s decision, reason and next step when published. The organizer can also request time, equipment or materials for the trial. Neighbors pledge quantities, and the organizer records deliveries or hours completed. Each request shows how much has arrived, how much is still promised and how much needs a volunteer or supplier. Trial reports are planned. [Try the café pilot](docs/specs/07-community-support.md#try-the-saturday-opening-pilot)
 
 **Investment roadmap.** The solar pilot follows a resident from finding an offer through receiving a shareholder report. [Specs and tasks](docs/specs/README.md)
 
