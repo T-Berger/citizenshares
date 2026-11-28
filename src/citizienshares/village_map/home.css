@@ -328,7 +328,7 @@
 .home-map-section #reset-view { min-height: 2.45rem; }
 
 .how-it-works { margin-top: clamp(2.65rem, 5vw, 4.5rem); padding-top: 1.6rem; border-top: 1px solid var(--catalog-border); }
-.how-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 3rem); margin-top: 1.1rem; }
+.how-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: clamp(1rem, 3vw, 3rem); margin-top: 1.1rem; }
 .how-links h3 { color: var(--catalog-green); font-size: 1.05rem; }
 .how-links p { max-width: 42ch; margin: 0.4rem 0; color: var(--catalog-subtle); font-size: 0.9rem; line-height: 1.5; }
 .how-links a { display: inline-block; margin-inline-end: 1rem; padding-block: 0.4rem; font-size: 0.88rem; font-weight: 650; }
@@ -430,7 +430,7 @@
 .project-pin svg { width: 1rem; height: 1rem; }
 .project-pin .offer-pin {
   min-width: 2.75rem; padding-inline: .53rem; border-color: #1f4e38; border-radius: .75rem .75rem .75rem .15rem;
-  background: #edf5ba; color: #173d2b; font: 750 .85rem/1 system-ui, sans-serif; white-space: nowrap;
+  background: #edf5ba; color: #173d2b; font: 750 .75rem/1 system-ui, sans-serif; white-space: nowrap;
 }
 .project-pin:is(.selected-pin, .highlighted-pin, :focus-visible) .pin-content {
   background: #183f2e; color: white; outline: 3px solid #f8d26f; outline-offset: 1px;

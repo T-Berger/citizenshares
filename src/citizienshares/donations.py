@@ -1,0 +1,50 @@
+"""Create one fixed, fictional Mollie test donation from the website."""
+
+from __future__ import annotations
+
+import os
+
+import httpx
+from werkzeug.wrappers import Request, Response
+
+from citizienshares.responses import json_response
+from citizienshares.sandbox import create_test_link
+
+CHECKOUT_PATH = "/api/v1/donations/checkout"
+
+
+def _private_response(data: object, status: int) -> Response:
+    response = json_response(data, status=status)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def handle_test_checkout(request: Request) -> Response | None:
+    if request.path != CHECKOUT_PATH:
+        return None
+    if request.method != "POST":
+        response = _private_response({"error": "Method not allowed."}, status=405)
+        response.headers["Allow"] = "POST"
+        return response
+    if request.headers.get("X-CSRF-Protection") != "1":
+        return _private_response({"error": "Reload the page and try again."}, status=403)
+
+    api_key = os.environ.get("MOLLIE_TEST_API_KEY", "")
+    if not api_key:
+        return _private_response(
+            {"error": "Test checkout is not configured. Add MOLLIE_TEST_API_KEY on the server."},
+            503,
+        )
+
+    try:
+        with httpx.Client(timeout=10) as client:
+            checkout_url = create_test_link(client, api_key)
+    except ValueError:
+        return _private_response({"error": "Test checkout needs a valid Mollie test API key."}, 503)
+    except (httpx.HTTPError, httpx.InvalidURL):
+        return _private_response(
+            {"error": "Mollie test checkout is temporarily unavailable. Please try again."}, 502
+        )
+
+    return _private_response({"mode": "test", "checkout_url": checkout_url}, 201)

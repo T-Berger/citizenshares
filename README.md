@@ -55,7 +55,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive project map by country and region, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Signed-in residents can confirm a simulated subscription and revisit its private receipt. The Mill roof solar demo runs two Solidity contracts on a test chain in your browser tab. You can issue fictional shares and approve commissioning evidence. Withdrawals, live subscriptions and volunteer bookings are planned. [Try the Mill roof solar contracts](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts)
+**Available today.** Browse the interactive project map by country and region, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox creates a hosted €5 Mollie test checkout from the website or CLI; its fictional appeal does not record gifts or confirm payment status. Signed-in residents can confirm a simulated subscription and revisit its private receipt. The Mill roof solar demo runs two Solidity contracts on a test chain in your browser tab. You can issue fictional shares and approve commissioning evidence. Withdrawals, live subscriptions and volunteer bookings are planned. [Try the Mill roof solar contracts](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts)
 
 ## Explore the project map
 
@@ -96,6 +96,8 @@ Choose **Add a project** to propose something for your community, or **Develop i
 To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and a simulated withdrawal deadline four days after confirmation. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 
 ## Try the donation sandbox
+
+Open [Try a test donation](http://127.0.0.1:8000/donate) to create a one-time hosted €5 test checkout for a fictional village hall appeal. The server requires `MOLLIE_TEST_API_KEY`; it rejects live keys. Mollie handles the test checkout, but this demo does not store donations, confirm payment status, or transfer real money.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root. The preview shows the €5 village hall example offline.
 

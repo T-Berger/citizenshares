@@ -4,7 +4,7 @@ A neighbor may give to a named charity alongside an investment project. Each app
 
 ## Starting point
 
-The CLI supports a single Mollie test profile. The [sandbox tests](../../tests/test_sandbox.py) simulate Mollie’s responses. The proposed live flow uses Connect for Platforms and the charity’s own approved account. An investment project can proceed without a charity appeal. [Community support](07-community-support.md) · [Payment design](../mollie.md)
+The website and CLI can create a fixed €5 Mollie test link for a fictional appeal. The hosted test checkout does not store gifts, confirm payment status or count as publishing a real charity appeal. The [sandbox tests](../../tests/test_sandbox.py) simulate Mollie’s responses. The proposed live flow uses Connect for Platforms and the charity’s own approved account. An investment project can proceed without a charity appeal. [Community support](07-community-support.md) · [Payment design](../mollie.md)
 
 ## Work items
 

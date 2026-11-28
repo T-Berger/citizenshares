@@ -23,4 +23,4 @@ For a separate donation campaign, the proposed **Mollie Connect for Platforms** 
 
 ## What the CLI does today
 
-`preview` prints the example donation request offline. With a Mollie test key, `checkout` creates one single-use €5.00 test payment link on that key’s profile. It exercises the Payment Links API. Live organizer onboarding, payment reconciliation and investment subscriptions are proposed work. [Payment Links API](https://docs.mollie.com/reference/create-payment-link)
+`preview` prints the example donation request offline. With a Mollie test key, `checkout` creates one single-use €5.00 test payment link on that key’s profile. The website’s `/donate` page uses the same test-only link creation and sends the resident to Mollie’s hosted test checkout. It does not store a donation or reconcile payment status. Live organizer onboarding, payment reconciliation and investment subscriptions are proposed work. [Payment Links API](https://docs.mollie.com/reference/create-payment-link)
