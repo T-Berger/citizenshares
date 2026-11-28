@@ -603,10 +603,9 @@ def handle_guide(
         return _error("Question payload is too large.", 413)
     except RecursionError:
         return _error("Send a single JSON object containing the question.", 400)
-    allowed_fields = (
-        ({"question", "role"}, {"question", "role", "jurisdiction"}) if legal else ({"question"},)
-    )
-    if not isinstance(body, dict) or set(body) not in allowed_fields:
+    required = {"question", "role"} if legal else {"question"}
+    allowed = required | {"jurisdiction", "workflow"} if legal else required
+    if not isinstance(body, dict) or not required <= body.keys() <= allowed:
         return _error("Supply the required question fields.", 400)
     question = body["question"]
     if (
@@ -618,9 +617,12 @@ def handle_guide(
     question = question.strip()
     role = body.get("role", "")
     jurisdiction = body.get("jurisdiction", "undecided")
+    project_planning = "workflow" in body
     if legal:
         if role not in ("organizer", "founder"):
             return _error("Choose the village project organizer or founding team role.", 400)
+        if project_planning and (body["workflow"] != "project_plan" or role != "organizer"):
+            return _error("Project planning is available for village project organizers.", 400)
         if not isinstance(jurisdiction, str) or jurisdiction not in JURISDICTIONS:
             return _error("Choose a listed jurisdiction, another country, or undecided.", 400)
         if re.search(r"\bsk-[\w-]{20,}", question):
@@ -635,7 +637,11 @@ def handle_guide(
     if not (key and allow_live and _reserve_question(hosted=not local)):
         key = None
     if legal:
-        return json_response(legal_plan(role, question, key, jurisdiction=jurisdiction))
+        return json_response(
+            legal_plan(
+                role, question, key, jurisdiction=jurisdiction, project_planning=project_planning
+            )
+        )
     catalog = PublicCatalog(repository)
     selection = catalog.offer_question(question)
     if key:

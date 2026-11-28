@@ -19,6 +19,26 @@ PRIVACY = {
     "question": "How should a startup handle GDPR and personal data?",
 }
 INTAKE = "Which team will respond when a resident requests a copy of their data?"
+PLANNING = {
+    "role": "organizer",
+    "jurisdiction": "ireland",
+    "workflow": "project_plan",
+    "question": "What people, fees and permissions should we plan for a fictional village market?",
+}
+PLAN_TASKS = [
+    {
+        "milestone": "Confirm the proposed use of the market site",
+        "owner": "Project organizer",
+        "preparation": "Prepare a site sketch and list the proposed market dates.",
+        "cost_to_check": "Ask the planning office about application fees and staff review time.",
+    },
+    {
+        "milestone": "Estimate the ongoing market administration budget",
+        "owner": "Treasurer",
+        "preparation": "List the recurring permits and who will track their renewal.",
+        "cost_to_check": "Check renewal fees and the cost of record keeping.",
+    },
+]
 
 
 @pytest.fixture
@@ -234,3 +254,71 @@ def test_unusable_model_selection_returns_local_checklist(
     requests = use_model(monkeypatch, content)
     monkeypatch.setenv("CITIZENSHARES_GUIDE_HOSTED", "1")
     assert ask(api, PRIVACY) == local and len(requests) == 1
+
+
+def test_local_work_plan_adds_usable_tasks_only_to_the_organizer_workflow(api: Client) -> None:
+    plan = ask(api, PLANNING)
+    assert plan["mode"] == "local" and plan["jurisdiction"]["sources"] and plan["topics"]
+    assert 2 <= len(plan["tasks"]) <= 3
+    for task in plan["tasks"]:
+        assert set(task) == {"milestone", "owner", "preparation", "cost_to_check"}
+        assert all(isinstance(value, str) and value.strip() for value in task.values())
+        assert len(task["milestone"]) <= 180
+    legal_only = {key: value for key, value in PLANNING.items() if key != "workflow"}
+    for role in ("organizer", "founder"):
+        assert "tasks" not in ask(api, {**legal_only, "role": role})
+
+
+def test_model_generates_the_project_tasks_in_one_call(
+    api: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    meeting = "Who will confirm how the village market can use the proposed site?"
+    content = {"topic_ids": ["project_plan"], "intake_question": meeting, "tasks": PLAN_TASKS}
+    requests = use_model(monkeypatch, {"type": "output_text", "text": json.dumps(content)})
+    monkeypatch.setenv("CITIZENSHARES_GUIDE_HOSTED", "1")
+    result = ask(api, PLANNING)
+    assert len(requests) == 1 and result["mode"] == "openai"
+    assert result["tasks"] == PLAN_TASKS and result["intake_question"] == meeting
+    payload = json.loads(requests[0].content)
+    assert "tasks" in payload["text"]["format"]["schema"]["required"]
+    model_input = json.loads(payload["input"])
+    assert model_input["question"] == PLANNING["question"]
+    assert model_input["jurisdiction"] == "ireland" and model_input["role"] == "organizer"
+
+
+@pytest.mark.parametrize(
+    "tasks",
+    [
+        PLAN_TASKS[:1],
+        [PLAN_TASKS[0], {**PLAN_TASKS[1], "milestone": "A" * 181}],
+        [PLAN_TASKS[0], {**PLAN_TASKS[1], "cost_to_check": ""}],
+        [PLAN_TASKS[0], {**PLAN_TASKS[1], "cost_to_check": "Set aside €500 for a permit."}],
+        [PLAN_TASKS[0], {**PLAN_TASKS[1], "owner": "A named individual"}],
+    ],
+)
+def test_invalid_model_tasks_restore_the_complete_local_plan(
+    api: Client, monkeypatch: pytest.MonkeyPatch, tasks: list[dict[str, str]]
+) -> None:
+    local = ask(api, PLANNING)
+    model = {"topic_ids": ["project_plan"], "intake_question": "Who owns the site?", "tasks": tasks}
+    requests = use_model(monkeypatch, {"type": "output_text", "text": json.dumps(model)})
+    monkeypatch.setenv("CITIZENSHARES_GUIDE_HOSTED", "1")
+    assert ask(api, PLANNING) == local and len(requests) == 1
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"workflow": "unsupported"},
+        {"role": "founder"},
+        {"project_id": "fictional-market"},
+        {"milestones": ["Existing draft entry"]},
+    ],
+)
+def test_invalid_workflow_requests_are_rejected_before_contacting_the_model(
+    api: Client, monkeypatch: pytest.MonkeyPatch, changes: dict[str, object]
+) -> None:
+    requests = use_model(monkeypatch, {"type": "refusal", "refusal": "Unexpected request"})
+    monkeypatch.setenv("CITIZENSHARES_GUIDE_HOSTED", "1")
+    response = api.post(ENDPOINT, json={**PLANNING, **changes}, base_url=HOST)
+    assert response.status_code == 400 and not requests

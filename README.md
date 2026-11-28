@@ -23,6 +23,8 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 Anyone can open the **Legal startup guide** while creating a project. Pick the project organizer or founding team role and the country where you plan to start. Try “Our village wants to reopen a shop. What do we need for our first project brief?” The guide gives you practical steps, questions for local counsel and sources for France, Germany, Ireland or the United Kingdom. You can also start with another country or leave the jurisdiction undecided. [Open the live guide](https://citizenshares-production.up.railway.app/legal-guide) · [Start a project](https://citizenshares-production.up.railway.app/projects/new)
 
+When drafting a project, open **Plan the admin work** on the **Plan** step. Review your description and choose **Suggest admin tasks**. Each task suggests a lead, paperwork to gather and costs to check for the selected country. The notes stay with your draft in this browser. Choose **Add to milestones** for any task you want people to see, then edit it before publishing.
+
 ## Three-minute hackathon demo
 
 1. Choose **Bavaria** under **Region** to see the touring repair café in Bamberg. Switch to **Brandenburg** and choose **Map**. Pan or zoom and select **Search this area**, then switch to **List** to see the same projects. Choose **Clear map area** and **Up to €20** to find the village grocery’s one-share offer.

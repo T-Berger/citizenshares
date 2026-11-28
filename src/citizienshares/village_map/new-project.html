@@ -66,6 +66,23 @@
           <h2 id="plan-title" tabindex="-1">Project plan</h2>
           <label for="operations">How would it work?</label><textarea id="operations" name="operations" rows="3" required></textarea>
           <label for="benefit">How would the community benefit?</label><textarea id="benefit" name="benefit" rows="3" required></textarea>
+          <details id="admin-planner">
+            <summary>Plan the admin work</summary>
+            <p>Prepare a task list with suggested leads, paperwork and costs to check. You can add individual tasks to your project milestones.</p>
+            <p class="hint">Country from your Location step · <strong id="admin-country"></strong></p>
+            <label for="admin-description">Description for the planner</label>
+            <textarea id="admin-description" rows="3" maxlength="800" aria-describedby="admin-disclosure"></textarea>
+            <p class="hint" id="admin-disclosure">Edit this copy of your project purpose before sending. The planner uses this description and country. OpenAI may process them when AI is enabled. Use public details. The plan stays in this browser with your draft.</p>
+            <button class="secondary" type="button" id="request-admin-plan">Suggest admin tasks</button>
+            <p class="hint" id="admin-status" role="status"></p>
+            <section id="admin-result" aria-labelledby="admin-result-title" hidden>
+              <h3 id="admin-result-title" tabindex="-1">Suggested admin tasks</h3>
+              <p class="hint" id="admin-mode"></p>
+              <ul id="admin-tasks"></ul>
+              <section id="admin-intake" hidden><h4>Before your meeting</h4><p></p></section>
+              <section id="admin-guidance" aria-labelledby="admin-jurisdiction-title" hidden></section>
+            </section>
+          </details>
           <details id="optional-plan">
             <summary>Optional details and milestones</summary>
             <label for="risk">Main risk <span>(optional)</span></label><textarea id="risk" name="risk" rows="2"></textarea>

@@ -19,6 +19,7 @@ compare.js
 donate.css
 donate.html
 donate.js
+guide-sources.js
 guide.css
 guide.html
 guide.js
@@ -42,6 +43,7 @@ offer.html
 offer.js
 pitch-deck.html
 practice-reporting.js
+project-admin-plan.js
 project.css
 project.html
 project.js

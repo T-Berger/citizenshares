@@ -1,3 +1,5 @@
+import { createAdminPlanner } from "./project-admin-plan.js";
+
 const $ = id => document.getElementById(id);
 const form = $("project-form");
 const namesByStep = [
@@ -39,6 +41,7 @@ let submission = null;
 let busy = false;
 let map;
 let marker;
+const adminPlanner = createAdminPlanner(projectJurisdiction, saveDraft);
 
 function say(id, message) {
   if ($(id).textContent !== message) $(id).textContent = message;
@@ -48,17 +51,21 @@ function values() {
   return Object.fromEntries(fields.map(name => [name, input(name).value]));
 }
 
-function updateLegalGuideLink() {
+function projectJurisdiction() {
   const country = input("country").value.trim().toLowerCase();
-  const jurisdiction = guideCountries.get(country) || "other";
-  $("draft-legal-guide").href = country ? "/legal-guide?jurisdiction=" + jurisdiction : "/legal-guide";
+  return country ? guideCountries.get(country) || "other" : "undecided";
+}
+
+function updateLegalGuideLink() {
+  const jurisdiction = projectJurisdiction();
+  $("draft-legal-guide").href = jurisdiction === "undecided" ? "/legal-guide" : "/legal-guide?jurisdiction=" + jurisdiction;
 }
 
 function saveDraft() {
   if (!draftStarted || !storageKey) return;
   $("discard").hidden = false;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ values: values(), step, submission }));
+    localStorage.setItem(storageKey, JSON.stringify({ values: values(), step, submission, adminPlan: adminPlanner.snapshot() }));
     say("draft-status", "Draft saved on this device for " + username + ".");
   } catch {
     say("draft-status", "This browser could not save your draft. Keep this tab open.");
@@ -80,6 +87,7 @@ function restoreDraft() {
   for (const name of fields) {
     if (typeof saved.values[name] === "string") input(name).value = saved.values[name];
   }
+  adminPlanner.restore(saved.adminPlan);
   $("optional-plan").open = namesByStep[2].slice(2).some(name => input(name).value.trim());
   step = Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= 3 ? saved.step : 0;
   if (typeof saved.submission?.payload === "string" && typeof saved.submission?.id === "string") {
@@ -277,6 +285,8 @@ function renderReview() {
 }
 
 function showStep(index, focus = true) {
+  if (index === 2) adminPlanner.syncContext();
+  else adminPlanner.cancelRequest();
   step = index;
   say("form-status", "");
   steps.forEach((panel, i) => {
@@ -327,6 +337,7 @@ async function prefillIdea() {
 }
 
 function askToSignIn(message) {
+  adminPlanner.reset();
   say("page-status", message);
   $("wizard").hidden = true;
   $("guest").hidden = false;
@@ -334,6 +345,7 @@ function askToSignIn(message) {
 }
 
 async function load() {
+  adminPlanner.reset();
   $("retry-load").hidden = true;
   $("guest").hidden = true;
   say("page-status", "Loading your project workspace…");
@@ -428,6 +440,7 @@ form.addEventListener("input", event => {
   draftStarted = true;
   clearError(name);
   if (name === "country") updateLegalGuideLink();
+  if (name === "country" || name === "purpose") adminPlanner.syncContext();
   if (name === "latitude" || name === "longitude") placeMarker(false);
   saveDraft();
 });
@@ -472,6 +485,7 @@ $("confirm-discard").addEventListener("click", () => {
   submission = null;
   editingReview = false;
   form.reset();
+  adminPlanner.reset();
   updateLegalGuideLink();
   map?.remove();
   map = null;
