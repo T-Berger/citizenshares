@@ -446,5 +446,245 @@
     "shape": "Town reference point at Sélestat town hall",
     "detail": "Joiners and reuse groups around Sélestat could sell and buy boards recovered from refurbishments through a shared store. Traders would pay a sales commission. Timber in sizes few buyers need could fill the racks while rent falls due.",
     "geometry": { "type": "Point", "coordinates": [7.4541, 48.2592] }
+  },
+  {
+    "id": "selestat-centrales-villageoises",
+    "name": "Centrales Villageoises d’Alsace Centrale",
+    "village": "Sélestat",
+    "region": "Grand Est",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Sélestat town hall",
+    "detail": "Residents founded a company to generate solar power on roofs around Sélestat. Its first investment brochure sought €60,000–€100,000 from investors in €50 shares, towards an estimated €327,000 for 11 installations.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        7.4541,
+        48.2592
+      ]
+    },
+    "source_note": {
+      "publisher": "Centrales Villageoises d’Alsace Centrale",
+      "title": "Le projet",
+      "url": "https://www.centralsace.centralesvillageoises.fr/",
+      "additional_title": "Original investor brochure (PDF)",
+      "additional_url": "https://www.centralsace.centralesvillageoises.fr/sites/centralsace.centralesvillageoises.dir/files/public/DevenezInvestisseurs.pdf",
+      "fact": "The original investor brochure sought €60,000–€100,000 in €50 shares for an eleven-roof plan with a projected €327,000 budget. Each shareholder had one vote. The operator later reported two installations in service with a combined peak capacity of 107 kW.",
+      "location_note": "Sélestat town hall marks the area served. The brochure covers roofs in the Sélestat group of municipalities and neighbouring communities."
+    }
+  },
+  {
+    "id": "figeac-enr",
+    "name": "Figeac EnR – La Cormière solar roof",
+    "village": "Béduer",
+    "region": "Occitanie",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Béduer town hall",
+    "detail": "Figeac EnR installed solar panels on the riding arena at La Cormière in Béduer. Figeacteurs recorded €15,802 in local crowdfunding towards the €79,109 investment. The installation began operating on 8 June 2020.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        1.9487,
+        44.5813
+      ]
+    },
+    "source_note": {
+      "publisher": "Énergie Partagée",
+      "title": "Figeac EnR",
+      "url": "https://energie-partagee.org/projets/figeac-enr/",
+      "additional_title": "Figeacteurs 2020 activity report, page 20 (PDF)",
+      "additional_url": "https://www.figeacteurs.fr/wp-content/uploads/2021/09/2020-Rapport-dactivite-figeacteurs.pdf#page=20",
+      "fact": "Énergie Partagée lists a €79,109 budget. Figeacteurs’ report identifies the funded roof in Béduer, the €15,802 local contribution and the June 2020 commissioning date.",
+      "location_note": "The pin marks Béduer town hall as a reference for the town of the funded installation. Énergie Partagée lists Figeac EnR under Lacapelle-Marival. Figeacteurs identifies the roof itself at La Cormière in Béduer."
+    }
+  },
+  {
+    "id": "beganne-begawatts",
+    "name": "Bégawatts citizen wind farm",
+    "village": "Béganne",
+    "region": "Bretagne",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Béganne town hall",
+    "detail": "Residents pooled capital to build a four-turbine wind farm in Béganne. Some 800 people contributed €1.4 million through 53 investment clubs. The wind farm opened in June 2014.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -2.2394,
+        47.5957
+      ]
+    },
+    "source_note": {
+      "publisher": "Énergie Partagée",
+      "title": "Bégawatts",
+      "url": "https://energie-partagee.org/projets/begawatts/",
+      "fact": "Project investor Énergie Partagée lists an investment budget of €11,275,926. Its account distinguishes the €1.4 million in share capital contributed by the clubs from bank borrowing and other investors’ contributions.",
+      "location_note": "The pin marks Béganne town hall as a reference for the commune hosting the wind farm. The four turbines are on a separate site."
+    }
+  },
+  {
+    "id": "grand-gueret-solar",
+    "village": "Guéret",
+    "region": "Nouvelle-Aquitaine",
+    "country": "France",
+    "category": "energy",
+    "name": "Grand Guéret solar park",
+    "shape": "Town location (approximate)",
+    "location_precision": "town",
+    "detail": "Residents lent €200,000 for the Grand Guéret solar park on land in Guéret and Saint-Fiel. The project company offered four-year French minibons, a form of debt, with a €100 minimum.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        1.8715,
+        46.1694
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Centrale photovoltaïque du Grand Guéret",
+      "url": "https://lendosphere.com/les-projets/participez-au-financement-de-la-centrale-photovolta",
+      "fact": "Construction began in January 2020. Lendosphere marks the loan campaign closed, with €200,000 raised against a €200,000 target. The four-year minibons carried 5.5% annual interest and quarterly instalments.",
+      "location_note": "The pin marks Guéret town hall. The solar park spans land in both Guéret and the neighbouring commune of Saint-Fiel."
+    }
+  },
+  {
+    "id": "hennebont-ping-center-solar",
+    "village": "Hennebont",
+    "region": "Bretagne",
+    "country": "France",
+    "category": "energy",
+    "name": "Hennebont Ping Center solar roof",
+    "shape": "Town location (approximate)",
+    "location_precision": "town",
+    "detail": "Virya C&I Solutions Aquila sought €75,000 in bonds for 528 solar panels on a table tennis centre. The campaign opened on 29 October 2026 to residents of Lorient Agglomération.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -3.2752,
+        47.806
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Toiture solaire du Ping Center de Hennebont",
+      "url": "https://lendosphere.com/les-projets/toiture-solaire-du-ping-center-de",
+      "fact": "The bond campaign opened on 29 October 2026 with a €75,000 target, 6.5% annual interest and a three-year term with payments every six months. On 28 November 2026, Lendosphere showed €7,450 from 10 lenders.",
+      "location_note": "The pin marks Hennebont town hall. The project site is the roof of the town’s Ping Center."
+    }
+  },
+  {
+    "id": "montbizot-agrimontbigaz",
+    "village": "Montbizot",
+    "region": "Pays de la Loire",
+    "country": "France",
+    "category": "agriculture",
+    "name": "AgriMontbiGaz farm digester",
+    "shape": "Town location (approximate)",
+    "location_precision": "town",
+    "detail": "Seven farms formed AgriMontbiGaz to turn manure and crop material into gas and fertiliser. A convertible bond campaign raised its €400,000 target towards the €9 million Montbizot plant.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        0.1829,
+        48.1454
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Unité de méthanisation AgriMontbiGaz",
+      "url": "https://lendosphere.com/les-projets/unite-de-methanisation-agrimontbigaz",
+      "fact": "Earthworks started in May 2023. Lendosphere marks the €400,000 convertible bond campaign closed at its target. The bonds specified 7.5% annual interest for five years, with principal due at maturity.",
+      "location_note": "The pin marks Montbizot town hall. The campaign places the digester at Les Mazures, near the Pièce du Bois business area."
+    }
+  },
+  {
+    "id": "les-pressoirs-de-la-tille",
+    "village": "Til-Châtel",
+    "region": "Bourgogne-Franche-Comté",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Les Pressoirs de la Tille",
+    "shape": "Town reference point at Til-Châtel town hall",
+    "detail": "Growers in Til-Châtel sought equipment to make cider together. Their rewards campaign raised €2,300 from 35 contributors against a revised €3,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        5.1752,
+        47.5156
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Association les pressoirs de la Tille : Ateliers de jus",
+      "url": "https://miimosa.com/projects/association-les-pressoirs-de-la-tille-ateliers-de-jus",
+      "fact": "The association reduced its donation target from €8,000 to €3,000 to focus on cider-making equipment. MiiMOSA recorded €2,300 from 35 contributors and marked the campaign funded on 5 February 2021.",
+      "location_note": "The pin marks Til-Châtel town hall as a reference for the campaign’s town.",
+      "additional_title": "Organiser’s update on the revised funding target",
+      "additional_url": "https://miimosa.com/projects/association-les-pressoirs-de-la-tille-ateliers-de-jus/articles/reduction-dobjectif"
+    }
+  },
+  {
+    "id": "comme-trois-pommes",
+    "village": "Nouvoitou",
+    "region": "Bretagne",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Comme 3 Pommes orchard and fruit press",
+    "shape": "Town reference point at Nouvoitou town hall",
+    "detail": "Comme 3 Pommes opened its press to local growers and households, then sought help planting and protecting orchard trees. Its rewards campaign raised €4,747 against a €5,000 target and MiiMOSA marked it funded on 20 July 2026.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -1.5462,
+        48.042
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Jus de pomme gourmand et local",
+      "url": "https://miimosa.com/projects/jus-de-pomme-gourmand-et-local",
+      "fact": "MiiMOSA marked this rewards-based donation campaign funded on 20 July 2026. It recorded €4,747 from 64 contributors against a €5,000 target for planting trees and protecting the orchard.",
+      "location_note": "The pin marks Nouvoitou town hall as a reference for the campaign’s town."
+    }
+  },
+  {
+    "id": "la-base-puymeras",
+    "village": "Puyméras",
+    "region": "Provence-Alpes-Côte d'Azur",
+    "country": "France",
+    "location_precision": "town",
+    "category": "retail",
+    "name": "La Base village bakery and grocery",
+    "shape": "Town reference point at Puyméras town hall",
+    "detail": "La Base sought to take over the village bakery, bake organic sourdough and sell local groceries. Its rewards campaign raised €6,625 against a €6,500 target and MiiMOSA marked it funded on 11 May 2026.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        5.1282,
+        44.2707
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "La Base – Boulangerie et épicerie de village",
+      "url": "https://miimosa.com/projects/la-base-boulangerie-et-epicerie-de-village",
+      "fact": "MiiMOSA recorded €6,625 from 87 contributors against a €6,500 target for the bakery’s fittings and shopfront. It marked the rewards-based donation campaign funded on 11 May 2026.",
+      "location_note": "The pin marks Puyméras town hall as a reference for the campaign’s town."
+    }
   }
 ]

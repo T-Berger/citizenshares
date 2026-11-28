@@ -141,9 +141,9 @@ function showProject(project) {
   if (reference) {
     get("proposal-type").textContent = "Documented project · no CitizenShares offer";
     get("operations-title").textContent = "How it works";
-    get("risk-title").textContent = "Considerations for a similar project";
-    get("participation-title").textContent = "Ideas for local participation";
-    get("milestones-title").textContent = "Explore a similar project";
+    get("risk-title").textContent = "Project considerations";
+    get("participation-title").textContent = "Community participation";
+    get("milestones-title").textContent = "Project notes";
     get("measure-title").textContent = "A measure to consider";
     if (project.source_note) showSource(project.source_note);
   }

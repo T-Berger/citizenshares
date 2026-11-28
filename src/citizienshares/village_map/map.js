@@ -1,6 +1,7 @@
 const shapeKinds = { Point: "site", LineString: "route", Polygon: "area" };
 let projects = [];
 
+const documentedOnly = document.getElementById("documented-only");
 const countrySelect = document.querySelector("#country");
 const regionSelect = document.querySelector("#region");
 const categorySelect = document.querySelector("#category");
@@ -98,6 +99,24 @@ function createFundingPanel(project) {
   popup.append(hero);
   if (project.location_precision === "town") popup.append(makeNode("p", "popup-summary", project.shape));
   popup.append(makeNode("p", "popup-summary", reference ? project.source_note.fact : project.detail));
+  if (project.geometry.type === "Point") {
+    const point = layers.get(project.id).getLatLng();
+    const neighbors = projects.filter(other => other.geometry.type === "Point" &&
+      group.hasLayer(layers.get(other.id)) && layers.get(other.id).getLatLng().equals(point));
+    if (neighbors.length > 1) {
+      const label = makeNode("label", "popup-project-picker", "Projects at this pin");
+      const select = document.createElement("select");
+      for (const other of neighbors) select.add(new Option(other.name, other.id));
+      select.value = project.id;
+      select.addEventListener("change", () => {
+        const layer = layers.get(select.value);
+        layer.openPopup();
+        layer.getPopup().getElement()?.querySelector(".popup-project-picker select")?.focus({ preventScroll: true });
+      });
+      label.append(select);
+      popup.append(label);
+    }
+  }
 
   const links = makeNode("div", "popup-project-links", "");
   addProjectLinks(links, project);
@@ -473,7 +492,7 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
     const stage = project.offer_version ? offer?.stage : "proposal";
     const visible = (!areaIds || areaIds.has(project.id)) &&
       (category === "all" || project.category === category) &&
-      matchesLocation(project) &&
+      matchesLocation(project) && (!documentedOnly.checked || project.source === "public_reference") &&
       (!instrumentSelect.value || offer?.instrument === instrumentSelect.value) &&
       (!stageSelect.value || stage === stageSelect.value) &&
       (budget === null || (offer && offer.minimum <= budget)) &&
@@ -550,9 +569,10 @@ function initialiseSearch() {
   document.querySelector("#reset-filters").addEventListener("click", () => {
     areaIds = null;
     categorySelect.value = "all";
+    documentedOnly.checked = false;
     countrySelect.value = regionSelect.value = instrumentSelect.value = stageSelect.value = budgetSelect.value = "";
     updateRegions();
-    writeLocationUrl();
+    writeDirectoryUrl();
     sortSelect.value = "recommended";
     selectedId = null;
     clearSearch();
@@ -696,7 +716,7 @@ function initialiseMap() {
         event.preventDefault();
         selectProject(project.id, false);
         layer.openPopup();
-        layer.getPopup().getElement()?.querySelector(".funding-choice, a")?.focus({ preventScroll: true });
+        layer.getPopup().getElement()?.querySelector("select, .funding-choice, a")?.focus({ preventScroll: true });
       };
     });
     layer.bindPopup(() => createFundingPanel(project), {
@@ -763,8 +783,9 @@ function updateRegions() {
   populatePlaces(regionSelect, projects.filter(matchesCountry), "region");
 }
 
-function readLocationUrl() {
+function readDirectoryUrl() {
   const params = new URLSearchParams(location.search);
+  documentedOnly.checked = params.get("source") === "documented";
   countrySelect.value = searchKey(params.get("country"));
   if (countrySelect.selectedIndex < 0) countrySelect.value = "";
   updateRegions();
@@ -772,8 +793,10 @@ function readLocationUrl() {
   if (regionSelect.selectedIndex < 0) regionSelect.value = "";
 }
 
-function writeLocationUrl() {
+function writeDirectoryUrl() {
   const url = new URL(location.href);
+  if (documentedOnly.checked) url.searchParams.set("source", "documented");
+  else url.searchParams.delete("source");
   for (const select of [countrySelect, regionSelect]) {
     if (select.value) url.searchParams.set(select.id, select.value);
     else url.searchParams.delete(select.id);
@@ -785,7 +808,7 @@ function changeLocation() {
   // Choosing a new place supersedes the last manually searched map area.
   areaIds = null;
   updateRegions();
-  writeLocationUrl();
+  writeDirectoryUrl();
   showProjects({ clearSelection: true });
 }
 
@@ -820,7 +843,7 @@ async function start() {
   const firstByCountry = populatePlaces(countrySelect, projects, "country");
   const firstByRegion = firstByPlace(projects, p => p.region && [p.region, p.country].filter(Boolean).join(", "));
   const firstByVillage = firstByPlace(projects, locationLabel);
-  readLocationUrl();
+  readDirectoryUrl();
   const countries = firstByCountry.size;
   const regions = firstByRegion.size;
   document.getElementById("community-count").textContent = projects.length +
@@ -851,12 +874,18 @@ async function start() {
   categorySelect.disabled = false;
   stageSelect.disabled = false;
   sortSelect.disabled = false;
+  documentedOnly.disabled = false;
+  documentedOnly.addEventListener("change", () => {
+    writeDirectoryUrl();
+    showProjects({ clearSelection: true });
+  });
   countrySelect.addEventListener("change", changeLocation);
   regionSelect.addEventListener("change", changeLocation);
   window.addEventListener("popstate", () => {
     const previousCountry = countrySelect.value, previousRegion = regionSelect.value;
-    readLocationUrl();
-    if (previousCountry !== countrySelect.value || previousRegion !== regionSelect.value) {
+    const previousSource = documentedOnly.checked;
+    readDirectoryUrl();
+    if (previousCountry !== countrySelect.value || previousRegion !== regionSelect.value || previousSource !== documentedOnly.checked) {
       areaIds = null;
       showProjects({ clearSelection: true });
     }

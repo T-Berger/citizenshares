@@ -315,6 +315,8 @@ noscript p {
 .funding-description-title { display: block; color: var(--ink); font-size: 0.83rem; font-weight: 750; }
 .funding-description p { margin-top: 0.4rem; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .funding-description .funding-disclaimer { color: #75521f; font-size: 0.67rem; font-weight: 750; line-height: 1.35; }
+.popup-project-picker { display: grid; gap: 0.25rem; margin: 0.65rem 1rem 0; font-size: 0.78rem; }
+.popup-project-picker select { width: 100%; min-width: 0; font: inherit; }
 .popup-project-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.45rem; padding: 0.65rem 1rem 0; }
 .popup-project-links .offer-link { padding: 0.42rem 0.55rem; border: 1px solid #d7e0d4; border-radius: 0.5rem; background: #fff; font-size: 0.7rem; text-decoration: none; }
 .popup-project-links .offer-link:hover { border-color: var(--pine); background: #f1f5ed; }
