@@ -1,8 +1,16 @@
-# CitizenShares UI refresh plan
+# CitizenShares UI refresh
 
-Give the project directory the feel of an illustrated village guide. A neighbor should see the kinds of things people are proposing, recognize a project on the map, and find the terms that apply to it. Use a roof with solar panels, a glasshouse and a village shop as the first visual subjects. Pine, warm paper, lime and the existing typeface can carry the design.
+## Build a village square
 
-## What the current UI does
+The homepage now opens a playable village square. A neighbor can give three plots a use, see the buildings appear in a miniature village, and turn that arrangement into a written suggestion. For example, placing a grocery next to a repair workshop gives the resident a draft explaining where neighbors could buy food and borrow tools. The resident can rewrite it, copy it or open it in Village ideas and decide whether to publish. [Village square](../../src/citizienshares/village_map/village-square.html) · [Village ideas](../../src/citizienshares/village_map/ideas.html)
+
+The first version uses six illustrated pieces and a fictional square. Each plot is operable from the scene or a labeled keyboard-accessible button. The next design check is to watch a first-time visitor build a pair of uses, replace one and explain what happens when they open their draft in Village ideas. Success means they recognize their own choices in the draft and understand who can see it.
+
+## Earlier directory proposal
+
+The original study explored an illustrated homepage, project cards and a shorter path to the first mobile result. Those layout changes remain proposals. The measurements below describe that earlier homepage and its mockups.
+
+## Directory findings
 
 A local browser review covered the homepage at 390 × 844, 768 × 1024 and 1440 × 900, plus the Mill roof solar profile, its current offer and the donation page.
 

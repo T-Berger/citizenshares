@@ -76,6 +76,11 @@ vendor/images/marker-shadow.png
 vendor/leaflet.css
 vendor/leaflet.js
 vendor/leaflet.js.map
+village-square-art.js
+village-square-preview.webp
+village-square.css
+village-square.html
+village-square.js
 waitlist-village.jpg
 waitlist.css
 waitlist.html

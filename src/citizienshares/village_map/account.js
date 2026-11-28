@@ -46,7 +46,7 @@ function setFormMode(create) {
   get("switch-access").textContent = create ? "Sign in to an existing account" : "Create an account";
   let purpose = "share ideas, save projects and try a practice investment.";
   if (returnProject) purpose = "save " + returnProject.name + ".";
-  else if (returnPage === "/ideas") purpose = "share your idea with the village.";
+  else if (returnPage === "/ideas#composer-title") purpose = "share your idea with the village.";
   else if (returnPage === "/cooperatives") purpose = "open your cooperative workspace.";
   else if (returnPage?.endsWith("#community-support")) purpose = "participate in this project's community activities.";
   else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
@@ -454,7 +454,7 @@ async function load() {
         returnPage = offerPath + "?version=" + version;
       }
     } else if (params.get("next") === "ideas") {
-      returnPage = "/ideas";
+      returnPage = "/ideas#composer-title";
     } else if (params.get("next") === "cooperatives") {
       returnPage = "/cooperatives";
     } else if (params.get("next") === "community" && projects.has(params.get("project_id"))) {

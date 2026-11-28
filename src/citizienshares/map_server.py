@@ -85,6 +85,7 @@ def create_app(
     public_files["/cooperatives"] = public_files["/cooperatives.html"]
     public_files["/waitlist"] = public_files["/waitlist.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
+    public_files["/village-square"] = public_files["/village-square.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/projects/mill-roof/contracts"] = public_files["/solar-chain/index.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]

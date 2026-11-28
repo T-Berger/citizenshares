@@ -28,6 +28,7 @@
       </section>
       <section class="composer" aria-labelledby="composer-title">
         <h2 id="composer-title" tabindex="-1">Share an idea</h2>
+        <p id="draft-status" class="notice" role="status"></p>
         <div id="guest" hidden>
           <p>Sign in to publish a suggestion under your username.</p>
           <a href="/account?next=ideas" class="primary-action">Sign in or create an account</a>
@@ -41,6 +42,7 @@
           <textarea id="idea-body" name="body" rows="5" required aria-describedby="body-hint"></textarea>
           <p id="disclosure"></p>
           <button class="primary-action" id="publish" type="submit" aria-describedby="disclosure">Publish idea</button>
+          <button class="secondary-action" id="discard-draft" type="button" hidden>Discard draft</button>
         </form>
         <p id="post-status" class="notice" role="status"></p>
         <button id="retry-account" class="secondary-action" type="button" hidden>Retry account check</button>

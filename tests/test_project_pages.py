@@ -59,6 +59,33 @@ def test_navigation_connects_the_public_pages_and_organizer(
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
+def test_village_square_is_linked_and_serves_its_public_assets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path / "accounts"))
+    client = Client(create_app())
+    assert 'href="/village-square"' in client.get("/").text
+
+    page = client.get("/village-square")
+    assert page.status_code == 200 and page.mimetype == "text/html"
+    html_asset = client.get("/village-square.html")
+    assert html_asset.status_code == 200 and html_asset.data == page.data
+    for path, mime_types in (
+        ("/village-square.css", {"text/css"}),
+        ("/village-square.js", {"text/javascript", "application/javascript"}),
+        ("/village-square-art.js", {"text/javascript", "application/javascript"}),
+        ("/village-square-preview.webp", {"image/webp"}),
+    ):
+        asset = client.get(path)
+        assert asset.status_code == 200 and asset.mimetype in mime_types, path
+        assert asset.data.strip(), path
+
+    # Visiting the planner alone must not create a resident record or publish an idea.
+    assert not (tmp_path / "accounts").exists()
+    assert client.get("/api/v1/account/ideas").get_json()["ideas"] == []
+
+
 def test_every_catalog_project_has_a_public_profile(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
