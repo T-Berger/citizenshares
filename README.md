@@ -65,7 +65,7 @@ Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The 
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
-Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map.
+Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by village or project name filters the directory and refits the map to matching projects without opening a popup.
 
 ## Explore a proposal and save it
 
