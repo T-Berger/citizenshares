@@ -98,6 +98,44 @@ def test_original_documented_projects_show_historical_funding_and_sources(
         assert note["additional_url"] != note["url"]
 
 
+def test_public_grants_link_to_their_open_records_separately_from_share_capital(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    client = Client(map_server.create_app())
+    catalog = {project["id"]: project for project in client.get("/projects.json").get_json()}
+    for project_id, amount, publisher, record, license_name, license_url in (
+        (
+            "cloughjordan-community-farm",
+            "€126,040",
+            "European Commission, CORDIS",
+            "https://cordis.europa.eu/project/id/101157354",
+            "European Commission reuse notice",
+            "https://data.europa.eu/eli/dec/2011/833/oj",
+        ),
+        (
+            "lesbury-community-shop",
+            "£19,365",
+            "The Royal Countryside Fund",
+            "https://grantnav.threesixtygiving.org/grant/360G-RoyalCountrysideFundPCF-01414",
+            "CC BY 4.0",
+            "https://creativecommons.org/licenses/by/4.0/",
+        ),
+    ):
+        project = client.get(f"/api/v1/projects/{project_id}").get_json()
+        note = project["source_note"]
+        grant = note["open_data"]
+        assert catalog[project_id]["source_note"] == note
+        assert grant["publisher"] == publisher and grant["url"] == record
+        assert grant["license"] == license_name and grant["license_url"] == license_url
+        assert grant["title"] and amount in grant["fact"]
+        assert note["url"] != record
+    lesbury = catalog["lesbury-community-shop"]["source_note"]
+    assert "£44,300" in lesbury["fact"]
+    assert "£19,365" in lesbury["open_data"]["fact"]
+
+
 def test_french_proposals_use_town_hall_reference_coordinates() -> None:
     catalog = files("citizienshares").joinpath("village_map/projects.json")
     projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}

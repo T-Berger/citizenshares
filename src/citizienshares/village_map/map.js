@@ -200,6 +200,13 @@ function createFundingPanel(project) {
   return popup;
 }
 
+function citationLink(label, href) {
+  if (!URL.canParse(href) || new URL(href).protocol !== "https:") return document.createTextNode(label);
+  const link = makeNode("a", "offer-link", label);
+  link.href = href;
+  return link;
+}
+
 function addProjectLinks(container, project) {
   const path = "/projects/" + encodeURIComponent(project.id);
   const reference = project.source === "public_reference";
@@ -332,6 +339,12 @@ function createCard(project, category) {
   heading.append(button);
   const sentenceEnd = project.detail.indexOf(". ") + 1;
   const summary = makeNode("p", "card-summary", sentenceEnd ? project.detail.slice(0, sentenceEnd) : project.detail);
+  const openData = project.source_note?.open_data;
+  const openDataFact = makeNode("p", "card-summary", "");
+  if (openData) {
+    openDataFact.append("Open data · ", openData.fact, " ", citationLink(openData.publisher, openData.url),
+      " · ", citationLink(openData.license, openData.license_url));
+  }
 
   const detail = makeNode("div", "project-detail", "");
   detail.id = project.id + "-detail";
@@ -353,7 +366,9 @@ function createCard(project, category) {
   offerTerms.hidden = true;
   const links = makeNode("div", "card-links", "");
   addProjectLinks(links, project);
-  body.append(topline, heading, village, summary, offerTerms, detail, links, saveStatus);
+  body.append(topline, heading, village, summary);
+  if (openData) body.append(openDataFact);
+  body.append(offerTerms, detail, links, saveStatus);
   item.append(art, body);
   directory.append(item);
   cards.set(project.id, { project, item, button, detail, offerTerms, stage, bookmark });
@@ -804,6 +819,25 @@ function firstByPlace(records, labelFor) {
   return places;
 }
 
+function regionLabel(project) {
+  return project.region && [project.region, project.country].filter(Boolean).join(", ");
+}
+
+function rankWithinSource(records, categories) {
+  // Let projects with open data also represent their countries, regions and towns.
+  const openData = records.filter(p => p.source_note?.open_data);
+  const candidates = [...openData, ...records];
+  const firstInCategory = categories.map(category => candidates.find(p => p.category === category.id)).filter(Boolean);
+  return [...new Set([
+    ...openData,
+    ...firstByPlace(candidates, p => p.country).values(),
+    ...firstByPlace(candidates, regionLabel).values(),
+    ...firstByPlace(candidates, locationLabel).values(),
+    ...firstInCategory,
+    ...records,
+  ])];
+}
+
 function populatePlaces(select, records, field) {
   const previous = select.value;
   const places = firstByPlace(records, project => project[field]);
@@ -878,12 +912,9 @@ async function start() {
     return;
   }
 
-  const firstByCountry = populatePlaces(countrySelect, projects, "country");
-  const firstByRegion = firstByPlace(projects, p => p.region && [p.region, p.country].filter(Boolean).join(", "));
-  const firstByVillage = firstByPlace(projects, locationLabel);
+  const countries = populatePlaces(countrySelect, projects, "country").size;
+  const regions = firstByPlace(projects, regionLabel).size;
   readDirectoryUrl();
-  const countries = firstByCountry.size;
-  const regions = firstByRegion.size;
   document.getElementById("community-count").textContent = projects.length +
     (projects.length === 1 ? " project" : " projects") +
     (regions ? " · " + regions + (regions === 1 ? " region" : " regions") : "") +
@@ -898,11 +929,10 @@ async function start() {
 
   setUpCategories(categories);
   const categoryById = new Map(categories.map(category => [category.id, category]));
-  // Show each country, then the remaining regions, towns and sectors.
-  const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
-  recommended = [...new Set([
-    ...firstByCountry.values(), ...firstByRegion.values(), ...firstByVillage.values(), ...firstInCategory, ...projects,
-  ])];
+  recommended = [
+    ...rankWithinSource(projects.filter(p => p.source === "public_reference"), categories),
+    ...rankWithinSource(projects.filter(p => p.source !== "public_reference"), categories),
+  ];
   for (const project of recommended) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();
