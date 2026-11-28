@@ -9,6 +9,7 @@ from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
 from .offer_repository import TEXT_FIELDS, OfferConflictError, OfferRepository
+from .practice_desk import handle_desk
 from .responses import json_response, page_response
 
 COOKIE_NAME = "citizenshares_organizer_csrf"
@@ -98,6 +99,8 @@ def handle_organizer(
     if denied is not None:
         return denied
     path = request.path
+    if path == "/admin/practice" or path.startswith("/admin/practice/"):
+        return handle_desk(request, repository, assets, csrf_valid=valid_submission(request))
     if path == "/admin/offers":
         if request.method != "POST":
             raise MethodNotAllowed(valid_methods=["POST"])

@@ -1,0 +1,20 @@
+.payment-desk { width: min(78rem, 94%); margin-inline: auto; }
+.payment-desk a { color: var(--pine); text-underline-offset: .2em; }
+.payment-desk .organizer-intro a { display: inline-block; margin-bottom: 1rem; }
+.desk-toolbar { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; }
+.desk-toolbar select { min-width: 13rem; }
+.desk-table { overflow: auto; max-width: 100%; }
+.desk-table table { width: 100%; border-collapse: collapse; font-size: .92rem; text-align: left; }
+.desk-table th, .desk-table td { padding: .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.desk-table th { font-weight: 650; background: #f1f5ed; }
+.desk-table td { overflow-wrap: anywhere; min-width: 5.25rem; }
+.desk-table td:first-child { min-width: 12rem; }
+.desk-table small { display: block; margin-top: .25rem; color: var(--muted); }
+.desk-table .row-action { display: block; margin: .15rem 0; line-height: 1.2; padding: .35rem .6rem; min-height: 2.3rem; }
+.desk-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.desk-forms label { margin-top: .75rem; }
+.desk-message:not(:empty), #desk-error:not(:empty) { padding: .75rem 1rem; background: #eef3e9; border-inline-start: .25rem solid var(--pine); overflow-wrap: anywhere; }
+#desk-error:not(:empty), .desk-message[data-failed="true"]:not(:empty) { background: #f8eae2; border-color: #924a2b; }
+#closings article { border-top: 1px solid var(--border); padding-block: .65rem; }
+#closings h4 { margin-bottom: .4rem; }
+@media (max-width: 730px) { .desk-forms { display: block; } }

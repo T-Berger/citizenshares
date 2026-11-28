@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import practice_register_chain
 from .offer_repository import OfferRepository, Record, positive_integer
+from .practice_closing import reserved_units
 from .practice_payments import IDENTIFIER
 
 SCHEMA = """
@@ -77,6 +78,8 @@ def configure(db: sqlite3.Connection, terms: Record, cap: int, key: str) -> dict
         "SELECT * FROM practice_share_classes WHERE project_id=? AND offer_id=?", (project, offer)
     ).fetchone()
     if existing is None:
+        if cap < reserved_units(db, terms):
+            raise ValueError("The cap must cover this offer’s previously exported shares.")
         db.execute(
             "INSERT INTO practice_share_classes VALUES (?, ?, ?, ?, ?, ?)",
             (

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice payment desk · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css"><link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/admin/admin.css"><link rel="stylesheet" href="/admin/practice.css">
+  <script src="/admin/practice.js" type="module"></script>
+</head>
+<body>
+  <a href="#desk-title" class="skip-link">Skip to the payment desk</a>
+  <!-- site-header -->
+  <main class="admin-page payment-desk">
+    <header class="organizer-intro">
+      <a href="/admin/offers/new">← Organizer workspace</a>
+      <h1 id="desk-title">Practice payment desk</h1>
+      <p>Match fictional euros to subscription receipts, close an offer and confirm money returned to a resident.</p>
+    </header>
+    <p role="alert" id="desk-error"></p>
+    <noscript><p>Enable JavaScript to use the organizer payment desk.</p></noscript>
+    <section class="organizer-card" aria-labelledby="matches-title">
+      <h2 id="matches-title">Payment reconciliation</h2>
+      <div class="desk-toolbar">
+        <div><label for="review-filter">Show records</label>
+          <select id="review-filter"><option value="all">All records</option><option value="review">Needs review</option><option value="returns">Return due</option></select>
+        </div>
+        <button id="refresh" class="secondary" type="button">Refresh records</button>
+      </div>
+      <p id="count" role="status"></p>
+      <div class="desk-table" tabindex="0" role="region" aria-label="Subscription and payment records">
+        <table><thead><tr><th scope="col">Receipt / offer</th><th scope="col">Match</th><th scope="col">Expected</th><th scope="col">Cleared</th><th scope="col">Reversed</th><th scope="col">Returns</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="records"></tbody></table>
+      </div>
+    </section>
+    <div class="desk-forms">
+      <form class="organizer-card" id="payment-form">
+        <h2>Record a payment event</h2>
+        <label>Subscription reference<input name="reference" required maxlength="128" list="references"></label>
+        <label>Payment ID<input name="payment_id" required maxlength="128" list="payment-ids"></label>
+        <label>Payment event ID<input name="event_id" required maxlength="128"></label>
+        <label>Event type<select name="kind"><option value="cleared">Cleared</option><option value="reversed">Reversed</option></select></label>
+        <label>Payment amount (euro cents)<input name="amount_minor" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" required></label>
+        <button type="submit" class="primary" disabled>Record payment event</button>
+        <p class="desk-message" role="status"></p>
+      </form>
+      <form class="organizer-card" id="return-form">
+        <h2>Confirm a return</h2>
+        <p>Use the provider’s event ID and the full amount currently due on the receipt.</p>
+        <label>Return receipt reference<input name="reference" required maxlength="128" list="references"></label>
+        <label>Return event ID<input name="event_id" required maxlength="128"></label>
+        <label>Returned amount (euro cents)<input name="amount_minor" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" required></label>
+        <button type="submit" class="primary" disabled>Confirm return</button>
+        <p class="desk-message" role="status"></p>
+      </form>
+    </div>
+    <section class="organizer-card">
+      <h2>Close an offer</h2>
+      <p>Choose the archived edition and the provider’s decision. Closing finalizes the edition’s payment statement after the offer and withdrawal periods end.</p>
+      <form id="closing-form">
+        <div class="fields">
+          <label>Offer project<select name="project_id" required></select></label>
+          <label>Terms version<input name="version" type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" required></label>
+          <label>Provider decision<select name="decision" required><option value="">Choose a decision</option><option value="successful">Successful close</option><option value="unsuccessful">Unsuccessful close</option></select></label>
+        </div>
+        <button type="submit" class="primary" disabled>Record closing decision</button>
+        <p class="desk-message" role="status"></p>
+      </form>
+      <h3>Closing decisions and registrar handoffs</h3>
+      <div id="closings"></div>
+    </section>
+    <section class="organizer-card" aria-labelledby="events-title">
+      <h2 id="events-title">Provider event history</h2>
+      <div class="desk-table" tabindex="0" role="region" aria-label="Provider event history">
+        <table><thead><tr><th scope="col">Event ID</th><th scope="col">Payment ID</th><th scope="col">Receipt reference</th><th scope="col">Kind</th><th scope="col">Amount</th></tr></thead>
+          <tbody id="events"></tbody></table>
+      </div>
+    </section>
+    <datalist id="references"></datalist><datalist id="payment-ids"></datalist>
+  </main>
+  <!-- site-footer -->
+</body></html>

@@ -125,20 +125,20 @@ def _notices(db: sqlite3.Connection, project_id: str) -> list[Record]:
         if row["kind"] == "operating":
             item["evidence_url"] = (
                 f"/projects/{quote(project_id, safe='')}/agreement"
-                f"#{quote(item['decision_ref'], safe='')}"
+                f"#decision-{quote(item['decision_ref'], safe='')}"
             )
         notices.append(item)
     return notices
 
 
-def issued_for_receipt(db: sqlite3.Connection, reference: str) -> int:
-    return int(
-        db.execute(
-            """SELECT COALESCE(SUM(CASE kind WHEN 'issue' THEN units ELSE -units END),0)
+def issued_for_receipt(db: sqlite3.Connection, reference: str) -> int | None:
+    instruction = "issue:" + reference
+    units: int | None = db.execute(
+        """SELECT SUM(CASE kind WHEN 'issue' THEN units ELSE -units END)
            FROM practice_register_entries WHERE instruction=? OR corrects=?""",
-            ("issue:" + reference, "issue:" + reference),
-        ).fetchone()[0]
-    )
+        (instruction, instruction),
+    ).fetchone()[0]
+    return units
 
 
 def holdings(db: sqlite3.Connection, user_id: int) -> Record:

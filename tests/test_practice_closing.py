@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from citizienshares import practice_closing as closing_desk
-from citizienshares import practice_payments, practice_receipts
+from citizienshares import practice_payments, practice_receipts, practice_register
 from citizienshares.map_server import PACKAGE
 from citizienshares.offer_repository import OfferRepository
 
@@ -27,6 +27,7 @@ def ledger() -> Iterator[sqlite3.Connection]:
             + practice_receipts.WITHDRAWAL_SCHEMA
             + practice_payments.SCHEMA
             + closing_desk.SCHEMA
+            + practice_register.SCHEMA
         )
         db.execute("BEGIN IMMEDIATE")
         yield db

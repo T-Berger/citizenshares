@@ -5,6 +5,7 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from . import practice_closing
 from .offer_repository import OfferRepository, positive_integer
 
 SCHEMA = """
@@ -64,6 +65,7 @@ def confirm(
         or not re.fullmatch(r"[A-Za-z0-9_-]+", project_id)
         or not isinstance(offer_id, str)
         or not offer_id.strip()
+        or type(version) is not int
         or not positive_integer(version)
         or type(units) is not int
         or not positive_integer(units)
@@ -92,6 +94,8 @@ def confirm(
     offer = repository.offer(project_id, str(version))
     if offer is None or offer["offer_id"] != offer_id:
         return {"error": "The archived offer could not be found."}, 404
+    if practice_closing.is_closed(db, project_id, version):
+        return {"error": "This practice offer has already closed."}, 409
     price = offer["unit_price_minor"]
     minimum, maximum = offer["minimum_units"], offer["target_minor"] // price
     if not minimum <= units <= maximum:
@@ -143,4 +147,5 @@ def withdraw(
         "INSERT INTO practice_withdrawals (reference, withdrawn_at) VALUES (?, ?)",
         (reference, receipt["withdrawn_at"]),
     )
+    practice_closing.sync_return(db, reference)
     return {"receipt": receipt}, 200

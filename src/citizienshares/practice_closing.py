@@ -160,11 +160,56 @@ def confirm_return(db: sqlite3.Connection, data: dict[str, object], now: int) ->
     return {"return": confirmation}, 201
 
 
+def reserved_units(db: sqlite3.Connection, terms: Record) -> int:
+    """A final export reserves its units even while its registrar instruction is in flight."""
+    total = 0
+    for summary, units in db.execute(
+        """SELECT c.summary, SUM(a.units) FROM practice_closings c
+           JOIN practice_allotments a USING (project_id, version)
+           WHERE c.project_id=? GROUP BY c.version""",
+        (terms["project_id"],),
+    ):
+        edition = json.loads(summary)
+        if edition["offer_id"] != terms["offer_id"]:
+            continue
+        # Earlier snapshots only recorded the stable offer ID. One offer has one issuer/class.
+        if (
+            edition.get("issuer", terms["issuer"]),
+            edition.get("share_class", terms["share_class"]),
+        ) != (terms["issuer"], terms["share_class"]):
+            raise ValueError("The issuer or share class differs from this offer’s earlier export.")
+        total += units
+    return total
+
+
+def _available_capital(db: sqlite3.Connection, terms: Record) -> int:
+    price: int = terms["unit_price_minor"]
+    ceiling: int = terms["target_minor"] // price
+    registered = db.execute(
+        "SELECT cap, issuer, class_name FROM practice_share_classes "
+        "WHERE project_id=? AND offer_id=?",
+        (terms["project_id"], terms["offer_id"]),
+    ).fetchone()
+    if registered:
+        if (registered["issuer"], registered["class_name"]) != (
+            terms["issuer"],
+            terms["share_class"],
+        ):
+            raise ValueError(
+                "The archived offer does not match the registered issuer and share class."
+            )
+        ceiling = min(ceiling, registered["cap"])
+    return max(0, ceiling - reserved_units(db, terms)) * price
+
+
 def _eligible_orders(
-    db: sqlite3.Connection, rows: list[sqlite3.Row], terms: Record, instant: datetime
+    db: sqlite3.Connection,
+    rows: list[sqlite3.Row],
+    terms: Record,
+    instant: datetime,
+    remaining: int,
 ) -> list[sqlite3.Row] | None:
     orders = []
-    remaining = terms["target_minor"]
     for row in rows:
         if row["withdrawn_at"] is not None or not (
             terms["published_on"] <= row["confirmed_at"][:10] <= terms["closes_on"]
@@ -224,7 +269,13 @@ def close_offer(
         (project_id, version),
     ).fetchall()
     # The simulator gives whole orders priority in confirmation order, up to the published target.
-    eligible = _eligible_orders(db, rows, terms, instant)
+    try:
+        remaining = _available_capital(db, terms)
+    except ValueError as conflict:
+        if decision == "successful":
+            return {"error": str(conflict)}, 409
+        remaining = 0
+    eligible = _eligible_orders(db, rows, terms, instant, remaining)
     if eligible is None:
         return {"error": "An applicable practice withdrawal period is still open."}, 409
     eligible_minor = sum(row["amount_minor"] for row in eligible)
@@ -235,6 +286,8 @@ def close_offer(
     summary = {
         "project_id": project_id,
         "offer_id": terms["offer_id"],
+        "issuer": terms["issuer"],
+        "share_class": terms["share_class"],
         "version": version,
         "decision": decision,
         "closed_at": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
