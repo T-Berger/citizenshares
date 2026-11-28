@@ -4,7 +4,7 @@ The [platform plan](../platform-plan.md) describes the village investment pilot.
 
 ## Next contribution
 
-Start with **SUB-01**. Pass the fictional Mill roof solar offer ID and its published version to a simulated subscription partner. Verify that a resident can leave that handoff without creating a commitment. The offer page and versioned JSON are available locally. Separate specimen documents and the planned partner and complaints information remain open in OFFER-04 and OFFER-05. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
+Start with **SUB-02**. The provider simulator already receives the offer ID and version, links to the dated documents and lets a resident leave without a commitment. Next, persist an accepted fictional order with its resident, terms, amount and withdrawal deadline. Replaying the same confirmation should produce one commitment. The withdrawal flow in SUB-03 builds on that record. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
 
 ## Specs and dependencies
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project guide · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/guide.css">
+  <script type="module" src="/guide.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#question">Skip to your question</a>
+  <!-- site-header -->
+  <main class="guide-page">
+    <header class="guide-heading">
+      <h1>Project guide</h1>
+      <p>Explore village projects, compare what shares would cost, and look up the risks in a fictional offer.</p>
+    </header>
+    <div class="guide-workspace">
+      <section class="guide-question" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask about a project</h2>
+        <form id="guide-form">
+          <label for="question">Your question</label>
+          <textarea id="question" rows="3" maxlength="800" required aria-describedby="question-hint" placeholder="What could go wrong with Mill roof solar?"></textarea>
+          <p id="question-hint">When AI is enabled, your question and public catalog results are sent to OpenAI. Use public project details.</p>
+          <button id="ask" type="submit">Ask the guide <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="guide-status" role="status" aria-live="polite"></p>
+        <noscript><p>Enable JavaScript to ask a question, or <a href="/offers/compare">compare the published offers</a>.</p></noscript>
+      </section>
+      <aside class="guide-examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try a question</h2>
+        <button type="button">Compare Mill roof solar and Village grocery</button>
+        <button type="button">What could go wrong with Mill roof solar?</button>
+        <button type="button">Find agriculture projects in Feldheim</button>
+      </aside>
+    </div>
+    <section id="guide-result" aria-labelledby="answer-title" hidden>
+      <div class="answer-heading">
+        <h2 id="answer-title" tabindex="-1">Guide answer</h2>
+        <span id="guide-mode"></span>
+      </div>
+      <p id="asked-question"></p>
+      <p id="guide-answer"></p>
+      <div id="guide-sources" hidden>
+        <h3>Sources</h3>
+        <ul id="source-list"></ul>
+      </div>
+      <a href="#question">Ask another question</a>
+    </section>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

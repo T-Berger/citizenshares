@@ -35,7 +35,10 @@
         <p class="hero-location"><svg aria-hidden="true"><use href="#icon-pin"/></svg> Featured village · Feldheim, Brandenburg</p>
         <h1 id="home-title">Explore what’s next <em>for your village.</em></h1>
         <p class="hero-summary">Explore fictional share offers and project proposals from residents, from solar roofs to neighborhood shops.</p>
-        <a class="hero-action" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+        <div class="hero-actions">
+          <a class="hero-action" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
+          <a class="hero-guide" href="/guide">Ask the project guide</a>
+        </div>
       </div>
     </section>
 
@@ -59,11 +62,26 @@
           <label for="category">Category</label>
           <select id="category" disabled><option value="all">All categories</option></select>
         </div>
+        <div class="offer-filter">
+          <label for="instrument">Investment instrument</label>
+          <select id="instrument" disabled><option value="">All instruments</option></select>
+        </div>
+        <div class="offer-filter">
+          <label for="offer-stage">Offer stage</label>
+          <select id="offer-stage" disabled>
+            <option value="">All stages</option>
+            <option value="proposal">No published offer</option>
+            <option value="upcoming">Before example offer period</option>
+            <option value="current">Within example offer period</option>
+            <option value="past">Past example closing date</option>
+          </select>
+        </div>
         <fieldset class="desktop-categories">
           <legend>Category</legend>
           <div id="category-pills"></div>
         </fieldset>
       </div>
+      <p id="offer-filter-status" role="status"></p>
       <div class="catalog-count"><span id="count" role="status"></span></div>
       <p id="catalog-status" role="status" hidden></p>
       <ul class="catalog-grid" id="project-cards" role="list" aria-label="Village project directory"></ul>

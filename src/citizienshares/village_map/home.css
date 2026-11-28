@@ -60,7 +60,9 @@
   text-decoration: none;
 }
 .hero-action:hover { background: #eff9c9; }
-.hero-action:focus-visible { outline-color: white; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.15rem; }
+.hero-guide { display: inline-flex; align-items: center; min-height: 2.8rem; color: white; font-weight: 650; text-underline-offset: .2em; }
+.hero-actions a:focus-visible { outline-color: white; }
 .hero-action span { font-size: 1.12rem; line-height: 1; }
 
 .home-directory, .home-map-section { margin-top: clamp(2.5rem, 5vw, 4.5rem); scroll-margin-top: 1.5rem; }
@@ -72,7 +74,7 @@
 
 .catalog-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(12rem, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem 1.4rem;
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid #dbe2d5;
@@ -83,6 +85,13 @@
 .search-heading { margin: 0 0 .4rem; }
 .category-field { display: none; }
 .category-field label, .desktop-categories legend { margin-bottom: .4rem; }
+.offer-filter { min-width: 0; }
+.offer-filter label { margin-bottom: .4rem; }
+.offer-filter select {
+  width: 100%; min-height: 2.8rem; padding: .45rem .65rem;
+  border: 1px solid #bdc8bd; border-radius: .6rem; background: #fafbf8; color: var(--ink);
+}
+#offer-filter-status:not(:empty) { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
 .desktop-categories { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
 .desktop-categories legend { padding: 0; }
 .desktop-categories:has(#category-pills:empty) { display: none; }
@@ -168,7 +177,8 @@
 .card-summary, .project-detail { color: #526456; font-size: .91rem; line-height: 1.5; }
 .project-detail { margin-top: .45rem; }
 .card-map-link { display: inline-block; margin-top: .5rem; }
-.card-terms { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin: 1rem 0 0; }
+.card-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; margin: 1rem 0 0; }
+.card-terms > div { overflow-wrap: anywhere; }
 .card-terms dt { color: var(--muted); font-size: .72rem; }
 .card-terms dd { margin: .15rem 0 0; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.02rem; font-weight: 680; }
 .card-links { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .2rem .6rem; margin-top: auto; padding-top: 1rem; }

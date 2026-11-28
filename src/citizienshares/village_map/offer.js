@@ -33,6 +33,16 @@ function setupEstimator(offer, maximumUnits) {
     error.textContent = message;
     input.setAttribute("aria-invalid", String(Boolean(message)));
     output.value = message ? "—" : formatEuros(BigInt(units) * price);
+    const provider = element("provider-handoff");
+    if (message) {
+      provider.removeAttribute("href");
+      provider.setAttribute("aria-disabled", "true");
+    } else {
+      provider.href = pagePath + "/provider?" + new URLSearchParams({
+        offer_id: offer.offer_id, version: String(offer.version), units: String(units),
+      });
+      provider.removeAttribute("aria-disabled");
+    }
     element("save-practice").disabled = Boolean(message) || input.disabled;
     return message ? null : units;
   }
@@ -173,8 +183,16 @@ function renderOffer(offer, requestedVersion) {
   const published = formatDate(offer.published_on);
   element("edition").textContent = "Version " + offer.version + " · Published " + published;
   element("permalink").href = pagePath + "?version=" + offer.version;
+  const archive = pagePath + "/versions/" + offer.version;
+  element("specimen").href = archive + "/specimen";
+  element("risks").href = archive + "/risks";
   element("permalink").setAttribute("aria-label", "Permanent link to version " + offer.version);
   element("current-offer").hidden = requestedVersion === null;
+  if (requestedVersion === null) {
+    const question = "What could go wrong with " + offer.project_name + "?";
+    element("offer-guide").href = "/guide?" + new URLSearchParams({ question });
+    element("guide-question").hidden = false;
+  }
   element("closing-date").textContent = formatDate(offer.closes_on);
   if (offer.closes_on < new Date().toISOString().slice(0, 10)) {
     element("offer-kind").textContent = "Fictional share offer · Historical example";

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $project_name · Version $version · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/offer.css">
+  <script src="/offer-demo.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#document-title">Skip to $title</a>
+  <!-- site-header -->
+  <main class="offer-page document-page">
+    <nav class="offer-navigation" aria-label="Offer navigation">
+      <a class="back-link" href="$back"><span aria-hidden="true">←</span> Return to offer version $version</a>
+    </nav>
+    <article class="offer-card document-sheet">
+      <header>
+        <p class="offer-kind">Fictional share offer</p>
+        <h1 id="document-title" tabindex="-1">$title</h1>
+        <p class="document-project">$project_name</p>
+        <p>Offer reference <strong>$offer_id</strong> · Version $version · Published <time datetime="$published_on">$published_on</time></p>
+      </header>
+      $body
+    </article>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

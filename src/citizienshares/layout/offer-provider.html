@@ -1,0 +1,43 @@
+<p>Village Funding Desk is the fictional partner hosting this rehearsal. You can review the terms and finish the demo without providing personal information or payment details.</p>
+<h2>Review the archived terms</h2>
+<dl class="facts">
+  <div><dt>Issuer</dt><dd>$issuer</dd></div>
+  <div><dt>Share class</dt><dd>$share_class</dd></div>
+  <div><dt>Price per share</dt><dd>$price</dd></div>
+  <div><dt>Closing date in this example</dt><dd>$closes_on</dd></div>
+</dl>
+<h3>Main risk</h3><p>$risk</p>
+<ul class="document-links">
+  <li><a href="$specimen">Specimen offer document</a></li>
+  <li><a href="$risks">Risk disclosure</a></li>
+</ul>
+<h3>Where a complaint would go</h3>
+<p>In the proposed model, Village Funding Desk’s complaints team would handle concerns about the subscription process, using the offer reference and version above. Its payment provider would handle funds.</p>
+<details id="manual-quantity" class="manual-quantity">
+  <summary>Change the sample quantity</summary>
+  <form class="provider-form" action="$provider" method="get">
+    <input type="hidden" name="offer_id" value="$offer_id">
+    <input type="hidden" name="version" value="$version">
+    <label for="revised-units">New number of shares</label>
+    <input type="number" name="units" id="revised-units" value="$units" min="$minimum_units" max="$maximum_units" step="1" required aria-describedby="revised-range">
+    <p id="revised-range">Choose $minimum_units to $maximum_units shares.</p>
+    <div class="document-actions"><button type="submit">Review updated total</button></div>
+  </form>
+</details>
+<form class="provider-form" id="provider-review" action="$provider" method="get" data-price-minor="$price_minor">
+  <input type="hidden" name="offer_id" value="$offer_id">
+  <input type="hidden" name="version" value="$version">
+  <input type="hidden" name="step" value="complete">
+  <label for="provider-units">Sample number of shares</label>
+  <input type="number" name="units" id="provider-units" value="$units" min="$minimum_units" max="$maximum_units" step="1" required readonly aria-describedby="provider-range provider-error">
+  <p id="provider-range">Choose $minimum_units to $maximum_units shares. Completing the rehearsal creates no order or payment.</p>
+  <p id="provider-error" role="status"></p>
+  <div class="estimate-total">
+    <span id="provider-cost-label">Illustrative total</span>
+    <output id="provider-cost" for="provider-units" aria-labelledby="provider-cost-label">$amount</output>
+  </div>
+  <div class="document-actions">
+    <button type="submit">Complete rehearsal</button>
+    <a href="$back">Cancel and return to the offer</a>
+  </div>
+</form>

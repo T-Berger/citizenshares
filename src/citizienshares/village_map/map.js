@@ -3,6 +3,8 @@ let projects = [];
 
 const categorySelect = document.querySelector("#category");
 const categoryPills = document.querySelector("#category-pills");
+const instrumentSelect = document.querySelector("#instrument");
+const stageSelect = document.querySelector("#offer-stage");
 const count = document.querySelector("#count");
 const directory = document.querySelector("#project-cards");
 const catalogStatus = document.querySelector("#catalog-status");
@@ -11,6 +13,7 @@ const resetView = document.querySelector("#reset-view");
 const mapElement = document.querySelector("#map");
 const cards = new Map();
 const layers = new Map();
+const offerFilters = new Map();
 let matchingVillages = null;
 let map;
 let group;
@@ -31,7 +34,7 @@ function addProjectLinks(container, project) {
   container.append(detailLink);
   if (project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
-    offerLink.href = path + "/offer";
+    offerLink.href = path + "/offer?version=" + project.offer_version;
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
     container.append(offerLink);
   }
@@ -105,22 +108,51 @@ function setUpCategories(categories) {
 
 async function displayOfferTerms() {
   try {
-    const [offers, { formatEuros }] = await Promise.all([
+    const [offers, { formatDate, formatEuros, formatMinimum }] = await Promise.all([
       readCatalogFile("/api/v1/offers"), import("./offer-format.js"),
     ]);
-    for (const offer of offers) {
+    const current = new Map(offers.map(offer => [offer.project_id, offer]));
+    const published = projects.filter(project => project.offer_version);
+    const records = await Promise.all(published.map(async project => {
+      let offer = current.get(project.id);
+      if (offer?.version !== project.offer_version) {
+        // A revision may have appeared between the catalog and collection requests.
+        const path = "/api/v1/projects/" + encodeURIComponent(project.id) + "/offer/versions/";
+        offer = await readCatalogFile(path + project.offer_version);
+      }
+      if (offer.project_id !== project.id || offer.version !== project.offer_version || offer.currency !== "EUR") {
+        throw new Error("Unexpected offer record");
+      }
+      return offer;
+    }));
+    const today = new Date().toISOString().slice(0, 10);
+    const instruments = new Set();
+    for (const offer of records) {
+      let stage = "current";
+      if (offer.closes_on < today) stage = "past";
+      else if (offer.published_on > today) stage = "upcoming";
+      offerFilters.set(offer.project_id, { instrument: offer.share_class, stage });
+      instruments.add(offer.share_class);
       const card = cards.get(offer.project_id);
-      if (!card || offer.currency !== "EUR") continue;
-      const minimum = BigInt(offer.minimum_units) * BigInt(offer.unit_price_minor);
-      for (const [label, value] of [["Minimum subscription", minimum], ["Capital target", offer.target_minor]]) {
+      const facts = [
+        ["Issuer", offer.issuer], ["Closing date", formatDate(offer.closes_on)],
+        ["Minimum subscription", formatMinimum(offer)], ["Capital target", formatEuros(offer.target_minor)],
+      ];
+      for (const [label, value] of facts) {
         const term = document.createElement("div");
-        term.append(makeNode("dt", "", label), makeNode("dd", "", formatEuros(value)));
+        term.append(makeNode("dt", "", label), makeNode("dd", "", value));
         card.offerTerms.append(term);
       }
       card.offerTerms.hidden = false;
     }
+    for (const name of [...instruments].sort()) instrumentSelect.add(new Option(name, name));
+    instrumentSelect.disabled = instruments.size === 0;
+    stageSelect.disabled = false;
+    instrumentSelect.addEventListener("change", showProjects);
+    stageSelect.addEventListener("change", showProjects);
   } catch {
-    // Cards retain their published-offer links when the optional figures are unavailable.
+    document.getElementById("offer-filter-status").textContent =
+      "Offer terms could not be loaded. You can still browse projects and open their offers.";
   }
 }
 
@@ -162,8 +194,11 @@ function showProjects() {
   }
   let total = 0;
   for (const project of projects) {
+    const offer = offerFilters.get(project.id);
     const visible = (selected === "all" || project.category === selected) &&
-      (matchingVillages === null || matchingVillages.has(project.village));
+      (matchingVillages === null || matchingVillages.has(project.village)) &&
+      (!instrumentSelect.value || instrumentSelect.value === offer?.instrument) &&
+      (!stageSelect.value || stageSelect.value === (offer?.stage ?? "proposal"));
     cards.get(project.id).item.hidden = !visible;
     if (visible) {
       total++;

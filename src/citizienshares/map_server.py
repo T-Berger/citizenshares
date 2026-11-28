@@ -16,6 +16,8 @@ from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
 from citizienshares.accounts import account_database_path, handle_accounts
+from citizienshares.guide import handle_guide
+from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
 from citizienshares.responses import json_response, page_response
@@ -64,6 +66,7 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
     public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
+    public_files["/guide"] = public_files["/guide.html"]
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
     category_ids = frozenset(labels)
@@ -80,12 +83,19 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["X-Content-Type-Options"] = "nosniff"
             return response
+        guide = handle_guide(request, repository, local_preview=local_preview)
+        if guide is not None:
+            guide.headers["Cache-Control"] = "no-store"
+            return guide
         account_response = handle_accounts(request, repository, category_ids)
         if account_response is not None:
             return account_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
+        demo = handle_offer_demo(request, repository)
+        if demo is not None:
+            return demo
         if path != "/projects/new" and (
             detail := re.fullmatch(r"(/api/v1)?/projects/([\w-]+)", path)
         ):

@@ -21,6 +21,12 @@ Open the URL printed in the terminal. Choose **Explore projects**, filter by **R
 
 To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to see all three businesses together. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
 
+## Three-minute hackathon demo
+
+1. Search for **Feldheim** and choose an investment instrument. The map and project list update together. The offer cards identify the issuer and show when each fictional offer closes.
+2. Open **Ask the project guide** and select **Compare Mill roof solar and Village grocery**. The solar minimum is four €25 shares (€100), and the grocery minimum is three €20 shares (€60). Follow a source below the answer to read the dated terms. With OpenAI enabled, the guide can choose catalog tools to answer questions. Without a key, the same examples work from the local catalog. [Project guide](http://127.0.0.1:8000/guide)
+3. On the solar offer, open **Risk disclosure** and see what roof repairs could do to income. Return to the offer, enter **5** shares and choose **Open the provider simulator**. Review the €125 total, then cancel or finish the rehearsal. The simulator uses fictional euros and creates no financial commitment. [Solar offer](http://127.0.0.1:8000/projects/mill-roof/offer)
+
 ## Deploy the app to Railway
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
@@ -47,7 +53,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive village map, compare the grocery and solar offers, estimate a sample share cost and reopen a dated version of either offer. The optional donation sandbox runs through a separate CLI command. Residents can share ideas on the village board, keep a private saved-project list and try practice investments with fictional euros. Investment subscriptions, volunteer bookings and smart contracts are planned.
+**Available today.** Browse the interactive village map, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Recorded subscription orders, volunteer bookings and smart contracts are planned.
 
 ## Explore the village map
 

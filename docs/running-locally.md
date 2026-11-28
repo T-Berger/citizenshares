@@ -11,6 +11,14 @@ uv run --locked citizenshares serve
 
 The default address is `http://127.0.0.1:8000/`. Keep that terminal open. Use a second terminal for the requests below. Pass `--port 0` to have the operating system choose a free local port and use the printed address in place of port 8000. Stop the process with Ctrl+C.
 
+## Run the project guide
+
+Open `/guide` and select one of the three example questions. **Local catalog** answers come from the server's public records and work without an API key. The comparison links to the terms versions used in the answer.
+
+For live AI, supply `OPENAI_API_KEY` to the local server through its process environment. Restart the server and ask a question. **OpenAI + catalog** identifies an answer produced with the OpenAI Responses API. The default model is `gpt-4.1-mini`. Use `OPENAI_MODEL` to select another model that supports function calling and structured output. The guide sends the question and the relevant public catalog results to OpenAI with response storage disabled. Use fictional project details in questions. [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
+
+Hosted deployments serve local answers by default. To enable paid calls for visitors, configure `OPENAI_API_KEY` as a service secret and set `CITIZENSHARES_GUIDE_HOSTED=1`. Keep keys out of browser code and version control. Each worker allows up to 12 paid questions per minute and, in hosted mode, 120 per rolling 24 hours. Each paid question can use up to three model responses. If the service is unavailable or the question allowance runs out, the guide answers from the local catalog.
+
 ## Resident accounts
 
 Open any project, choose **Sign in to save project**, register with a username and a password, then open **My account** to see that project. Your saved list persists after signing out and restarting the server. A password change requires the current password and signs out your other sessions. This first release uses usernames without collecting email addresses. A forgotten-password recovery flow is still planned.
@@ -63,10 +71,13 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/api/v1/account/projects` | The signed-in resident’s published projects |
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
 | `/offers/compare` | Compare up to three current offers and open the version shown for each project |
+| `/guide` | Ask the project guide about public records and follow its sources |
 | `/api/v1/offers` | An array of the current published offer records in directory catalog order |
 | `/projects/mill-roof/offer` | The offer page and calculator. Add `?version=1` to read a specific version. |
 | `/api/v1/projects/mill-roof/offer` | The currently published record for this project |
 | `/api/v1/projects/mill-roof/offer/versions/1` | The original version 1 record |
+| `/projects/mill-roof/offer/versions/1/specimen`, `/projects/mill-roof/offer/versions/1/risks` | Printable documents for the original version |
+| `/projects/mill-roof/offer/provider?offer_id=mill-roof-ordinary&version=1` | Review those terms in the local provider simulator |
 | `/healthz` | HTTP 200 with `{"status":"ok"}` when the server is responding |
 
 Unknown projects and unpublished versions return HTTP 404 from the offer API. The JSON represents euro amounts in integer cents and quantities in whole shares. In the solar example, `unit_price_minor` is 2500 and `minimum_units` is 4. Multiplying them gives 10,000 cents, or €100. `minimum_raise_minor` and `target_minor` apply to the whole project.
@@ -75,7 +86,7 @@ Unknown projects and unpublished versions return HTTP 404 from the offer API. Th
 
 - **Python** starts a loopback HTTP server, serves bundled browser assets and resolves offer requests. Both CLI names, `citizenshares serve` and `citizenshares map`, use that server. The Python package retains its original spelling, `citizienshares`. [CLI](../src/citizienshares/sandbox.py) · [HTTP server](../src/citizienshares/map_server.py)
 - **SQLite** stores resident proposals in the same catalog as packaged projects and versioned offers. By default the catalog lives in `offers.sqlite3` beside the accounts database. Set `CITIZENSHARES_DB_PATH` to choose another file. Use a persistent volume to retain both databases across deployments.
-- **The browser** loads the map and directory from the same project catalog. Selecting a project with terms opens an HTML page that requests the current or bookmarked version from the API. Only the street tiles need an external service after installation. The directory, map shapes, offer and calculator work locally. [Map code](../src/citizienshares/village_map/map.js) · [Offer code](../src/citizienshares/village_map/offer.js)
+- **The browser** loads the map and directory from the same project catalog. Selecting a project with terms opens an HTML page that requests the current or bookmarked version from the API. Street tiles load online. The directory, map shapes, offers, calculator and local project guide work offline after installation. [Map code](../src/citizienshares/village_map/map.js) · [Offer code](../src/citizienshares/village_map/offer.js)
 - **Payments** have their own entry point. The offer and calculator are read-only. The optional `citizenshares preview` command prints a sample donation request offline. Only `citizenshares checkout` contacts Mollie and requires a test key. [Test checkout setup](../README.md#try-the-donation-sandbox)
 
 ## Publish an offer

@@ -4,11 +4,13 @@ A resident should be able to see what they committed, how to withdraw and what h
 
 ## Starting point
 
-The account area supports private practice investments using fictional euros. These can be saved or removed. The provider handoff, actual order and closing tasks below are planned. Rehearse with a fictional investor, a simulated partner and a versioned offer. Live onboarding and subscriptions depend on the selected partner’s permissions, investor protections and agreed funds flow. [Offer terms](02-offer-terms.md) · [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
+The account area supports private practice investments using fictional euros. These can be saved or removed. Every offer also links to the local Village Funding Desk simulator. Choose a quantity in the offer estimator, open the simulator, review the exact archived terms and cancel or complete the rehearsal. The illustrative receipt exists only in the browser response. Recording orders and closing remain planned. Live onboarding and subscriptions depend on the selected partner’s permissions, investor protections and agreed funds flow. [Offer terms](02-offer-terms.md) · [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
+
+To revisit the first handoff, open `/projects/mill-roof/offer/provider?offer_id=mill-roof-ordinary&version=1`. The server checks the offer reference, reads the specified archive and calculates the illustrative total using that edition’s price. This public route works without an account. It stores no order, receipt or payment information.
 
 ## Work items
 
-- [ ] **SUB-01** Build a local partner simulator that receives the `offer_id` and integer `version` of the terms the resident viewed. For the first handoff, resolve `mill-roof-ordinary` version `1` to its archived record even if the current version has changed. Leaving before confirmation creates no commitment.
+- [x] **SUB-01** Build a local partner simulator that receives the `offer_id` and integer `version` of the terms the resident viewed. For the first handoff, resolve `mill-roof-ordinary` version `1` to its archived record even if the current version has changed. Leaving before confirmation creates no commitment.
 - [ ] **SUB-02** Record the accepted order — one partner reference links the resident to their accepted terms, amount, timestamp and applicable withdrawal deadline. Replayed confirmations produce one commitment.
 - [ ] **SUB-03** Handle withdrawal — link to the partner’s withdrawal action, show its confirmed outcome and exclude revoked orders from closing. For funds already collected, track the return through provider confirmation.
 - [ ] **SUB-04** Reconcile payments — match the provider’s cleared EUR amount to the subscription reference. An unmatched, short or reversed payment enters review. Retrying an update counts the same euros once.

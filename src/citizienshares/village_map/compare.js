@@ -29,6 +29,12 @@ function heading(text, scope) {
 }
 
 function renderComparison(offers) {
+  const guide = document.getElementById("comparison-guide");
+  if (offers.length) {
+    const projects = offers.map(offer => offer.project_name).join(" and ");
+    const question = offers.length > 1 ? "Compare " + projects : "What are the risks of " + projects + "?";
+    guide.href = "/guide?" + new URLSearchParams({ question });
+  }
   const headings = document.getElementById("project-headings");
   headings.replaceChildren(heading("Offer terms", "col"));
   for (const offer of offers) {

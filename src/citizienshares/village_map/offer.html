@@ -31,6 +31,7 @@
       <nav class="offer-meta" aria-label="Offer version and calculator">
         <span id="edition"></span>
         <a id="permalink">Link to this version</a>
+        <a href="#documents-title">Offer documents</a>
         <a href="#units">Estimate share cost</a>
       </nav>
       <div class="offer-summary">
@@ -56,6 +57,7 @@
           <h3>What the money buys</h3><p id="proceeds"></p>
           <h3 id="main-risk">What could go wrong?</h3>
           <p id="risk"></p>
+          <p id="guide-question" hidden><a id="offer-guide">Ask the guide about risks in the current offer</a></p>
         </section>
       </div>
       <div class="offer-layout">
@@ -74,6 +76,16 @@
             <h3>Dilution</h3><p id="dilution"></p>
             <h3>Transfers</h3><p id="transfer"></p>
           </section>
+          <section class="offer-card" aria-labelledby="documents-title">
+            <h2 id="documents-title">Offer documents</h2>
+            <p>Read or print the documents for the version of the offer shown here.</p>
+            <ul class="document-links">
+              <li><a id="specimen">Specimen offer document</a></li>
+              <li><a id="risks">Risk disclosure</a></li>
+            </ul>
+            <h3>Subscriptions and complaints</h3>
+            <p>In this example, Village Funding Desk is the fictional crowdfunding partner. It would host subscriptions and handle complaints about the subscription process. Its payment provider would handle the euros. Quote the offer reference and version when raising a concern.</p>
+          </section>
         </div>
 
         <aside class="offer-card estimator" aria-labelledby="estimate-title">
@@ -86,6 +98,11 @@
             <span id="cost-label">Illustrative share cost</span>
             <output id="cost" for="units" aria-labelledby="cost-label" aria-live="polite"></output>
           </div>
+          <section class="practice" aria-labelledby="provider-title">
+            <h3 id="provider-title">Try the provider handoff</h3>
+            <p>Review this quantity and the dated terms at the simulated Village Funding Desk. The rehearsal uses fictional euros and requires no account or payment details.</p>
+            <a id="provider-handoff">Open the provider simulator</a>
+          </section>
           <section class="practice" aria-labelledby="practice-title">
             <h3 id="practice-title">Private practice investment</h3>
             <p>Save this fictional estimate to your account. Saving again replaces your previous amount for this project. No money moves and no shares are issued.</p>

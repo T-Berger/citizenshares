@@ -74,3 +74,33 @@
 @media (max-width: 360px) {
   .offer-figures { grid-template-columns: 1fr; }
 }
+
+.document-links { padding-inline-start: 1.25rem; line-height: 1.65; }
+.document-links a, .document-actions a { font-weight: 630; }
+#provider-handoff[aria-disabled="true"] { color: var(--muted); }
+.document-page { max-width: 57rem; }
+.document-sheet { margin-top: 1rem; padding: clamp(1.3rem, 4vw, 3.5rem); overflow-wrap: anywhere; }
+.document-sheet header { padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); margin-bottom: 1.35rem; }
+.document-sheet h1 { margin: 1rem 0 0.5rem; font-size: clamp(2rem, 5vw, 3.25rem); }
+.document-project { margin: 0 0 0.3rem; font-weight: 650; font-size: 1.2rem; }
+.document-sheet h2 { margin: 1.5rem 0 0.55rem; }
+.document-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1.5rem; margin-top: 1.35rem; }
+.document-actions button { min-height: 2.8rem; padding: 0.6rem 1.1rem; border: 0; border-radius: 2rem; background: var(--pine); color: #fff; font: inherit; font-weight: 650; }
+.provider-form { margin-top: 1.5rem; padding-top: 1.4rem; border-top: 1px solid var(--border); }
+.provider-form label { display: block; font-weight: 650; }
+.manual-quantity { margin-top: 1.25rem; }
+.manual-quantity summary { width: fit-content; padding: 0.5rem 0; color: var(--pine); cursor: pointer; font-weight: 650; }
+.manual-quantity[open] + #provider-review { display: none; }
+#provider-cost { display: block; color: var(--pine); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#provider-error { color: var(--route); }
+#provider-review button:disabled { opacity: 0.55; cursor: default; }
+.provider-form input[type="number"] { width: min(12rem, 100%); min-height: 2.75rem; margin: 0.45rem 0; padding: 0.45rem 0.7rem; border: 1px solid #748c7b; border-radius: 0.5rem; background: white; color: var(--ink); font: inherit; }
+@media print {
+  @page { margin: 16mm; }
+  :root, body { background: white; color: black; }
+  .site-header, .site-footer, .skip-link, .document-page .offer-navigation, .document-actions { display: none; }
+  .document-page, .document-sheet { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
+  .document-sheet h2, .document-sheet h3 { break-after: avoid; }
+  .document-sheet .facts div, .document-sheet li { break-inside: avoid; }
+  .document-sheet .offer-kind { padding: 0; background: transparent; }
+}

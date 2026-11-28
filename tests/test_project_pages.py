@@ -18,6 +18,7 @@ def test_navigation_connects_the_public_pages_and_organizer(
         "/projects/new",
         "/projects/mill-roof/offer?version=1",
         "/offers/compare",
+        "/guide",
         "/account",
         "/ideas",
         "/admin/offers/new",
@@ -27,7 +28,7 @@ def test_navigation_connects_the_public_pages_and_organizer(
         html = page.get_data(as_text=True)
         assert '<nav class="site-nav" aria-label="Main navigation">' in html
         assert '<nav aria-label="Footer navigation">' in html
-        for target in ("/#projects", "/#map", "/offers/compare", "/ideas", "/account"):
+        for target in ("/#projects", "/#map", "/offers/compare", "/ideas", "/account", "/guide"):
             assert f'href="{target}"' in html
     home = client.get("/").get_data(as_text=True)
     assert 'id="projects"' in home and 'id="map"' in home

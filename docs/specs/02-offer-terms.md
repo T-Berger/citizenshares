@@ -8,6 +8,8 @@
 
 With the local app running, open `/projects/mill-roof/offer`. The issuer, signatory and dates are fictional. The current JSON is at `/api/v1/projects/mill-roof/offer`. Version 1 is permanently identified by `/api/v1/projects/mill-roof/offer/versions/1`. Publish later revisions as new records so the original remains readable. [Version 1 record](../../src/citizienshares/offers/mill-roof/1.json)
 
+The offer links to a printable specimen and risk disclosure. Both carry the offer reference, version and publication date. Open `/projects/mill-roof/offer/versions/1/specimen` or `/projects/mill-roof/offer/versions/1/risks` to read version 1 directly, including when a later edition is current. The fictional Village Funding Desk explains the proposed partner’s subscription and complaints roles.
+
 ## Resident user story
 
 As a Feldheim resident, I can open Mill roof solar from its map pin or its entry under **Energetic Projects** and read the same fictional share offer. I can see which company I would own shares in, what four shares would cost me, and what would happen to my money if the project raised too little.
@@ -21,8 +23,8 @@ As a Feldheim resident, I can open Mill roof solar from its map pin or its entry
 - [x] **OFFER-01** Link one fictional offer to `mill-roof` in the project catalog. Each share costs €25. The minimum subscription is four shares (€100), the minimum raise is €60,000 and the target is €100,000.
 - [x] **OFFER-02** Show the use of proceeds, fees, milestones and missed-target policy from the same record. A resident can see how a smaller raise would change the array and what happens below the minimum.
 - [x] **OFFER-03** Describe voting, dividends, dilution, transfer restrictions and downside risk. A resident can read why electricity revenue might yield no dividend and how roof repairs could cause a loss.
-- [ ] **OFFER-04** Publish a dated, versioned specimen offer document and risk disclosure. Link both from the offer. Verify that publishing a revised disclosure leaves the earlier version available through its original reference.
-- [ ] **OFFER-05** Show who would host subscriptions and handle complaints in the proposed partner model. Verify that a reviewer can identify the fictional offer, sample documents and provider role without supplying payment details.
+- [x] **OFFER-04** Publish a dated, versioned specimen offer document and risk disclosure. Link both from the offer. Verify that publishing a revised disclosure leaves the earlier version available through its original reference.
+- [x] **OFFER-05** Show who would host subscriptions and handle complaints in the proposed partner model. Verify that a reviewer can identify the fictional offer, sample documents and provider role without supplying payment details.
 
 ## Acceptance scenario
 
