@@ -49,6 +49,12 @@ function searchNames(project) {
 function createFundingPanel(project) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
+  const reference = project.source === "public_reference";
+  const hero = makeNode("header", "popup-hero", "");
+  const category = project.category.split("-")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  const location = makeNode("div", "popup-location", "");
+  location.append(icon("pin"), makeNode("span", "", locationLabel(project)));
   popup.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -56,18 +62,30 @@ function createFundingPanel(project) {
       layers.get(project.id)?.getElement()?.focus({ preventScroll: true });
     }
   });
-  popup.append(
-    makeNode("span", "popup-eyebrow", project.offer_version ? "Fictional share offer" : "Project proposal"),
+  const status = reference ? "Documented project · no CitizenShares offer" :
+    project.offer_version ? "share offer" : "project idea";
+  hero.append(
+    makeNode("span", "popup-eyebrow", category + " · " + status),
     makeNode("h3", "popup-title", project.name),
-    makeNode("p", "card-village", locationLabel(project)),
-    makeNode("p", "popup-summary", project.detail)
+    location
   );
+  popup.append(hero, makeNode("p", "popup-summary", project.detail));
+
+  const links = makeNode("div", "popup-project-links", "");
+  addProjectLinks(links, project);
+  const cardLink = makeNode("a", "offer-link", "Show project card");
+  cardLink.href = "#card-" + project.id;
+  links.append(cardLink);
+  if (reference) {
+    popup.append(links);
+    return popup;
+  }
 
   const choices = makeNode("div", "funding-choices", "");
   choices.setAttribute("role", "group");
   choices.setAttribute("aria-label", "Possible funding routes");
-  const shares = makeNode("button", "funding-choice", "Community shares");
-  const giving = makeNode("button", "funding-choice", "Charitable giving");
+  const shares = makeNode("button", "funding-choice", "Invest in shares");
+  const giving = makeNode("button", "funding-choice", "Support a cause");
   for (const button of [shares, giving]) button.type = "button";
   shares.setAttribute("aria-pressed", "true");
   giving.setAttribute("aria-pressed", "false");
@@ -104,11 +122,6 @@ function createFundingPanel(project) {
   choices.append(shares, giving);
   setRoute(true);
 
-  const links = makeNode("div", "popup-project-links", "");
-  addProjectLinks(links, project);
-  const cardLink = makeNode("a", "offer-link", "Show project card");
-  cardLink.href = "#card-" + project.id;
-  links.append(cardLink);
   const ideasLink = makeNode("a", "popup-ideas-link", "Suggest an idea ↗");
   ideasLink.href = "https://github.com/T-Berger/citizenshares/issues/new";
   ideasLink.target = "_blank";
@@ -120,11 +133,13 @@ function createFundingPanel(project) {
 
 function addProjectLinks(container, project) {
   const path = "/projects/" + encodeURIComponent(project.id);
-  const detailLink = makeNode("a", "offer-link", "View project details");
+  const reference = project.source === "public_reference";
+  const label = reference ? "View project and source" : "View project details";
+  const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
-  detailLink.setAttribute("aria-label", "View project details for " + project.name);
+  detailLink.setAttribute("aria-label", label + " for " + project.name);
   container.append(detailLink);
-  if (project.offer_version) {
+  if (!reference && project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
     offerLink.href = path + "/offer?version=" + project.offer_version;
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
@@ -208,7 +223,8 @@ function createCard(project, category) {
   art.append(icon(document.getElementById("icon-" + category.id) ? category.id : "pin"));
   const topline = makeNode("div", "card-topline", "");
   const stage = makeNode("span", "card-stage", project.offer_version ? "Example offer" :
-    project.source === "resident" ? "Resident proposal" : "Example proposal");
+    project.source === "resident" ? "Resident proposal" :
+    project.source === "public_reference" ? "Documented project · no CitizenShares offer" : "Example proposal");
   const bookmark = makeNode("button", "card-save", "");
   bookmark.type = "button";
   bookmark.append(icon("bookmark"));
@@ -365,7 +381,8 @@ function selectProject(id, refit = true) {
   const layer = layers.get(id);
   if (refit && layer && mapElement.clientWidth) {
     const bounds = L.featureGroup([layer]).getBounds();
-    map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17, animate: false });
+    const maxZoom = cards.get(id).project.source === "public_reference" ? 13 : 17;
+    map.fitBounds(bounds, { padding: [45, 45], maxZoom, animate: false });
     layer.openPopup();
   } else if (refit) {
     fitVisible();
@@ -454,9 +471,9 @@ function initialiseSearch() {
   document.getElementById("project-search").addEventListener("submit", event => {
     event.preventDefault();
     apply(input.value);
-    history.replaceState(null, "", "#projects");
-    setView("list");
-    document.getElementById("directory-title").focus();
+    history.replaceState(null, "", "#map");
+    setView("map");
+    mapElement.focus();
   });
   document.querySelector("#reset-filters").addEventListener("click", () => {
     areaIds = null;
@@ -603,8 +620,8 @@ function initialiseMap() {
     layer.bindPopup(() => createFundingPanel(project), {
       className: "project-funding-popup",
       maxWidth: 380,
-      minWidth: 150,
-      autoPanPadding: [12, 12],
+      minWidth: 260,
+      autoPanPadding: [24, 24],
     });
     layer.on("popupopen", () => {
       layer.closeTooltip();
@@ -666,7 +683,10 @@ async function start() {
   }
 
   const firstByRegion = new Map();
+  const firstByVillage = new Map();
   for (const project of projects) {
+    const place = locationLabel(project).toLocaleLowerCase();
+    if (!firstByVillage.has(place)) firstByVillage.set(place, project);
     if (!project.region) continue;
     const key = project.region.toLocaleLowerCase();
     if (!firstByRegion.has(key)) firstByRegion.set(key, project);
@@ -689,9 +709,9 @@ async function start() {
 
   setUpCategories(categories);
   const categoryById = new Map(categories.map(category => [category.id, category]));
-  // Introduce each region before showing the rest of the sectors and projects.
+  // Introduce the regions and villages before showing the remaining sectors.
   const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
-  recommended = [...new Set([...firstByRegion.values(), ...firstInCategory, ...projects])];
+  recommended = [...new Set([...firstByRegion.values(), ...firstByVillage.values(), ...firstInCategory, ...projects])];
   for (const project of recommended) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();

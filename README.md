@@ -19,7 +19,7 @@ uv run --locked citizenshares serve
 
 Open the URL printed in the terminal. Search for **Village grocery** or select **Retail** to find the shop in both the results and the map. Its card opens the project profile and dated share terms. Choose **Compare offers** to see the shop and Mill roof solar side by side. Both current offers start at one share. A grocery share costs €20 and a solar share costs €25. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
-To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to see all three businesses together. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
+To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to choose up to three businesses side by side. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
 
 ## Three-minute hackathon demo
 
@@ -59,13 +59,17 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 [Open the live project map](https://citizenshares-production.up.railway.app/#map).
 
-The directory includes 19 fictional projects across four German states, alongside proposals published by residents. Explore solar and grocery projects in Feldheim, a harbour gear library in Husum, market delivery rounds in Lüneburg or a touring repair café in Bamberg. Choose a region to filter the map and list together, then narrow the results by category or project name. [Open the local project map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The packaged directory covers nine communities in Germany, Ireland and England. Its 26 listings include five documented projects and 21 illustrative projects. Residents can also publish proposals. Choose a region to filter the map and list together, then narrow the results by category or project name. [Open the local project map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+
+In Lesbury, the shop records that 140 shareholders bought 44,300 shares in its 2023 campaign. In Exelby, the pub’s 2018 prospectus sets out the price and target of its historical offer. Cloughjordan Community Farm, Dorfladen Farchant and the Barlissen heat network show three other ways to run village services. Each profile links back to the operator or municipality. [Lesbury share offer archive](https://lesburyshop.co.uk/share-offer/) · [Exelby share prospectus](https://www.exelbygreendragonpub.co.uk/wp-content/uploads/2018/06/Share-Prospectus.pdf)
+
+For a practice investment, try the fictional cycle lockers in Farchant at €12 per share or the fictional cold store in Cloughjordan at €40. Both use the account receipt flow. [Cycle locker terms](src/citizienshares/offers/valley-cycle-lockers/1.json) · [Cold store terms](src/citizienshares/offers/orchard-lane-cold-store/1.json)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
-Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by town, region or project name filters the directory and refits the map to matching projects without opening a popup.
+Reference pins link to a profile with the publisher, source and an approximate village location. Pins for illustrative projects explain possible routes for community shares and separate charitable giving. No payment is taken from the map. Submitting a town, region or project name opens the map and fits it to matching projects.
 
 To browse by location, choose **Map**, pan or zoom, then select **Search this area**. The area works alongside the project type, offer stage and budget filters. Use **Clear map area** to return to all locations matching those filters.
 

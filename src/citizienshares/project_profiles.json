@@ -245,5 +245,96 @@
       "Publish a trial timetable and the session fee for each host.",
       "Report attendance, completed repairs and costs after the first tour."
     ]
+  },
+  "cloughjordan-community-farm": {
+    "purpose": "Pool household contributions to pay for a shared harvest in County Tipperary.",
+    "operations": "The growers deliver vegetables and herbs to a single collection point. Members collect what their households need.",
+    "benefit": "A shared collection point gives members regular access to produce grown nearby.",
+    "risk": "For a village studying this model, a useful question is how members would divide a smaller harvest after poor growing weather.",
+    "participation": "The farm lists optional ways for members to help with growing, farm coordination and community events.",
+    "metric": "For a similar project, compare the number of member households with how much produce is available at each collection.",
+    "milestones": [
+      "For a similar farm, ask households what they would collect in each season.",
+      "Work out how membership fees could cover a grower’s wages.",
+      "Try one collection and record how much produce is left over."
+    ]
+  },
+  "farchant-village-shop": {
+    "purpose": "Restore a walkable place to buy groceries and meet neighbours in a Bavarian village.",
+    "operations": "The shop sells everyday goods and regional products. Its café corner serves people stopping for lunch as well as shoppers.",
+    "benefit": "Residents can buy essentials locally, and nearby producers have a village outlet for their goods.",
+    "risk": "A group considering a similar shop could test whether weekday sales would cover staffing and fresh stock.",
+    "participation": "The shop’s own account explains how residents came together after the previous grocer closed.",
+    "metric": "For a comparable shop, track how much fresh food sells before its use-by date.",
+    "milestones": [
+      "For a similar shop, ask households which essentials they currently travel to buy.",
+      "Compare wholesale prices and delivery days for those items.",
+      "Test opening hours against the times residents say they can visit."
+    ]
+  },
+  "barlissen-village-heat": {
+    "purpose": "Use a shared network to bring locally generated heat to cooperative members in Lower Saxony.",
+    "operations": "The local authority describes combined electricity and heat generation from biogas, with a wood-fired boiler for peak heating demand.",
+    "benefit": "Connected households can draw heat through one local distribution network.",
+    "risk": "For a village assessing a similar network, widely spaced connections could raise the cost of pipework per household.",
+    "participation": "A resident considering the same approach in another village could map interested households and ask how faults would be reported.",
+    "metric": "For a comparable network, compare heat leaving the plant with heat delivered to buildings over a heating season.",
+    "milestones": [
+      "For a similar network, survey the heat demand of interested buildings.",
+      "Estimate the length of pipe needed to reach those buildings.",
+      "Check how heat would reach homes during planned maintenance."
+    ]
+  },
+  "exelby-green-dragon": {
+    "purpose": "The society’s 2018 plan paired community ownership of the building with a tenancy to run the pub.",
+    "operations": "The prospectus set out separate budgets for buying and improving the building. It proposed using member shares, grants and borrowing to cover them.",
+    "benefit": "The society wanted a place where villagers could meet as well as a pub that could attract visitors from further afield.",
+    "risk": "For a similar village, how much repair work could its budget absorb before the doors opened?",
+    "metric": "Compare the purchase and refurbishment budgets, then calculate how much of each would depend on grants or loans.",
+    "participation": "Use the archived prospectus to discuss which decisions would sit with members and which would sit with the tenant.",
+    "milestones": [
+      "Read the 2018 prospectus and identify the intended use of the share capital.",
+      "Separate the purchase price from the provisional renovation costs.",
+      "Compare the tenant’s role with the society’s responsibilities as building owner."
+    ]
+  },
+  "lesbury-community-shop": {
+    "purpose": "Residents used a community share offer to reopen their village shop.",
+    "operations": "The shop’s archive brings together its original prospectus, frequently asked questions and society rules, alongside the final share count.",
+    "benefit": "Residents gained a way to support reopening a shop in their own village.",
+    "risk": "For a similar shop, which weekly costs would continue even if few customers came in?",
+    "metric": "Compare the number of shareholders with the number of shares purchased. These figures answer different questions about community participation.",
+    "participation": "Read the archived documents to see how a resident could assess the plans behind a village shop.",
+    "milestones": [
+      "Find the offer’s closing date and the share count in the archived result.",
+      "Read the original prospectus to identify the assumptions behind the shop.",
+      "Use the society rules to trace how a member can take part in decisions."
+    ]
+  },
+  "orchard-lane-cold-store": {
+    "purpose": "Explore how a shared cold room might let small producers hold fruit and vegetables between harvest and delivery. The site and business are fictional.",
+    "operations": "Producers would book space by the pallet-week. A storekeeper would check intake temperatures and schedule pickups.",
+    "benefit": "A shared facility could give a small grower refrigeration without having to buy a separate unit.",
+    "risk": "Electricity is needed even when few pallets are booked. A refrigeration failure could also spoil a customer's stock.",
+    "metric": "Track paid pallet-weeks against available capacity and electricity cost per occupied space.",
+    "participation": "Growers could share anonymous estimates of the weekly space they need in and out of season.",
+    "milestones": [
+      "Compare seasonal booking estimates with the cost of running a cold room.",
+      "Price the insulated room, cooling unit and emergency storage arrangement.",
+      "Trial one harvest cycle and review paid occupancy before expanding."
+    ]
+  },
+  "valley-cycle-lockers": {
+    "purpose": "Explore whether a bank of secure cycle lockers could pay for its upkeep in Farchant. The location and operating company are fictional.",
+    "operations": "The operator would offer monthly locker hire and short stays. Hire fees would pay for inspections, cleaning and lock repairs.",
+    "benefit": "Riders could leave a bicycle sheltered and locked while they walk to nearby destinations.",
+    "risk": "A busy summer could mask weak demand for monthly hire in winter. Empty bays would still need inspection.",
+    "metric": "Compare occupied locker-days and repair costs across seasons.",
+    "participation": "Residents could record when they need secure parking and test access with a cargo bike.",
+    "milestones": [
+      "Survey year-round demand and usable bicycle sizes.",
+      "Agree a suitable site and obtain a quote for the first bank of lockers.",
+      "Compare three months of occupancy and maintenance with the operating budget."
+    ]
   }
 }

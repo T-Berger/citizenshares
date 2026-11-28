@@ -87,7 +87,24 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
     ]
     assert "1 share at €25" in comparison["answer"] and "1 share at €20" in comparison["answer"]
     single = ask(api, "Which projects can I try with one share?")
-    assert single["sources"] == comparison["sources"]
+    assert {s["url"] for s in single["sources"]} == {
+        *(s["url"] for s in comparison["sources"]),
+        "/projects/orchard-lane-cold-store/offer?version=1",
+        "/projects/valley-cycle-lockers/offer?version=1",
+    }
+    village = ask(api, "Find projects in Cloughjordan")
+    assert {s["url"] for s in village["sources"]} == {
+        "/projects/cloughjordan-community-farm",
+        "/projects/orchard-lane-cold-store",
+    }
+    lockers = ask(api, "What is the minimum for Valley cycle lockers?")
+    assert "1 share at €12" in lockers["answer"]
+    assert [s["url"] for s in lockers["sources"]] == [
+        "/projects/valley-cycle-lockers/offer?version=1"
+    ]
+    archived = ask(api, "What is the minimum for Lesbury Community Shop?")
+    assert "24 April 2023" in archived["answer"] and "no shares" in archived["answer"]
+    assert [s["url"] for s in archived["sources"]] == ["/projects/lesbury-community-shop"]
     risks = ask(api, "What could go wrong with Mill roof solar?")
     assert "roof defect" in risks["answer"].lower() and len(risks["sources"]) == 1
     farms = ask(api, "Find agriculture projects in Feldheim")

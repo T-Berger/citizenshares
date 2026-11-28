@@ -13,6 +13,10 @@ function drawProject(project) {
   get("geometry-label").textContent = project.shape;
   const location = [project.village, project.region].filter(Boolean).join(", ");
   get("project-village").textContent = location;
+  if (project.source_note?.location_note) {
+    get("location-note").textContent = project.source_note.location_note;
+    get("location-note").hidden = false;
+  }
   get("project-map").setAttribute("aria-label", "Project location in " + location +
     ". Use arrow keys to pan and plus or minus to zoom.");
   get("location").hidden = false;
@@ -53,7 +57,8 @@ function drawProject(project) {
       fillOpacity: 1,
     }),
   }).addTo(map);
-  map.fitBounds(feature.getBounds(), { padding: [36, 36], maxZoom: 16, animate: false });
+  const maxZoom = project.source === "public_reference" ? 13 : 16;
+  map.fitBounds(feature.getBounds(), { padding: [36, 36], maxZoom, animate: false });
 }
 
 function showAnonymous() {
@@ -110,13 +115,33 @@ async function changeSavedState() {
   }
 }
 
+function showSource(note) {
+  get("source-fact").textContent = note.fact;
+  const url = URL.canParse(note.url) ? new URL(note.url) : null;
+  const citation = document.createElement(url?.protocol === "https:" ? "a" : "span");
+  if (citation.tagName === "A") citation.href = url.href;
+  citation.textContent = note.title;
+  get("source-citation").append(note.publisher + " · ", citation);
+  get("project-source").hidden = false;
+}
+
 function showProject(project) {
   if (project.id !== projectId) throw new Error("Unexpected project");
   const { profile } = project;
   get("project-title").textContent = project.name;
   get("purpose").textContent = profile.purpose || project.detail;
   const resident = project.source === "resident";
+  const reference = project.source === "public_reference";
   get("proposal-type").textContent = resident ? "Resident proposal" : "Illustrative proposal";
+  if (reference) {
+    get("proposal-type").textContent = "Documented project · no CitizenShares offer";
+    get("operations-title").textContent = "How it works";
+    get("risk-title").textContent = "Considerations for a similar project";
+    get("participation-title").textContent = "Ideas for local participation";
+    get("milestones-title").textContent = "Explore a similar project";
+    get("measure-title").textContent = "A measure to consider";
+    if (project.source_note) showSource(project.source_note);
+  }
   if (resident) {
     get("project-author").textContent = "Proposed by " + project.submitted_by;
     get("project-author").hidden = false;
@@ -141,7 +166,7 @@ function showProject(project) {
   const plan = get("project-plan");
   plan.hidden = !milestones.length && !profile.metric;
   plan.setAttribute("aria-labelledby", milestones.length ? "milestones-title" : "measure-title");
-  if (project.offer_version) {
+  if (!reference && project.offer_version) {
     get("share-offer").href = projectPath + "/offer";
     get("share-offer").hidden = false;
   }

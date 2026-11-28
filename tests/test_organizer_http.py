@@ -175,3 +175,35 @@ def test_publish_persists_across_public_views_and_rejects_replacement() -> None:
         )
         for path in ("/projects.json", "/api/v1/offers", OFFER_API, f"{OFFER_API}/versions/1"):
             assert client.post(path, json=terms).status_code == 405
+
+
+def test_public_reference_projects_link_to_sources_and_cannot_receive_offers() -> None:
+    client = Client(create_app(local_organizer=True))
+    context = client.get(CONTEXT, environ_base=LOCAL_PEER).get_json()
+    eligible = {project["id"] for project in context["projects"]}
+    projects = client.get("/projects.json").get_json()
+    references = [p for p in projects if p.get("source") == "public_reference"]
+    assert {"Exelby", "Lesbury"} <= {p["village"] for p in references}
+
+    headers = {"Origin": "http://localhost", "X-CSRF-Token": context["csrf_token"]}
+    for reference in references:
+        project_id = reference["id"]
+        assert project_id not in eligible and "offer_version" not in reference
+        api_path = "/api/v1/projects/" + project_id
+        profile = client.get(api_path).get_json()
+        source = profile["source_note"]
+        assert source["url"].startswith("https://")
+        assert all(
+            source[field].strip() for field in ("title", "publisher", "fact", "location_note")
+        )
+        result = client.post(
+            PUBLISH,
+            environ_base=LOCAL_PEER,
+            headers=headers,
+            json={**heating_offer(), "project_id": project_id},
+        )
+        assert result.status_code == 400
+        assert "public reference" in result.get_json()["error"].lower()
+        assert client.get(f"{api_path}/offer").status_code == 404
+        assert client.get(f"/projects/{project_id}/offer").status_code == 404
+        assert client.get(f"{api_path}/offer/versions/1").status_code == 404

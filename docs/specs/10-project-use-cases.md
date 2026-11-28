@@ -1,6 +1,6 @@
 # Village Infrastructure Projects
 
-The [map catalog](../../src/citizienshares/village_map/projects.json) groups the fictional projects in this directory order. [Platform plan](../platform-plan.md)
+The [map catalog](../../src/citizienshares/village_map/projects.json) groups the illustrative projects and documented references into seven categories. [Platform plan](../platform-plan.md)
 
 | Directory category | Projects |
 | --- | --- |
@@ -8,8 +8,8 @@ The [map catalog](../../src/citizienshares/village_map/projects.json) groups the
 | Retail | Village grocery, café and bakery, merchant premises to rent |
 | Farm/Agricultural | Community greenhouse, local farm |
 | Marine/Maritime | Boat repair workshop, harbour gear library |
-| Logistics | Shared bikes and cars, warehouse, market delivery rounds |
-| Monetized Parking | Paid parking |
+| Logistics | Shared bikes and cars, warehouse, market delivery rounds, cold storage |
+| Monetized Parking | Paid parking, cycle lockers |
 | Social/Events | Shared workshop, community broadband for venues, events and households, events hall, touring repair café |
 
 ## Offer examples

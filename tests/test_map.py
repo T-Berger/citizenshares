@@ -138,6 +138,7 @@ def test_serve_resolves_each_advertised_offer_and_its_version(tmp_path: Path) ->
         assert client.get("/healthz").json() == {"status": "ok"}
         projects = client.get("/projects.json").json()
         published = [project for project in projects if "offer_version" in project]
+        assert {"Feldheim", "Farchant", "Cloughjordan"} <= {p["village"] for p in published}
         comparison = client.get("/offers/compare")
         assert comparison.status_code == 200
         assert "text/html" in comparison.headers["content-type"]
