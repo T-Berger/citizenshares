@@ -26,6 +26,11 @@
 }
 #question-hint, #guide-status { margin-top: .65rem; font-size: .89rem; color: var(--muted); line-height: 1.4; }
 #guide-status:empty { margin: 0; }
+.guide-voice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: .85rem; }
+#voice-input, #speak-answer { min-height: 2.55rem; padding: .55rem .9rem; border: 1px solid #b9c8ba; border-radius: 99rem; background: #f3f6ef; color: var(--pine); font: inherit; font-size: .88rem; font-weight: 650; }
+#voice-input:hover, #speak-answer:hover { border-color: var(--pine); background: #eaf0e6; }
+#voice-status { margin: 0; color: var(--muted); font-size: .85rem; }
+.voice-privacy-note { margin-top: .35rem; color: var(--muted); font-size: .78rem; line-height: 1.45; }
 #ask {
   padding: .7rem 1.25rem; min-height: 2.8rem; margin-top: 1.2rem; border: 0;
   border-radius: 99rem; color: var(--pine); background: var(--lime); font-weight: 700;
@@ -40,6 +45,7 @@
 .guide-examples button:hover, .guide-page a:hover { text-decoration: underline; }
 .guide-page button:disabled { opacity: .65; cursor: wait; }
 #guide-result { margin-top: 1.15rem; }
+#speak-answer { margin: .6rem 0; }
 .answer-heading { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; }
 #guide-mode { color: var(--muted); font-size: .85rem; }
 #asked-question { margin: .9rem 0; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }

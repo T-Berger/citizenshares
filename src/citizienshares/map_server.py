@@ -18,7 +18,7 @@ from werkzeug.wrappers import Request, Response
 from citizienshares import charity, practice_agreements, practice_reporting
 from citizienshares.accounts import account_database, account_database_path, handle_accounts
 from citizienshares.charity_web import handle_charity
-from citizienshares.donations import handle_test_checkout
+from citizienshares.donations import donation_page, handle_test_checkout
 from citizienshares.guide import handle_guide
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
@@ -175,6 +175,8 @@ def create_app(
                 return page_response(public_files["/offer.html"])
         file = public_files.get(path)
         if file is not None and file.is_file():
+            if file.name == "donate.html":
+                return donation_page(file)
             if file.suffix == ".html":
                 return page_response(file, organizer_enabled=organizer_enabled)
             return send_file(file, request.environ)

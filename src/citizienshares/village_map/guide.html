@@ -24,6 +24,11 @@
           <label for="question">Your question</label>
           <textarea id="question" rows="3" maxlength="800" required aria-describedby="question-hint" placeholder="What could go wrong with Mill roof solar?"></textarea>
           <p id="question-hint">When AI is enabled, your question and public catalog results are sent to OpenAI. Use public project details.</p>
+          <div class="guide-voice-actions">
+            <button type="button" id="voice-input" hidden>Speak your question in English</button>
+            <p id="voice-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="voice-privacy-note">Voice transcription is handled by your browser’s speech service; only the transcript is sent to the project guide.</p>
           <button id="ask" type="submit">Ask the guide <span aria-hidden="true">→</span></button>
         </form>
         <p id="guide-status" role="status" aria-live="polite"></p>
@@ -42,6 +47,7 @@
         <h2 id="answer-title" tabindex="-1">Guide answer</h2>
         <span id="guide-mode"></span>
       </div>
+      <button type="button" id="speak-answer" hidden>Read answer aloud</button>
       <p id="asked-question"></p>
       <p id="guide-answer"></p>
       <div id="guide-sources" hidden>

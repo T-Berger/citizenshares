@@ -59,6 +59,8 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Available in the sandbox.** Residents can compare dated offers, confirm or withdraw a practice subscription, and see payments and holdings in My account. Organizers can reconcile fictional euros, review exceptions and close an offer. The registrar issues eligible shares on a local test chain. Public project pages show funding, reviewed milestones and operating reports. Residents can also attend meetings, volunteer, vote in advisory polls and try a separate €5 charity gift. [Payment desk](docs/practice-payments.md) · [Registrar and shareholder records](docs/practice-register.md) · [Community activities](docs/specs/07-community-support.md)
 
+The project guide can answer by text or English voice.
+
 To run the complete pilot with fresh fictional accounts and temporary databases, install Node.js 22 alongside Python and uv, then run:
 
 ```sh
@@ -71,9 +73,9 @@ The rehearsal covers a withdrawal, a failed close, ten shares issued once, an op
 
 [Open the live project map](https://citizenshares-production.up.railway.app/#map).
 
-The packaged directory covers 20 communities in France, Germany, Ireland and the United Kingdom. Its 38 listings include 14 documented projects and 24 illustrative projects. Residents can also publish proposals. Choose a country to see its regions and fit the map to its projects. Choosing a region narrows both the map and the list. [Open the local project map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The packaged directory covers 31 communities in France, Germany, Ireland and the United Kingdom. Its 49 listings include 25 documented projects and 24 illustrative projects. Residents can also publish proposals. Choose a country to see its regions and fit the map to its projects. Choosing a region narrows both the map and the list. [Open the local project map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
-On the French map, choose **Documented projects only** to explore nine original project records. In Sélestat, the investor brochure describes €50 shares for citizen-owned solar. In Til-Châtel, 35 contributors gave €2,300 after the growers reduced their target from €8,000 to €3,000 for cider-making equipment. Each pin shows the published funding figures and links to the source. Town-hall markers identify the commune, and the profile explains where the facility operates. [Open documented projects in France](https://citizenshares-production.up.railway.app/?country=france&source=documented#map) · [French administrative geography API](https://geo.api.gouv.fr/decoupage-administratif/communes)
+On the French map, choose **Documented projects only** to explore 20 projects across all 18 French regions. Select a region to zoom to its towns, including those in Guadeloupe, Martinique, Guyane, La Réunion and Mayotte. In Sélestat, the investor brochure describes €50 shares for citizen-owned solar. In Til-Châtel, 35 contributors gave €2,300 after the growers reduced their target from €8,000 to €3,000 for cider-making equipment. Each pin shows the published funding figures and links to the source. Town-hall markers identify the commune, and the profile explains where the facility operates. [Open documented projects in France](https://citizenshares-production.up.railway.app/?country=france&source=documented#map) · [French administrative geography API](https://geo.api.gouv.fr/decoupage-administratif/communes)
 
 The French directory also includes three fictional proposals in Concarneau, Figeac and Sélestat. Where projects share a marker, use **Projects at this pin** in the popup to choose one.
 

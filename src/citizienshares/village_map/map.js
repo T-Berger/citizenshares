@@ -684,7 +684,7 @@ function updateMapAreaHint() {
 }
 
 function initialiseMap() {
-  map = L.map(mapElement, { minZoom: 3, maxZoom: 19, scrollWheelZoom: false });
+  map = L.map(mapElement, { minZoom: 1, maxZoom: 19, scrollWheelZoom: false });
   group = L.featureGroup().addTo(map);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,

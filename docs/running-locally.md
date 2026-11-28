@@ -13,7 +13,7 @@ The default address is `http://127.0.0.1:8000/`. Keep that terminal open. Use a 
 
 ## Run the project guide
 
-Open `/guide` and select one of the three example questions. **Local catalog** answers come from the server's public records and work without an API key. The comparison links to the terms versions used in the answer.
+Open `/guide` and select one of the example questions. In supported browsers, choose **Speak your question in English** and allow microphone access; after the guide answers, choose **Read answer aloud**. Voice transcription is handled by your browser’s speech service and only the transcript is sent to the guide. Typed questions and **Local catalog** answers work without an API key. The comparison links to the terms versions used in the answer.
 
 For live AI, supply `OPENAI_API_KEY` to the local server through its process environment. Restart the server and ask a question. **OpenAI + catalog** identifies an answer produced with the OpenAI Responses API. The default model is `gpt-4.1-mini`. Use `OPENAI_MODEL` to select another model that supports function calling and structured output. The guide sends the question and the relevant public catalog results to OpenAI with response storage disabled. Use fictional project details in questions. [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
 

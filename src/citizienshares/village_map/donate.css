@@ -1,7 +1,9 @@
 .donation-main { width: min(100% - 2rem, 48rem); margin: clamp(2rem, 7vw, 5rem) auto; }
 .donation-card { padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--border); border-radius: 1.15rem; background: var(--surface); box-shadow: var(--shadow); }
-.donation-eyebrow { color: #617725; font-size: .75rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.donation-card h1 { margin: .55rem 0 .65rem; color: var(--pine); font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.08; letter-spacing: -.045em; }
+.donation-card + .donation-card { margin-top: 1rem; }
+.donation-main h1 { margin: 0 0 1.25rem; color: var(--pine); font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.08; letter-spacing: -.045em; }
+.donation-card h2 { margin: 0; color: var(--pine); font-size: 1.4rem; }
+.practice-link { display: inline-block; padding-block: .5rem; color: var(--pine); font-weight: 700; text-underline-offset: .2em; }
 .donation-lead { max-width: 54ch; color: var(--muted); line-height: 1.55; }
 .donation-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 1.5rem 0; }
 .donation-summary div { padding: .85rem; border: 1px solid var(--border); border-radius: .7rem; background: #f7f8f3; }

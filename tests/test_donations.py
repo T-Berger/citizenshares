@@ -28,6 +28,30 @@ def test_donation_page_explains_the_test_mode_and_displayed_share_minimum(
     assert b"/donate.js" in page.data
 
 
+@pytest.mark.parametrize("path", ["/donate", "/donate.html"])
+def test_donation_page_links_only_to_published_practice_appeal(
+    path: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("MOLLIE_TEST_API_KEY", raising=False)
+    monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
+    client = app_client(tmp_path, monkeypatch)
+    appeal = "/projects/mill-roof/appeal"
+    page = client.get(path).get_data(as_text=True)
+
+    assert f'href="{appeal}">Try the €5 practice checkout</a>' in page
+    assert "Feldheim Neighbour Aid Association (fictional)" in page
+    assert "Fictional Village Hall Repair Fund" in page
+    assert b"Start practice checkout" in client.get(appeal).data
+
+    monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
+    page = client.get(path).get_data(as_text=True)
+
+    assert appeal not in page
+    assert "Feldheim Neighbour Aid Association" not in page
+    assert 'id="test-donation-form"' in page
+    assert client.get(appeal).status_code == 404
+
+
 def test_web_checkout_creates_a_fixed_test_link_and_returns_it_safely(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
