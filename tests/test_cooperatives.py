@@ -205,6 +205,7 @@ def test_version_five_upgrade_preserves_accounts_and_existing_session(store: Pat
     owner = resident("ReturningOwner")
     owner.put(accounts.BASE + "/saved/mill-roof", json={}, headers=HEADERS)
     with closing(sqlite3.connect(store)) as db:
+        db.execute("DROP TABLE project_suggestions")
         for table in ("replies", "updates", "invitations", "members", "projects"):
             db.execute(f"DROP TABLE coop_{table}")
         db.execute("PRAGMA user_version = 5")
@@ -213,4 +214,4 @@ def test_version_five_upgrade_preserves_accounts_and_existing_session(store: Pat
     assert owner.get(accounts.BASE).get_json()["saved_projects"] == ["mill-roof"]
     assert owner.get(url).get_json()["project"]["role"] == "manager"
     with closing(sqlite3.connect(store)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 7

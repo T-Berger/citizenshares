@@ -40,7 +40,7 @@ def allowed_methods(action: str) -> tuple[str, ...]:
 
 
 def _idea(row: sqlite3.Row, viewer: int | None) -> dict[str, object]:
-    return {
+    idea = {
         "id": row["id"],
         "title": row["title"],
         "body": row["body"],
@@ -48,11 +48,16 @@ def _idea(row: sqlite3.Row, viewer: int | None) -> dict[str, object]:
         "created_at": row["created_at"],
         "mine": row["user_id"] == viewer,
     }
+    if row["project_id"] is not None:
+        idea["project_id"] = row["project_id"]
+    return idea
 
 
 IDEA_QUERY = (
-    "SELECT ideas.id, ideas.title, ideas.body, ideas.created_at, ideas.user_id, users.username "
+    "SELECT ideas.id, ideas.title, ideas.body, ideas.created_at, ideas.user_id, users.username, "
+    "project_suggestions.project_id "
     "FROM ideas JOIN users ON users.id = ideas.user_id "
+    "LEFT JOIN project_suggestions ON project_suggestions.idea_id = ideas.id "
 )
 
 
@@ -72,7 +77,7 @@ def _ideas_page(db: sqlite3.Connection, before: str | None, viewer: int | None) 
     return {"ideas": page, "next_before": next_before}, 200
 
 
-def _valid_text(value: object, minimum: int, maximum: int) -> TypeGuard[str]:
+def valid_text(value: object, minimum: int, maximum: int) -> TypeGuard[str]:
     return (
         isinstance(value, str)
         and minimum <= len(value.strip()) <= maximum
@@ -116,8 +121,8 @@ def handle(
         title, body = data.get("title"), data.get("body")
         if (
             set(data) != {"title", "body"}
-            or not _valid_text(title, 3, 100)
-            or not _valid_text(body, 10, 1500)
+            or not valid_text(title, 3, 100)
+            or not valid_text(body, 10, 1500)
         ):
             return {"error": "Use 3–100 characters for the title and 10–1,500 for the idea."}, 400
         created = db.execute(

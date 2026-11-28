@@ -30,6 +30,7 @@ from . import (
     practice_register_chain,
     practice_reporting,
     practice_settlement,
+    project_suggestions,
 )
 from .offer_repository import OfferRepository, ProjectConflictError
 
@@ -111,6 +112,12 @@ def account_database() -> Iterator[sqlite3.Connection]:
         if version < 6:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + cooperatives.SCHEMA + "PRAGMA user_version = 6; COMMIT;"
+            )
+        if version < 7:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n"
+                + project_suggestions.SCHEMA
+                + "PRAGMA user_version = 7; COMMIT;"
             )
         with db:
             yield db
@@ -330,6 +337,7 @@ def handle_accounts(
     participation_methods = participation.allowed_methods(action)
     community_route = community.ROUTE.fullmatch(action)
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
+    suggestion_route = project_suggestions.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
@@ -339,6 +347,8 @@ def handle_accounts(
         allowed = participation_methods
     elif cooperative_route:
         allowed = cooperatives.methods(cooperative_route)
+    elif suggestion_route:
+        allowed = ("PUT",) if suggestion_route[2] else ("GET", "HEAD")
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -382,7 +392,7 @@ def handle_accounts(
             return _error("Send an application/json object.", 415)
         # Allow the full text lengths even with escaped Unicode in JSON.
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
-        if cooperative_route:
+        if cooperative_route or (suggestion_route and suggestion_route[3]):
             body_limit = 32_768
         body = request.stream.read(body_limit + 1)
         if len(body) > body_limit:
@@ -419,7 +429,7 @@ def handle_accounts(
                 except ValueError as exc:
                     return _error(str(exc), 400)
                 return _json(payload, status)
-            if community_route:
+            if community_route or suggestion_route:
                 user = _session(db, token_hash, now)
                 if (
                     not reading
@@ -427,9 +437,18 @@ def handle_accounts(
                     and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
-                payload, status = community.handle(
-                    db, community_route, request.method, data, user, now
-                )
+                if suggestion_route:
+                    project = repository.project_detail(suggestion_route[1])
+                    if project is None or project.get("source") != "resident":
+                        return _error("Resident project not found.", 404)
+                    payload, status = project_suggestions.handle(
+                        db, suggestion_route, project["submitted_by"], data, user, now
+                    )
+                else:
+                    assert community_route is not None
+                    payload, status = community.handle(
+                        db, community_route, request.method, data, user, now
+                    )
                 return _json(payload, status)
             if action in {"practice-receipts", "practice-settlement", "holdings"} or withdrawal:
                 user = _session(db, token_hash, now)

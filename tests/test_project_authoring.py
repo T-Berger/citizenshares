@@ -1,3 +1,5 @@
+import time
+from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -95,3 +97,75 @@ def test_resident_publishes_from_an_idea_to_a_shared_map(
     organizer = Client(create_app(local_preview=True, local_organizer=True))
     eligible = organizer.get("/admin/offers/context", environ_base={"REMOTE_ADDR": "127.0.0.1"})
     assert listing["id"] in [item["id"] for item in eligible.get_json()["projects"]]
+
+
+def test_project_suggestion_and_owner_reply_are_public_and_project_scoped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "catalog.sqlite3"))
+    owner, author, visitor = (Client(create_app()) for _ in range(3))
+    for client, username in [(owner, "OrchardOwner"), (author, "OrchardNeighbor")]:
+        credentials = {"username": username, "password": "fictional orchard password"}
+        assert client.post(BASE + "/register", json=credentials, headers=HEADERS).status_code == 201
+
+    def publish(client: Client, name: str) -> str:
+        payload = PLAN | {"name": name, "request_id": str(uuid4())}
+        result = client.post(SUBMISSIONS, json=payload, headers=HEADERS)
+        assert result.status_code == 201
+        return f"{SUBMISSIONS}/{result.get_json()['id']}/suggestions"
+
+    orchard = publish(owner, "Orchard packing shed")
+    second = publish(author, "Hilltop fruit store")
+    idea = author.post(
+        BASE + "/ideas",
+        headers=HEADERS,
+        json={"title": "Add a sorting table", "body": "Provide a low table for sorting fruit."},
+    ).get_json()["idea"]
+    item = f"{orchard}/{idea['id']}"
+    empty = {"suggestions": [], "can_reply": False}
+    assert visitor.get(f"{SUBMISSIONS}/mill-roof/suggestions").status_code == 404
+    assert visitor.get(orchard).get_json() == empty
+    assert owner.get(orchard).get_json() == empty | {"can_reply": True}
+    assert visitor.put(item, json={}, headers=HEADERS).status_code == 401
+    assert owner.put(item, json={}, headers=HEADERS).status_code == 403
+    assert author.put(item, json={}).status_code == 403
+
+    entry = {key: idea[key] for key in ("id", "username", "title", "body", "created_at")}
+    entry["reply"] = None
+    for _ in range(2):
+        linked = author.put(item, json={}, headers=HEADERS)
+        assert linked.status_code == 200
+        assert linked.get_json() == {"can_reply": False, "suggestions": [entry]}
+    assert visitor.get(orchard).get_json() == linked.get_json()
+    assert author.put(f"{second}/{idea['id']}", json={}, headers=HEADERS).status_code == 409
+    assert visitor.get(second).get_json() == empty
+
+    reply = {"body": "  We can put one by the packing bench.  "}
+    reply_url = item + "/reply"
+    assert author.put(reply_url, json=reply, headers=HEADERS).status_code == 403
+    assert visitor.put(reply_url, json=reply, headers=HEADERS).status_code == 401
+    other_reply = f"{second}/{idea['id']}/reply"
+    assert author.put(other_reply, json=reply, headers=HEADERS).status_code == 404
+    for invalid in ({"body": " "}, {"body": "b" * 1501}, reply | {"username": "OrchardOwner"}):
+        assert owner.put(reply_url, json=invalid, headers=HEADERS).status_code == 400
+    answered = owner.put(reply_url, json=reply, headers=HEADERS)
+    assert answered.status_code == 200
+    response = answered.get_json()["suggestions"][0]["reply"]
+    assert datetime.fromisoformat(response["created_at"]).utcoffset() is not None
+    assert response == {
+        "body": reply["body"].strip(),
+        "username": "OrchardOwner",
+        "created_at": response["created_at"],
+    }
+    later = time.time() + 60
+    monkeypatch.setattr("citizienshares.accounts.time.time", lambda: later)
+    assert owner.put(reply_url, json=reply, headers=HEADERS).get_json() == answered.get_json()
+    assert visitor.get(orchard).get_json() == {
+        "suggestions": [entry | {"reply": response}],
+        "can_reply": False,
+    }
+    assert visitor.get(second).get_json() == empty
+    assert author.delete(f"{BASE}/ideas/{idea['id']}", json={}, headers=HEADERS).status_code == 200
+    assert Client(create_app()).get(orchard).get_json() == empty
+    assert owner.put(reply_url, json=reply, headers=HEADERS).status_code == 404

@@ -130,6 +130,84 @@ function showSource(note) {
   get("project-source").hidden = false;
 }
 
+const conversationPath = accountPath + projectPath + "/suggestions";
+
+function suggestionItem(suggestion, canReply) {
+  const item = get("project-suggestion").content.firstElementChild.cloneNode(true);
+  item.querySelector(".suggestion-title").textContent = suggestion.title;
+  item.querySelector(".suggestion-author").textContent = "Suggested by " + suggestion.username;
+  item.querySelector(".suggestion-body").textContent = suggestion.body;
+  if (suggestion.reply) {
+    item.querySelector(".reply-author").textContent = "By " + suggestion.reply.username;
+    item.querySelector(".reply-body").textContent = suggestion.reply.body;
+    item.querySelector(".organizer-reply").hidden = false;
+  } else if (canReply) {
+    const form = item.querySelector(".reply-form");
+    form.hidden = false;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const input = form.elements.body;
+      const body = input.value.trim();
+      if (!body) {
+        form.querySelector(".reply-status").textContent = "Enter your reply before publishing.";
+        input.focus();
+        return;
+      }
+      const button = form.querySelector("button");
+      if (button.disabled) return;
+      button.disabled = true;
+      input.readOnly = true;
+      const status = form.querySelector(".reply-status");
+      status.textContent = "Publishing reply…";
+      try {
+        const response = await fetch(conversationPath + "/" + encodeURIComponent(suggestion.id) + "/reply", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+          body: JSON.stringify({ body }),
+        });
+        if (response.status === 401 || response.status === 403) {
+          status.textContent = "Sign in as the project organizer to publish this reply.";
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const updated = await response.json();
+        const saved = updated.suggestions.find(entry => entry.id === suggestion.id);
+        if (!saved?.reply) throw new Error();
+        const replacement = suggestionItem(saved, updated.can_reply);
+        item.replaceWith(replacement);
+        replacement.querySelector(".organizer-reply h4").focus();
+      } catch {
+        status.textContent = "Publication could not be confirmed. Your reply is here to retry.";
+      } finally {
+        input.readOnly = false;
+        button.disabled = false;
+      }
+    });
+  }
+  return item;
+}
+
+async function loadConversation() {
+  const section = get("conversation");
+  const status = get("conversation-status");
+  const retry = get("conversation-retry");
+  section.hidden = false;
+  retry.hidden = true;
+  status.textContent = "Loading suggestions…";
+  try {
+    const response = await fetch(conversationPath, { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    const { suggestions, can_reply } = await response.json();
+    const items = suggestions.map(suggestion => suggestionItem(suggestion, can_reply));
+    get("project-suggestions").replaceChildren(...items);
+    status.textContent = items.length ? "" : "No suggestions have been shared for this project yet.";
+  } catch {
+    status.textContent = "Project suggestions could not be loaded.";
+    retry.hidden = false;
+  }
+  if (location.hash === "#conversation") section.scrollIntoView();
+}
+
 function showProject(project) {
   if (project.id !== projectId) throw new Error("Unexpected project");
   const { profile } = project;
@@ -150,6 +228,8 @@ function showProject(project) {
   if (resident) {
     get("project-author").textContent = "Proposed by " + project.submitted_by;
     get("project-author").hidden = false;
+    get("conversation-retry").addEventListener("click", loadConversation);
+    loadConversation();
   }
   for (const id of ["operations", "benefit", "risk", "participation"]) {
     get(id).textContent = profile[id] || "";

@@ -109,7 +109,7 @@ Choose **Sign in to save project** and create an account with a username and pas
 
 ## Share a village idea or try an investment
 
-Everyone can read **Village ideas**. Create your own resident login to post a title and description. Each post shows the username you chose, and you can remove your own posts. [Create an account](http://127.0.0.1:8000/account?mode=register) · [Village ideas](http://127.0.0.1:8000/ideas)
+Everyone can read **Village ideas**. Create your own resident login to post a title and description. To share your suggestion with a resident project, choose **Add to a project profile** on your post. The project's organizer can reply beneath it, and anyone can follow **View project conversation** from the board. Removing your post also removes the conversation from the project. [Create an account](http://127.0.0.1:8000/account?mode=register) · [Village ideas](http://127.0.0.1:8000/ideas)
 
 Choose **Add a project** to propose something for your community, or **Develop into a project** on one of your own ideas. Pick a category, enter the town and optional region and country, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
