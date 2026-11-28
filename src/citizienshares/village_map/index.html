@@ -79,6 +79,8 @@
         <div>
           <h2 id="directory-title" tabindex="-1">Community project directory</h2>
           <p id="count" role="status"></p>
+          <p id="catalog-status" role="status" tabindex="-1" hidden></p>
+          <button type="button" id="clear-empty-search" hidden>Clear search</button>
           <button type="button" id="clear-map-area" hidden>Clear map area</button>
         </div>
         <div class="discovery-actions">
@@ -137,7 +139,6 @@
         </aside>
 
         <div id="list-panel" aria-labelledby="directory-title">
-          <p id="catalog-status" role="status" hidden></p>
           <ul class="catalog-grid" id="project-cards" role="list" aria-label="Community project directory"></ul>
           <noscript><p>Enable JavaScript for project search or <a href="/projects.json">read the project catalog</a>.</p></noscript>
         </div>
@@ -146,6 +147,7 @@
           <div class="map-toolbar">
             <h3 id="map-title"><svg aria-hidden="true"><use href="#icon-map"/></svg>Project map</h3>
             <button type="button" id="search-map-area" hidden>Search this area</button>
+            <p id="map-search-hint" role="status"></p>
           </div>
           <div class="map-panel">
             <div id="map" tabindex="0" aria-label="Community project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
