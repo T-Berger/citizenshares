@@ -799,7 +799,10 @@ function populatePlaces(select, records, field) {
 }
 
 function updateRegions() {
-  populatePlaces(regionSelect, projects.filter(matchesCountry), "region");
+  const regionalProjects = projects.filter(project =>
+    matchesCountry(project) && (!documentedOnly.checked || project.source === "public_reference")
+  );
+  populatePlaces(regionSelect, regionalProjects, "region");
 }
 
 function readDirectoryUrl() {
@@ -895,6 +898,7 @@ async function start() {
   sortSelect.disabled = false;
   documentedOnly.disabled = false;
   documentedOnly.addEventListener("change", () => {
+    updateRegions();
     writeDirectoryUrl();
     showProjects({ clearSelection: true });
   });
