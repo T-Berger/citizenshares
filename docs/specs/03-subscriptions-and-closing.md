@@ -1,0 +1,20 @@
+# Subscriptions and closing
+
+A resident should be able to see what they committed, how to withdraw and what happened to their money at closing. The crowdfunding partner takes the order and its agreed payment provider handles the euros.
+
+## Starting point
+
+All tasks are planned. Rehearse with a fictional investor, a simulated partner and a versioned offer. Live onboarding and subscriptions depend on the selected partner’s permissions, investor protections and agreed funds flow. [Offer terms](02-offer-terms.md) · [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
+
+## Work items
+
+- [ ] **SUB-01** Build the partner handoff — the simulated partner receives the offer ID and version. A resident who abandons onboarding sees no commitment.
+- [ ] **SUB-02** Record the accepted order — one partner reference links the resident to their accepted terms, amount, timestamp and applicable withdrawal deadline. Replayed confirmations produce one commitment.
+- [ ] **SUB-03** Handle withdrawal — link to the partner’s withdrawal action, show its confirmed outcome and exclude revoked orders from closing. For funds already collected, track the return through provider confirmation.
+- [ ] **SUB-04** Reconcile payments — match the provider’s cleared EUR amount to the subscription reference. An unmatched, short or reversed payment enters review. Retrying an update counts the same euros once.
+- [ ] **SUB-05** Close against the published terms — apply the partner’s closing decision after applicable reflection periods expire. A missed minimum starts the agreed return process and yields no allotment file.
+- [ ] **SUB-06** Hand off a successful close — a repeatable export contains eligible, reconciled orders once. Report committed euros and final proceeds separately. Populate issued units only from the authorised registrar’s confirmation. [Share register](04-share-register.md)
+
+## Acceptance scenario
+
+Rehearse three €100 orders for shares priced at €10. One resident withdraws, one payment fails, and one clears. With a €100 minimum and expired reflection periods, the registrar receives one eligible order for ten shares. Replay the closing event and verify one handoff. Repeat with a €200 minimum and verify the provider confirms the return of the €100 and the registrar receives no orders.

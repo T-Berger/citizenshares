@@ -2,6 +2,8 @@
 
 A neighbor opens the village map to see which local businesses are raising capital and who is behind them. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
 
+Use the [specs and task checklists](specs/README.md) for the delivery order, dependencies and acceptance scenarios.
+
 | Investment project | Map view | What pays for the business | A question for the investor |
 | --- | --- | --- | --- |
 | Rooftop solar company | Site of the proposed installation | Electricity sales under a proposed supply agreement | What happens to cash available for dividends if the installation is delayed or electricity sales fall? |

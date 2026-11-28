@@ -12,6 +12,8 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
+The [delivery backlog](docs/specs/README.md) breaks this plan into feature specs, small tasks and acceptance scenarios. The [first contribution](docs/specs/README.md#first-contribution) prepares the existing map data for the first fictional share offer.
+
 | Stage | What neighbors can do |
 | --- | --- |
 | 1. Discover investments | Browse a map or accessible list of village projects. Compare the issuer, type of investment, capital target, minimum subscription and offer status. |
