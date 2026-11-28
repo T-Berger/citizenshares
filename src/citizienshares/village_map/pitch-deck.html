@@ -130,6 +130,14 @@
     .three-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.8cqw; }
     .three-steps article { border-top: .32cqw solid var(--pine); padding-top: 1.35cqw; }
     .three-steps h3 { margin-bottom: .75cqw; }
+    .demo-link { display: block; width: fit-content; margin-top: .6em; padding-block: .4em; color: var(--pine); font-size: 1.35cqw; font-weight: 650; }
+    .demo-link + .demo-link { margin-top: 0; }
+    .demo-player { width: min(1100px, 96vw); max-height: 95svh; padding: 12px; border: 1px solid var(--rule); background: var(--paper); }
+    .demo-player::backdrop { background: #102e27c9; }
+    .demo-player header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .demo-player h2 { font-size: clamp(18px, 3vw, 26px); }
+    .demo-player button { min-height: 44px; padding-inline: 12px; font: inherit; }
+    .demo-player img { display: block; width: 100%; max-height: calc(95svh - 90px); object-fit: contain; }
     .target { font-size: 5cqw; margin-bottom: 1.2cqw; }
     .economics-grid { align-items: center; }
     .signal .unit { font-weight: 620; margin: -.2cqw 0 1.25cqw; }
@@ -225,6 +233,7 @@
       .comparison dt { font-size: 20px; }
       .three-steps article { border-top-width: 2px; padding-top: 12px; }
       .target { font-size: 43px; margin-bottom: 8px; }
+      .demo-link { margin-top: 4px; padding-block: 10px; font-size: 16px; }
       .scenarios { font-size: 18px; }
       .scenarios caption { padding-bottom: 7px; }
       .scenarios th, .scenarios td { padding: 8px 2px; }
@@ -249,7 +258,7 @@
       .deck, .presenting .deck { width: 320mm; box-shadow: none; }
       .slide, .slide[hidden] { display: flex !important; height: 179.9mm; break-inside: avoid; break-after: page; }
       .slide:last-child { break-after: auto; }
-      .controls, dialog, .sr-only { display: none !important; }
+      .controls, dialog, .sr-only, .demo-link { display: none !important; }
       .receipt { transform: none; }
       .ask-links { display: none; }
       .brand { font-size: 0; }
@@ -379,6 +388,32 @@
         </footer>
       </section>
 
+      <section class="slide" id="project-funding" aria-labelledby="title-funding" data-name="Project funding demos">
+        <header class="mast"><a class="brand" href="https://citizenshares-production.up.railway.app/" aria-label="CitizenShares home"><svg class="brand-icon" aria-hidden="true"><use href="#pitch-icon"/></svg><svg class="print-wordmark" aria-hidden="true"><use href="#pitch-print-wordmark"/></svg>CitizenShares</a><span class="section-name">Product demos</span></header>
+        <div class="editorial">
+          <h2 id="title-funding">Practice gifts and share offers</h2>
+          <div class="three-steps">
+            <article>
+              <h3>A €5 garden appeal</h3>
+              <p>After publishing Alder Mill garden, its owner enables practice gifts. A neighbor checks the named recipient, gives €5 in the simulator and sees the gift on the charity statement.</p>
+              <a class="demo-link" href="feature-gifs/enable-project-gifts.gif" data-demo-title="Enable the garden appeal">Watch the organizer setup</a>
+              <a class="demo-link" href="feature-gifs/project-practice-gift.gif" data-demo-title="Give €5 to the garden appeal">Watch the practice gift</a>
+            </article>
+            <article>
+              <h3>The garden’s share offer</h3>
+              <p>The organizer sets a €25 price and a one-share minimum, reviews shareholder rights and publishes a dated version of the garden’s terms.</p>
+              <a class="demo-link" href="feature-gifs/publish-project-offer.gif" data-demo-title="Publish the garden’s share offer">Watch the organizer publish terms</a>
+            </article>
+            <article>
+              <h3>A €50 test checkout</h3>
+              <p>On the open Mill roof solar offer, a neighbor selects two €25 shares. Mollie simulates a paid checkout, then CitizenShares verifies the €50 test result.</p>
+              <a class="demo-link" href="feature-gifs/mollie-test-checkout.gif" data-demo-title="Try the Mill roof solar checkout">Watch the Mollie checkout</a>
+            </article>
+          </div>
+          <p class="takeaway">The garden walkthroughs use the local prototype. The solar walkthrough starts on the deployed site and opens Mollie’s test environment.</p>
+        </div>
+      </section>
+
       <section class="slide sage" id="market" aria-labelledby="title-market" data-name="Market size">
         <header class="mast"><a class="brand" href="https://citizenshares-production.up.railway.app/" aria-label="CitizenShares home"><svg class="brand-icon" aria-hidden="true"><use href="#pitch-icon"/></svg><svg class="print-wordmark" aria-hidden="true"><use href="#pitch-print-wordmark"/></svg>CitizenShares</a><span class="section-name">Market evidence</span></header>
         <div class="editorial">
@@ -489,6 +524,10 @@
     <header><h2 id="contents-title">Slide contents</h2><button type="button" id="close-contents" aria-label="Close slide contents">×</button></header>
     <ol></ol>
   </dialog>
+  <dialog class="demo-player" aria-labelledby="demo-title">
+    <header><h2 id="demo-title">Project walkthrough</h2><form method="dialog"><button>Close</button></form></header>
+    <div id="demo-media"></div>
+  </dialog>
   <script>
     if (location.protocol === 'http:' || location.protocol === 'https:') {
       for (const link of document.querySelectorAll('.brand, .prototype-link')) link.href = '/';
@@ -497,6 +536,29 @@
     const previous = document.getElementById('previous');
     const next = document.getElementById('next');
     const contents = document.querySelector('.contents-dialog');
+    const demoPlayer = document.querySelector('.demo-player');
+    const demoMedia = document.getElementById('demo-media');
+    if (typeof demoPlayer.showModal === 'function') {
+      for (const link of document.querySelectorAll('.demo-link')) {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          const article = link.closest('article');
+          document.getElementById('demo-title').textContent = link.dataset.demoTitle;
+          const recording = new Image();
+          recording.alt = article.querySelector('p').textContent;
+          recording.addEventListener('error', () => recording.replaceWith('This recording could not be loaded.'));
+          recording.src = link.href;
+          demoMedia.replaceChildren(recording);
+          demoPlayer.showModal();
+        });
+      }
+      demoPlayer.addEventListener('close', () => {
+        demoMedia.querySelector('img')?.removeAttribute('src');
+        demoMedia.replaceChildren();
+      });
+    }
     const contentsList = contents.querySelector('ol');
     const fullscreen = document.getElementById('fullscreen');
     let currentIndex = 0;
@@ -515,6 +577,7 @@
     });
 
     function showCurrentSlide() {
+      if (demoPlayer.open) demoPlayer.close();
       const target = document.getElementById(location.hash.slice(1));
       const index = slides.indexOf(target?.closest('.slide'));
       currentIndex = Math.max(0, index);
@@ -545,7 +608,7 @@
     next.addEventListener('click', () => goTo(currentIndex + 1));
     window.addEventListener('hashchange', showCurrentSlide);
     document.addEventListener('keydown', event => {
-      if (contents.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (contents.open || demoPlayer.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
       const destinations = {
         ArrowLeft: currentIndex - 1, PageUp: currentIndex - 1, Home: 0,

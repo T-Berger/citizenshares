@@ -59,6 +59,12 @@ def test_navigation_connects_the_public_pages_and_organizer(
     deck = client.get("/pitch-deck.html")
     assert deck.status_code == 200 and deck.mimetype == "text/html"
     assert 'id="title-introduction"' in deck.get_data(as_text=True)
+    demo_paths = re.findall(r'href="(feature-gifs/[^"]+\.gif)"', deck.text)
+    assert "feature-gifs/mollie-test-checkout.gif" in demo_paths
+    for path in demo_paths:
+        recording = client.get("/" + path)
+        assert recording.status_code == 200 and recording.mimetype == "image/gif"
+        assert recording.data.startswith(b"GIF89a")
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
