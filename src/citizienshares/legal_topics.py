@@ -15,6 +15,41 @@ class LegalTopic:
 
 
 TOPICS: dict[str, LegalTopic] = {
+    "project_plan": LegalTopic(
+        title="Prepare the project brief",
+        organizer=(
+            "Start a draft with the village, proposed site, what neighbors need and who would "
+            "run the project. Describe one milestone and how you would pay for it. In the "
+            "plan, distinguish confirmed site access and funding from permissions or money "
+            "you still need. Review the public details before you publish."
+        ),
+        founder=(
+            "Ask the project team for a short public description, a proposed site, the "
+            "organization responsible for the work and its first milestone. Record which "
+            "permissions and funding decisions still need review before an offer is prepared."
+        ),
+        question="Who should approve the first milestone, and what evidence would they need?",
+        source_label="CitizenShares project creation form",
+        source_url="/projects/new",
+        keywords=(
+            "create",
+            "creating",
+            "draft",
+            "first steps",
+            "get started",
+            "getting started",
+            "idea",
+            "milestone",
+            "new project",
+            "project brief",
+            "project plan",
+            "proposal",
+            "start",
+            "start a project",
+            "starting a project",
+            "from scratch",
+        ),
+    ),
     "jurisdiction": LegalTopic(
         title="Choose the launch country",
         organizer=(

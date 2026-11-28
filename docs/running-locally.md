@@ -21,9 +21,16 @@ Hosted deployments serve local answers by default. To enable paid calls for visi
 
 ## Try the legal startup guide
 
-Open **Legal startup guide** from the footer. Choose **Village project organizer** to prepare a project or **CitizenShares founding team** to plan a platform launch. Try “What happens to donations if our village hall misses its target?” or “Who needs access to investor data?” Each result gives you an action to take before a meeting, a question for local counsel and an official source. The checklist focuses on an EU pilot. [Open the local guide](http://127.0.0.1:8000/legal-guide)
+Anyone can open **Legal startup guide** from the site footer or the project creation form. Choose your role and the country where the project or platform will start. Ask what to put in a project brief, who can authorize work at the site or how a funding appeal should be reviewed. France, Germany, Ireland and the United Kingdom have country-specific sources. The other-country and undecided options help identify the relevant authorities. [Open the live guide](https://citizenshares-production.up.railway.app/legal-guide) · [Open the local guide](http://127.0.0.1:8000/legal-guide)
 
-Local mode matches your question to the built-in checklist. With the same server-side OpenAI settings as the project guide, the legal guide sends your role and question to the Responses API. The model selects topics and suggests one fact to clarify before your meeting. It uses at most one model response per question and shares the project guide’s usage allowance. The app supplies the checklist wording and source links and falls back to local selection if OpenAI is unavailable. Use fictional examples in the form. [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+Local mode selects topics from the built-in checklist. When OpenAI is enabled, the server sends the role, selected jurisdiction, question and public checklist material to the Responses API with response storage disabled. The model selects topics and drafts one question for your meeting. Each question uses at most one model response and shares the project guide’s usage allowance. Use fictional project details when testing. [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+### Enable OpenAI on Railway
+
+1. Open the CitizenShares project in Railway, select the **production** environment, then the **citizenshares** web service. Open **Variables**.
+2. Add or update `OPENAI_API_KEY` with a fresh OpenAI project key. Use the variable’s **⋯ → Seal** action to hide its value from the dashboard and API. If a previous key was shared, revoke it in the OpenAI dashboard. [OpenAI API keys](https://platform.openai.com/api-keys) · [Railway sealed variables](https://docs.railway.com/variables#sealed-variables)
+3. Set `CITIZENSHARES_GUIDE_HOSTED` to `1`. This enables paid requests from public visitors to both the project guide and legal startup guide. Review and deploy the staged variable changes.
+4. Open the live legal startup guide. Choose a role and country, then ask “Who should our fictional village shop contact about the proposed site?” An OpenAI attribution and a **Before your meeting** question confirm a successful live call. A local attribution means the built-in checklist answered. Check the deployed variables, model access, usage allowance and available API credit if you expected OpenAI. [Test the live guide](https://citizenshares-production.up.railway.app/legal-guide)
 
 ## Resident accounts
 

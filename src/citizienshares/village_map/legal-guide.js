@@ -1,5 +1,6 @@
 const form = document.querySelector("#legal-guide-form");
 const role = document.querySelector("#role");
+const jurisdiction = document.querySelector("#jurisdiction");
 const question = document.querySelector("#question");
 const examples = document.querySelectorAll(".guide-examples button");
 const result = document.querySelector("#guide-result");
@@ -11,7 +12,24 @@ const officialOrigins = new Set([
   "https://www.edpb.europa.eu",
   "https://www.esma.europa.eu",
   "https://www.economie.gouv.fr",
+  "https://entreprendre.service-public.gouv.fr",
+  "https://www.amf-france.org",
+  "https://verwaltung.bund.de",
+  "https://www.bundesfinanzministerium.de",
+  "https://cro.ie",
+  "https://www.localgov.ie",
+  "https://www.centralbank.ie",
+  "https://www.revenue.ie",
+  "https://www.gov.uk",
+  "https://www.fca.org.uk",
+  "https://ico.org.uk",
+  "https://guides.loc.gov",
 ]);
+
+const projectCountry = new URLSearchParams(location.search).get("jurisdiction");
+if (Array.from(jurisdiction.options).some(option => option.value === projectCountry)) {
+  jurisdiction.value = projectCountry;
+}
 
 function clearResult() {
   result.hidden = true;
@@ -24,6 +42,7 @@ function selectRole() {
 }
 
 role.addEventListener("change", selectRole);
+jurisdiction.addEventListener("change", clearResult);
 selectRole();
 question.addEventListener("input", clearResult);
 for (const button of examples) {
@@ -40,8 +59,7 @@ function textElement(tag, text) {
   return element;
 }
 
-function renderTopic(topic) {
-  const item = document.createElement("li");
+function preparationDetails(topic) {
   const details = document.createElement("dl");
   details.append(
     textElement("dt", "Prepare"),
@@ -49,17 +67,46 @@ function renderTopic(topic) {
     textElement("dt", "Ask your lawyer"),
     textElement("dd", topic.question),
   );
-  item.append(textElement("h3", topic.title), details);
-  const { label, url } = topic.source;
-  if (URL.canParse(url)) {
+  return details;
+}
+
+function sourceLink({ label, url }) {
+  if (url !== "/projects/new") {
+    if (!URL.canParse(url)) return null;
     const source = new URL(url);
-    if (source.protocol === "https:" && officialOrigins.has(source.origin) && !source.username && !source.password) {
-      const link = textElement("a", label);
-      link.href = source.href;
-      item.append(link);
+    if (source.protocol !== "https:" || !officialOrigins.has(source.origin) || source.username || source.password) return null;
+  }
+  const link = textElement("a", label);
+  link.href = url;
+  return link;
+}
+
+function renderTopic(topic) {
+  const item = document.createElement("li");
+  item.append(textElement("h3", topic.title), preparationDetails(topic));
+  const link = sourceLink(topic.source);
+  if (link) item.append(link);
+  return item;
+}
+
+function showJurisdiction(guidance) {
+  const section = document.querySelector("#jurisdiction-result");
+  section.replaceChildren();
+  section.hidden = !guidance;
+  if (!guidance) return;
+  const heading = textElement("h3", guidance.title);
+  heading.id = "jurisdiction-title";
+  section.append(heading, preparationDetails(guidance));
+  const list = document.createElement("ul");
+  for (const source of guidance.sources) {
+    const link = sourceLink(source);
+    if (link) {
+      const row = document.createElement("li");
+      row.append(link);
+      list.append(row);
     }
   }
-  return item;
+  if (list.children.length) section.append(list);
 }
 
 function showMeetingQuestion(data) {
@@ -83,7 +130,8 @@ form.addEventListener("submit", async event => {
     return;
   }
   const selectedRole = role.value;
-  const controls = [role, question, submit, ...examples];
+  const selectedCountry = jurisdiction.value;
+  const controls = [role, jurisdiction, question, submit, ...examples];
   for (const control of controls) control.disabled = true;
   form.setAttribute("aria-busy", "true");
   result.hidden = true;
@@ -93,7 +141,7 @@ form.addEventListener("submit", async event => {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role: selectedRole, question: asked }),
+      body: JSON.stringify({ role: selectedRole, jurisdiction: selectedCountry, question: asked }),
     });
     if (!response.ok) {
       let message = "The guide could not prepare a checklist. Please try again.";
@@ -108,6 +156,7 @@ form.addEventListener("submit", async event => {
     document.querySelector("#legal-topics").replaceChildren(...data.topics.map(renderTopic));
     document.querySelector("#asked-question").textContent = asked;
     showMeetingQuestion(data);
+    showJurisdiction(data.jurisdiction);
     result.hidden = false;
     status.textContent = "";
     document.querySelector("#checklist-title").focus();

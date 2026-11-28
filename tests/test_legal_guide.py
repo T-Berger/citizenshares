@@ -2,6 +2,7 @@ import json
 from collections import deque
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -12,7 +13,11 @@ from citizienshares.map_server import create_app
 
 ENDPOINT = "/api/v1/legal-guide"
 HOST = "https://village.example"
-PRIVACY = {"role": "founder", "question": "How should a startup handle GDPR and personal data?"}
+PRIVACY = {
+    "role": "founder",
+    "jurisdiction": "germany",
+    "question": "How should a startup handle GDPR and personal data?",
+}
 INTAKE = "Which team will respond when a resident requests a copy of their data?"
 
 
@@ -64,7 +69,9 @@ def test_legal_guide_is_reachable_from_project_guidance_and_authoring(api: Clien
         assert 'href="/legal-guide' in api.get(path).get_data(as_text=True)
 
 
-def test_local_privacy_checklist_has_sourced_actions_for_each_role(api: Client) -> None:
+def test_guests_get_role_specific_privacy_actions_without_an_account(
+    api: Client, tmp_path: Path
+) -> None:
     edpb = "https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en"
     actions = []
     for role in ("organizer", "founder"):
@@ -78,6 +85,66 @@ def test_local_privacy_checklist_has_sourced_actions_for_each_role(api: Client) 
             assert isinstance(topic[field], str) and topic[field].strip()
         actions.append(topic["action"])
     assert actions[0] != actions[1]
+    assert not (tmp_path / "accounts").exists()
+
+
+@pytest.mark.parametrize(
+    ("code", "official_domain"),
+    [
+        ("undecided", "loc.gov"),
+        ("france", "gouv.fr"),
+        ("germany", "bund.de"),
+        ("ireland", "cro.ie"),
+        ("uk", "gov.uk"),
+        ("other", "loc.gov"),
+    ],
+)
+def test_jurisdiction_card_includes_local_action_and_public_sources(
+    api: Client, code: str, official_domain: str
+) -> None:
+    response = ask(api, {**PRIVACY, "jurisdiction": code})
+    card = response["jurisdiction"]
+    assert all(
+        isinstance(card[field], str) and card[field].strip()
+        for field in ("title", "action", "question")
+    )
+    sources = card["sources"]
+    assert all(source["label"] and source["url"].startswith("https://") for source in sources)
+    hosts = {urlsplit(source["url"]).hostname for source in sources}
+    assert any(
+        host and (host == official_domain or host.endswith("." + official_domain)) for host in hosts
+    )
+
+
+def test_older_clients_get_the_undecided_jurisdiction(api: Client) -> None:
+    legacy = {"role": "founder", "question": "Who regulates equity crowdfunding?"}
+    result = ask(api, legacy)
+    assert result == ask(api, {**legacy, "jurisdiction": "undecided"})
+    assert all(
+        urlsplit(topic["source"]["url"]).hostname == "guides.loc.gov" for topic in result["topics"]
+    )
+
+
+def test_uk_privacy_and_equity_cite_the_appropriate_uk_authorities(api: Client) -> None:
+    result = ask(
+        api,
+        {
+            **PRIVACY,
+            "jurisdiction": "uk",
+            "question": "Who oversees privacy and equity crowdfunding?",
+        },
+    )
+    hosts = {urlsplit(topic["source"]["url"]).hostname for topic in result["topics"]}
+    assert "ico.org.uk" in hosts and "www.fca.org.uk" in hosts
+    assert all(host and host.endswith(".uk") for host in hosts)
+    assert "ESMA" not in json.dumps(result["topics"])
+    assert "ORIAS" not in json.dumps(result["topics"])
+
+
+def test_organizer_can_prepare_a_project_brief_as_a_guest(api: Client) -> None:
+    result = ask(api, {"role": "organizer", "question": "How do I start a village project?"})
+    briefs = [topic for topic in result["topics"] if topic["title"] == "Prepare the project brief"]
+    assert len(briefs) == 1 and briefs[0]["source"]["url"] == "/projects/new"
 
 
 @pytest.mark.parametrize(
@@ -87,9 +154,12 @@ def test_local_privacy_checklist_has_sourced_actions_for_each_role(api: Client) 
         {"role": "investor", "question": "GDPR"},
         {"role": "founder", "question": " "},
         {**PRIVACY, "project_id": "village-grocery"},
+        {**PRIVACY, "jurisdiction": "invented"},
+        {**PRIVACY, "jurisdiction": None},
+        {**PRIVACY, "jurisdiction": ["uk"]},
     ],
 )
-def test_rejects_invalid_legal_intake(api: Client, invalid: dict[str, str]) -> None:
+def test_rejects_invalid_legal_intake(api: Client, invalid: dict[str, object]) -> None:
     response = api.post(ENDPOINT, json=invalid)
     assert response.status_code == 400 and response.cache_control.no_store
 
@@ -97,6 +167,7 @@ def test_rejects_invalid_legal_intake(api: Client, invalid: dict[str, str]) -> N
 def test_hosted_ai_selects_reviewed_topics_only_with_opt_in_and_budget(
     api: Client, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    body = {**PRIVACY, "jurisdiction": "uk"}
     requests = use_model(
         monkeypatch,
         {
@@ -104,11 +175,11 @@ def test_hosted_ai_selects_reviewed_topics_only_with_opt_in_and_budget(
             "text": json.dumps({"topic_ids": ["privacy"], "intake_question": INTAKE}),
         },
     )
-    local = ask(api, PRIVACY)
+    local = ask(api, body)
     assert local["mode"] == "local" and "intake_question" not in local and not requests
     monkeypatch.setenv("CITIZENSHARES_GUIDE_HOSTED", "1")
     monkeypatch.setattr(guide, "HOSTED_DAY_LIMIT", 1)
-    result = ask(api, PRIVACY)
+    result = ask(api, body)
     assert result["mode"] == "openai" and len(result["topics"]) == 1
     assert result["intake_question"] == INTAKE
     topic = result["topics"][0]
@@ -116,11 +187,14 @@ def test_hosted_ai_selects_reviewed_topics_only_with_opt_in_and_budget(
     payload = json.loads(requests[0].content)
     assert "intake_question" in payload["text"]["format"]["schema"]["required"]
     model_input = json.loads(payload["input"])
-    assert model_input["role"] == PRIVACY["role"] and model_input["question"] == PRIVACY["question"]
+    assert model_input["role"] == body["role"] and model_input["question"] == body["question"]
+    assert model_input["jurisdiction"] == "uk"
     assert topic["action"] in payload["instructions"]
+    assert topic["source"]["label"] in payload["instructions"]
+    assert urlsplit(topic["source"]["url"]).hostname == "ico.org.uk"
     public = api.post("/api/v1/guide", json={"question": "Mill roof solar"}, base_url=HOST)
     assert isinstance(public.json, dict) and public.json["mode"] == "local"
-    assert ask(api, PRIVACY) == local
+    assert ask(api, body) == local
     assert len(requests) == 1
 
 
