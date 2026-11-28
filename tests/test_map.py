@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -8,6 +9,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
+import pytest
+from werkzeug.test import Client
+
+from citizienshares import map_server
 
 
 def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None:
@@ -48,6 +53,7 @@ def local_app(command: str, directory: Path) -> Iterator[httpx.Client]:
     with subprocess.Popen(
         ["citizenshares", command, "--port", "0"],
         cwd=directory,
+        env={**os.environ, "CITIZENSHARES_DB_PATH": str(directory / "offers.sqlite3")},
         stdout=subprocess.PIPE,
         text=True,
     ) as process:
@@ -76,10 +82,28 @@ def test_map_serves_packaged_assets_from_another_directory(tmp_path: Path) -> No
             "vendor/leaflet.css",
             "offer.js",
             "offer.css",
+            "offer-format.js",
+            "compare.js",
+            "compare.css",
         ):
             assert client.get(f"/{asset}").is_success
         assert client.get("/private.txt").status_code == 404
         assert client.get("/sandbox.py").status_code == 404
+
+
+def test_persistent_database_is_private_across_app_restarts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "index.html").write_text("Village directory")
+    (tmp_path / "compare.html").write_text("Compare offers")
+    (tmp_path / "projects.json").write_text("[]")
+    monkeypatch.setattr(map_server, "MAP_ASSETS", tmp_path)
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    map_server.create_app()
+    assert (tmp_path / "offers.sqlite3").is_file()
+    client = Client(map_server.create_app())
+    assert client.get("/api/v1/offers").json == []
+    assert client.get("/offers.sqlite3").status_code == 404
 
 
 def test_serve_resolves_each_advertised_offer_and_its_version(tmp_path: Path) -> None:
@@ -87,14 +111,23 @@ def test_serve_resolves_each_advertised_offer_and_its_version(tmp_path: Path) ->
         assert client.get("/healthz").json() == {"status": "ok"}
         projects = client.get("/projects.json").json()
         published = [project for project in projects if "offer_version" in project]
-        assert any(project["id"] == "mill-roof" for project in published)
-        for project in published:
+        comparison = client.get("/offers/compare")
+        assert comparison.status_code == 200
+        assert "text/html" in comparison.headers["content-type"]
+        collection = client.get("/api/v1/offers")
+        assert collection.status_code == 200
+        offers = collection.json()
+        assert [offer["project_id"] for offer in offers] == [project["id"] for project in published]
+        assert {"mill-roof", "village-grocery"} <= {offer["project_id"] for offer in offers}
+        assert client.post("/api/v1/offers", json={}).status_code == 405
+        for project, listed_offer in zip(published, offers, strict=True):
             page = f"/projects/{project['id']}/offer"
             assert client.get(page).is_success
             api = "/api/v1" + page
             response = client.get(api)
             assert response.status_code == 200
             offer = response.json()
+            assert offer == listed_offer
             assert offer["project_id"] == project["id"]
             assert offer["version"] == project["offer_version"]
             for version in range(1, offer["version"] + 1):

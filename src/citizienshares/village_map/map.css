@@ -301,6 +301,15 @@ noscript p {
   text-underline-offset: 0.18em;
 }
 
+.compare-link {
+  align-self: flex-start;
+  margin-top: 0.45rem;
+  color: var(--pine);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-underline-offset: 0.18em;
+}
+
 .map-panel {
   grid-column: 2;
   grid-row: 1;

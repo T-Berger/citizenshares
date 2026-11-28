@@ -6,7 +6,7 @@
   <title>Fictional share offer · CitizenShares</title>
   <link rel="stylesheet" href="/map.css">
   <link rel="stylesheet" href="/offer.css">
-  <script src="/offer.js" defer></script>
+  <script src="/offer.js" type="module"></script>
 </head>
 <body>
   <a href="#offer-title" class="skip-link">Skip to offer</a>
@@ -22,7 +22,10 @@
     </div>
   </header>
   <main class="offer-page">
-    <a href="/" class="back-link"><span aria-hidden="true">←</span> Back to village map</a>
+    <nav class="offer-navigation" aria-label="Village projects">
+      <a href="/" class="back-link"><span aria-hidden="true">←</span> Back to village map</a>
+      <a id="compare-offers" href="/offers/compare" class="back-link">Compare offers</a>
+    </nav>
     <header class="offer-heading">
       <p class="offer-kind">Fictional share offer · Historical example</p>
       <h1 id="offer-title" tabindex="-1">Share offer</h1>

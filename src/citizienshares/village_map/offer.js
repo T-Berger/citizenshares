@@ -1,22 +1,11 @@
+import { formatDate, formatEuros, formatMinimum, formatShares, numberFormat } from "./offer-format.js";
+
 const pagePath = location.pathname;
 const projectId = pagePath.match(/^\/projects\/([a-zA-Z0-9_-]+)\/offer$/)?.[1];
 const apiPath = "/api/v1" + pagePath;
-const numberFormat = new Intl.NumberFormat("en-IE");
-const dateFormat = new Intl.DateTimeFormat("en-IE", { dateStyle: "long", timeZone: "UTC" });
 
 function element(id) {
   return document.getElementById(id);
-}
-
-function formatEuros(minorUnits) {
-  const cents = BigInt(minorUnits);
-  const whole = numberFormat.format(cents / 100n);
-  const fraction = (cents % 100n).toString().padStart(2, "0");
-  return "€" + whole + "." + fraction;
-}
-
-function formatShares(units) {
-  return numberFormat.format(units) + (units === 1 ? " share" : " shares");
 }
 
 function setupEstimator(offer, maximumUnits) {
@@ -94,15 +83,14 @@ function renderOffer(offer, requestedVersion) {
     element("milestones").append(item);
   }
   document.title = offer.project_name + " · Version " + offer.version + " · CitizenShares";
-  const published = dateFormat.format(new Date(offer.published_on + "T00:00:00Z"));
+  const published = formatDate(offer.published_on);
   element("edition").textContent = "Version " + offer.version + " · Published " + published;
   element("permalink").href = pagePath + "?version=" + offer.version;
   element("permalink").setAttribute("aria-label", "Permanent link to version " + offer.version);
   element("current-offer").hidden = requestedVersion === null;
-  element("closing-date").textContent = dateFormat.format(new Date(offer.closes_on + "T00:00:00Z"));
+  element("closing-date").textContent = formatDate(offer.closes_on);
   element("price").textContent = formatEuros(price);
-  element("minimum").textContent = formatShares(offer.minimum_units) +
-    " (" + formatEuros(BigInt(offer.minimum_units) * price) + ")";
+  element("minimum").textContent = formatMinimum(offer);
   element("threshold").textContent = formatEuros(offer.minimum_raise_minor);
   element("target").textContent = formatEuros(offer.target_minor);
   setupEstimator(offer, maximumUnits);
@@ -114,6 +102,7 @@ async function loadOffer() {
     status.textContent = "Open a project from the village map to read its offer.";
     return;
   }
+  element("compare-offers").href = "/offers/compare?project=" + encodeURIComponent(projectId);
   element("current-offer").href = pagePath;
   const versions = new URLSearchParams(location.search).getAll("version");
   status.textContent = "Loading the offer terms…";

@@ -1,0 +1,30 @@
+{
+  "project_id": "village-grocery",
+  "project_name": "Village grocery",
+  "offer_id": "village-grocery-ordinary",
+  "version": 1,
+  "published_on": "2026-09-15",
+  "closes_on": "2026-10-31",
+  "issuer": "Mill Lane Grocery Company",
+  "signatory": "Ada Brunn, shop director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 3,
+  "minimum_raise_minor": 5000000,
+  "target_minor": 8000000,
+  "revenue_model": "Neighbors would buy bread, milk, vegetables and other groceries at the village shop. The shop pays suppliers for its stock. What remains from sales after the cost of goods sold and spoiled stock helps pay wages, rent and other running costs.",
+  "use_of_proceeds": "At the €80,000 target, the company would spend €28,000 on refrigeration, €15,000 on opening stock, €17,000 on the shop fit-out and €4,000 on permits and setup. It would keep €16,000 as working capital to pay bills while trade builds.",
+  "fees": "The issuer would pay a €1,000 administration fee from the €4,000 setup budget. Investors would pay €20 per share with no additional subscription fee.",
+  "milestones": [
+    "Publish invoices for the refrigeration, fit-out and opening stock, with the actual cost alongside each budget item.",
+    "Record the opening date and report how much working capital remains after the first supplier payments.",
+    "Publish weekly sales, cost of goods sold and stock written off at cost. Report the weekly gross margin after spoilage in euros and as a percentage of sales."
+  ],
+  "missed_minimum": "Below €50,000 at closing, the offer would lapse, all collected subscriptions would be returned and no shares would be issued. From €50,000 to below €80,000, the company would open with fewer chilled cabinets and a smaller fresh-food range and publish a revised buying budget. At €80,000 it would fund the full fit-out and stock plan.",
+  "voting": "Each ordinary share carries one vote on shareholder decisions. Buying groceries does not give a shopper voting rights.",
+  "dividends": "A dividend would require distributable profits and a decision to pay it. Even in a profitable year, the company could retain earnings to replace a chiller or pay winter wages.",
+  "dilution": "Issuing more shares to finance an expansion could reduce an existing holder's percentage of ownership and votes unless they buy more shares.",
+  "transfer": "A holder would need a willing buyer, issuer approval and an updated share register to sell. There is no public market or promised buyback.",
+  "risk": "In a quiet week, €4,000 in sales less €2,700 for goods sold and €300 of unsold fresh stock written off at cost would leave €1,000 of gross margin (25% of sales). Wages of €1,000 and rent of €350 would leave a €350 shortfall before utilities. Repeated losses could exhaust the shop's cash, and investors could lose their entire investment."
+}

@@ -1,0 +1,76 @@
+#compare-status:not(:empty) { margin-block: 1rem; }
+
+.compare-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-block: 1.3rem;
+}
+
+.compare-pickers label { flex: 0 1 20rem; font-weight: 650; }
+.compare-pickers select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.3rem;
+  padding: 0.4rem;
+  color: var(--ink);
+  border: 1px solid #82978b;
+  border-radius: 0.45rem;
+  background: var(--surface);
+}
+
+.comparison {
+  width: 100%;
+  margin-top: 1.5rem;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparison th,
+.comparison td {
+  padding: clamp(0.65rem, 1.5vw, 1.15rem);
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.comparison thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--pine);
+  background: #e7efe5;
+}
+
+.comparison thead th { border-bottom: 2px solid #9db4a5; }
+.comparison thead th:first-child { width: 22%; }
+.comparison thead a { display: block; width: fit-content; font-size: 0.85rem; font-weight: 550; }
+.comparison tbody th, .comparison td { border-bottom: 1px solid var(--border); }
+.comparison tbody th { color: var(--muted); font-size: 0.9rem; }
+.comparison td + td, .comparison thead th + th + th { border-left: 1px solid var(--border); }
+.comparison ul { margin: 0; padding-left: 1.15em; }
+.comparison li + li { margin-top: 0.45em; }
+
+@media (max-width: 650px) {
+  .comparison, .comparison thead, .comparison tbody { display: block; }
+  .comparison tr { display: grid; grid-template-columns: repeat(var(--offer-count), minmax(0, 1fr)); }
+  .comparison thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .comparison tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0.1rem;
+    border-bottom: 0;
+    color: var(--pine);
+  }
+  .comparison td { padding-top: 0.2rem; }
+}

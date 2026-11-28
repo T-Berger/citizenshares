@@ -7,6 +7,7 @@
 }
 
 .back-link { font-size: 0.9rem; font-weight: 600; }
+.offer-navigation { display: flex; flex-wrap: wrap; gap: 0.7rem 1.5rem; }
 .offer-heading { margin: 1.75rem 0 0.6rem; }
 .offer-kind { margin-bottom: 0.35rem; font-weight: 650; color: var(--muted); }
 .offer-meta, .offer-reference, #range-hint { color: var(--muted); }

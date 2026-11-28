@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare offers · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/offer.css">
+  <link rel="stylesheet" href="/compare.css">
+  <script src="/compare.js" type="module"></script>
+</head>
+<body>
+  <a href="#comparison-title" class="skip-link">Skip to offer comparison</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <span class="region">Feldheim, Brandenburg, Germany</span>
+    </div>
+  </header>
+  <main class="offer-page comparison-page">
+    <a href="/" class="back-link"><span aria-hidden="true">←</span> Back to village map</a>
+    <header class="offer-heading">
+      <p class="offer-kind">Fictional share offers</p>
+      <h1 id="comparison-title" tabindex="-1">Compare offers</h1>
+    </header>
+    <div class="compare-pickers" id="pickers" hidden>
+      <label>First project<select id="first-project"></select></label>
+      <label>Second project<select id="second-project"></select></label>
+    </div>
+    <p id="compare-status" role="status"></p>
+    <noscript><p>Enable JavaScript to compare the offers.</p></noscript>
+    <table class="comparison" id="comparison" aria-labelledby="comparison-title" role="table" hidden>
+      <thead role="rowgroup"><tr id="project-headings" role="row"></tr></thead>
+      <tbody id="comparison-terms" role="rowgroup"></tbody>
+    </table>
+  </main>
+</body>
+</html>

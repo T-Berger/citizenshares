@@ -17,12 +17,12 @@ uv sync --locked
 uv run --locked citizenshares serve
 ```
 
-Open the URL printed in the terminal. Choose **Energetic Projects → Mill roof solar → Read the share offer**. Enter **10 shares** in the calculator to see **€250** at the fictional €25 unit price. You can inspect the terms, risks and dated version without an account or API keys. [Local app](http://127.0.0.1:8000/) · [Local setup, API and verification](docs/running-locally.md)
+Open the URL printed in the terminal. Choose **Retail → Village grocery → Read the share offer**, or open the offer from the shop’s map pin. Choose **Compare offers** to see the shop and Mill roof solar side by side. The grocery example starts at €60 for three shares and the solar example at €100 for four. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
 ## Deploy the demo to Railway
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
-2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The read-only demo needs no payment credentials, database or volume. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
+2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The demo initializes its own SQLite database from the packaged offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
 3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. You should see the village map at `/` and the fictional share offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
 
 ## Help shape the project
@@ -43,7 +43,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive village map, read the Mill roof solar share terms, calculate a sample share cost and retrieve a specific terms version. The optional donation sandbox runs through a separate CLI command. Investment subscriptions, supporter accounts and smart contracts are planned.
+**Available today.** Browse the interactive village map, compare the grocery and solar offers, estimate a sample share cost and reopen a dated version of either offer. The optional donation sandbox runs through a separate CLI command. Investment subscriptions, supporter accounts and smart contracts are planned.
 
 ## Explore the village map
 

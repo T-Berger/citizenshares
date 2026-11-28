@@ -39,6 +39,7 @@
   {
     "id": "village-grocery",
     "category": "retail",
+    "offer_version": 1,
     "name": "Village grocery",
     "shape": "Proposed shop site",
     "detail": "A resident-owned shop would sell everyday groceries. Fresh stock that spoils before it sells could use up the margin on a week's trade.",

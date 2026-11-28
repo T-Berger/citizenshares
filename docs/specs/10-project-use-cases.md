@@ -12,11 +12,13 @@ The [map catalog](../../src/citizienshares/village_map/projects.json) groups six
 | Monetized Parking | Paid parking |
 | Social/Events | Shared workshop, community broadband for venues, events and households, events hall |
 
-## Offer examples to build
+## Offer examples
 
 Each task adds one fictional case to the read-only [offer format](02-offer-terms.md). Show what the issuer would buy, who would pay it, and how a neighbor could check the result. Link each example by its map project ID. Rooftop solar remains the first rehearsal for the shared subscription and share-register flow.
 
-- [ ] **CASE-01** Community grocery store (`village-grocery`). Model pooled capital paying for refrigeration and opening stock. In a quiet-week example, show how sales and spoilage affect the gross margin available to cover wages and rent.
+**Resident user story.** From the Feldheim map, I can open the village shop and compare it with Mill roof solar. I can see how much a first investment would cost in each business and why spoiled stock or a roof repair could put it at risk. Each comparison column links to the version of the terms I just read.
+
+- [x] **CASE-01** Village grocery (`village-grocery`). Shares would fund refrigeration, the shop fit-out and opening stock. On €4,000 of sales, €2,700 of goods sold and €300 of spoilage leave €1,000 to cover €1,350 in wages and rent. A neighbor can compare this €350 shortfall with the solar company’s risk of lost generation and see what each business plans to measure. [Grocery terms, version 1](../../src/citizienshares/offers/village-grocery/1.json)
 - [ ] **CASE-02** Village café or bakery (`cafe-bakery`). Model an oven and café fit-out funded by shares. Compare bread and café sales in a typical month with a quieter one, accounting for staffing and energy costs in both.
 - [ ] **CASE-03** Shared workshop (`shared-workshop`). Show how paid workbench hours and classes pay for shared tools and maintenance. In the example, taking a machine out of service reduces available booking hours and fee income.
 - [ ] **CASE-04** Local heating network (`heat-loop`). Show pipe installation costs, one-time connection fees and recurring heat sales. Compare homes that expressed interest with homes actually connected, and show the effect of delayed connections.
