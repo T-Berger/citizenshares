@@ -1,40 +1,10 @@
-// All projects and geometries are fictional. GeoJSON positions are [longitude, latitude].
-const projects = [
-  {
-    id: "mill-roof",
-    sector: "solar",
-    name: "Mill roof solar",
-    shape: "Installation site",
-    detail: "A village company would sell electricity from a shared rooftop array. Roof repairs or lower generation could reduce its income.",
-    geometry: { type: "Point", coordinates: [12.81817, 52.0125] },
-  },
-  {
-    id: "heat-loop",
-    sector: "heating",
-    name: "Village heat loop",
-    shape: "Proposed pipe route",
-    detail: "Insulated pipes would bring shared heat to nearby buildings. The business would depend on enough households connecting.",
-    geometry: {
-      type: "LineString",
-      coordinates: [[12.81947, 52.01375], [12.81945, 52.01279], [12.81930, 52.01193], [12.81930, 52.01154], [12.82145, 52.01148], [12.82153, 52.01054]],
-    },
-  },
-  {
-    id: "fieldlink",
-    sector: "broadband",
-    name: "Fieldlink broadband",
-    shape: "Proposed service area",
-    detail: "A local operator would connect homes within this area to fibre. Subscription income would depend on how many neighbors sign up.",
-    geometry: {
-      type: "Polygon",
-      coordinates: [[[12.8200, 52.0107], [12.8218, 52.0103], [12.8240, 52.0091], [12.8230, 52.0084], [12.8194, 52.0093], [12.8200, 52.0107]]],
-    },
-  },
-];
+const shapeKinds = { Point: "site", LineString: "route", Polygon: "area" };
+let projects = [];
 
 const sector = document.querySelector("#sector");
 const count = document.querySelector("#count");
 const directory = document.querySelector("#projects");
+const catalogStatus = document.querySelector("#catalog-status");
 const mapStatus = document.querySelector("#map-status");
 const resetView = document.querySelector("#reset-view");
 const mapElement = document.querySelector("#map");
@@ -55,10 +25,10 @@ function createCard(project) {
   const item = makeNode("li", "project", "");
   const button = document.createElement("button");
   button.type = "button";
-  const key = makeNode("span", "key key-" + project.sector, "");
+  const key = makeNode("span", "key key-" + shapeKinds[project.geometry.type], "");
   key.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");
-  label.append(makeNode("span", "project-name", project.name), makeNode("span", "project-type", project.shape));
+  label.append(makeNode("span", "project-name", project.name), makeNode("span", "project-type", project.sectorLabel + " · " + project.shape));
   button.append(key, label);
 
   const detail = makeNode("p", "project-detail", project.detail);
@@ -101,6 +71,7 @@ function selectProject(id) {
 }
 
 function showSector() {
+  directory.scrollTop = 0;
   group?.clearLayers();
   const visible = projects.filter(project => sector.value === "all" || project.sector === sector.value);
   for (const project of projects) {
@@ -134,33 +105,76 @@ function initialiseMap() {
   });
   L.control.scale({ imperial: false }).addTo(map);
 
+  // Keep sites and routes selectable wherever a service area overlaps them.
+  for (const [kind, order] of [["area", 400], ["route", 410], ["site", 420]]) {
+    map.createPane(kind).style.zIndex = order;
+  }
   const styles = getComputedStyle(document.documentElement);
   for (const project of projects) {
-    const color = styles.getPropertyValue("--" + project.sector).trim();
+    const kind = shapeKinds[project.geometry.type];
+    const color = styles.getPropertyValue("--" + kind).trim();
     const layer = L.geoJSON(project.geometry, {
-      style: project.geometry.type === "Point" ? undefined : {
+      pane: kind,
+      style: kind === "site" ? undefined : {
         color,
-        weight: project.sector === "heating" ? 6 : 3,
-        dashArray: project.sector === "heating" ? "11 7" : null,
+        weight: kind === "route" ? 6 : 3,
+        dashArray: kind === "route" ? "11 7" : null,
         fillOpacity: 0.25,
       },
       pointToLayer: (_, latlng) => L.circleMarker(latlng, {
-        radius: 11, color: "#fffdf6", weight: 3, fillColor: color, fillOpacity: 1,
+        pane: kind, radius: 11, color: "#fffdf6", weight: 3, fillColor: color, fillOpacity: 1,
       }),
     }).getLayers()[0];
-    layer.bindTooltip(project.name, { className: "project-tip", direction: "top" });
-    layer.on("click", () => selectProject(project.id));
+    layer.bindTooltip(document.createTextNode(project.name), { className: "project-tip", direction: "top" });
+    layer.on("click", () => {
+      selectProject(project.id);
+      const card = cards.get(project.id).item.getBoundingClientRect();
+      const list = directory.getBoundingClientRect();
+      if (card.top < list.top) directory.scrollTop += card.top - list.top;
+      else if (card.bottom > list.bottom) directory.scrollTop += card.bottom - list.bottom;
+    });
     layers.set(project.id, layer);
   }
   resetView.hidden = false;
   resetView.addEventListener("click", () => selectProject(null));
 }
 
-projects.forEach(createCard);
-if (window.L) {
-  initialiseMap();
-} else {
-  showStatus("The map is unavailable. Explore the projects in the directory.");
+async function start() {
+  try {
+    const response = await fetch("./projects.json");
+    if (!response.ok) throw new Error("Catalog request failed");
+    const catalog = await response.json();
+    if (!Array.isArray(catalog) || !catalog.every(project =>
+      project && Object.hasOwn(shapeKinds, project.geometry?.type) &&
+      [project.id, project.name, project.sector, project.sectorLabel, project.shape, project.detail]
+        .every(value => typeof value === "string" && value.length > 0)
+    )) throw new Error("Invalid project catalog");
+    projects = catalog;
+  } catch {
+    catalogStatus.textContent = "The project catalog could not be loaded. Reload the page to try again.";
+    catalogStatus.hidden = false;
+    showStatus("Project locations are unavailable.");
+    return;
+  }
+
+  if (projects.length === 0) {
+    catalogStatus.textContent = "There are no projects to display.";
+    catalogStatus.hidden = false;
+    count.textContent = "0 projects";
+    return;
+  }
+
+  const sectorNames = new Map(projects.map(project => [project.sector, project.sectorLabel]));
+  for (const [value, label] of sectorNames) sector.add(new Option(label, value));
+  projects.forEach(createCard);
+  if (window.L) {
+    initialiseMap();
+  } else {
+    showStatus("The map is unavailable. Explore the projects in the directory.");
+  }
+  sector.disabled = false;
+  sector.addEventListener("change", showSector);
+  showSector();
 }
-sector.addEventListener("change", showSector);
-showSector();
+
+start();

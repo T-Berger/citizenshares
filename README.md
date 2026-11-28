@@ -12,7 +12,7 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
-The [delivery backlog](docs/specs/README.md) breaks this plan into feature specs, small tasks and acceptance scenarios. The [first contribution](docs/specs/README.md#first-contribution) prepares the existing map data for the first fictional share offer.
+The [delivery backlog](docs/specs/README.md) breaks this plan into small tasks and acceptance scenarios. The [first contribution](docs/specs/README.md#first-contribution) adds fictional offer terms to a project in the shared map catalog.
 
 | Stage | What neighbors can do |
 | --- | --- |
@@ -34,7 +34,9 @@ From the repository root, start the local map with [uv](https://docs.astral.sh/u
 uv run --locked citizenshares map
 ```
 
-Open [the local village map](http://127.0.0.1:8000/) to explore three fictional projects around Feldheim, Germany. Select a sector or choose a project from the list to find its solar site, heating route or broadband service area. Use `--port 8001` if port 8000 is busy. Press Ctrl+C in the terminal to stop the server.
+Open [the local village map](http://127.0.0.1:8000/) to explore ten fictional projects around Feldheim, Germany. The examples cover a community grocery store, a village café and bakery, a shared workshop, a heating network, shared bikes and cars, a community greenhouse, home energy renovations, a local farm, rooftop solar and rural broadband. Filter by sector or select a project to read how the business could earn income and what could put it at risk. [Use-case spec and tasks](docs/specs/10-project-use-cases.md)
+
+Use `--port 8001` if port 8000 is busy. Press Ctrl+C in the terminal to stop the server.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online with attribution to OpenStreetMap contributors. The local demo needs no API key. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 

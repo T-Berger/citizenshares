@@ -4,7 +4,7 @@ The [platform plan](../platform-plan.md) describes the village investment pilot.
 
 ## First contribution
 
-Start with **MAP-03**. Move the three fictional projects out of the map script into a reusable catalog, retaining their IDs and geometries. Run `uv run --locked citizenshares map`, select Heating, and check that the same route and detail appear. Rename a fixture and confirm its ID still resolves. This change can ship before the first offer page exists. [Project discovery tasks](01-project-discovery.md)
+Start with **OFFER-01**. Add one fictional share-offer record for `mill-roof` using its ID from the [project catalog](../../src/citizienshares/village_map/projects.json). Check that it resolves to the existing rooftop solar project and that its euro amounts are distinct from its share units. The same offer format can then support the grocery store, heating network and other businesses. [Offer terms tasks](02-offer-terms.md)
 
 ## Specs and dependencies
 
@@ -19,6 +19,7 @@ Start with **MAP-03**. Move the three fictional projects out of the map script i
 | [07 · Community participation](07-community-support.md) | Organize a meeting, fill a volunteer request and run an advisory poll. | Project ID from 01. |
 | [08 · Charitable donations](08-charitable-donations.md) | Take a test gift for a named appeal and reconcile its refund separately. | Existing Mollie test CLI. Project-page integration uses 07. |
 | [09 · Pilot rehearsal and launch decision](09-pilot-readiness.md) | Rehearse the investment journey, then document the outstanding decisions for a real offer. | Use 01–06 for the core rehearsal. Add 08 for the optional gift case. Live evidence gathering can start earlier. |
+| [10 · Village business use cases](10-project-use-cases.md) | Give each of eight village businesses a project-specific example of operating performance and downside. | All eight are on the demo map. Their read-only offers can reuse the format from 02. |
 
 ## Build order for the investment pilot
 

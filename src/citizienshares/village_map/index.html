@@ -32,20 +32,19 @@
           <h2 id="directory-title">Project directory</h2>
           <span id="count" role="status"></span>
         </div>
+        <a href="#map" class="skip-map">Skip to map</a>
         <label for="sector">Sector</label>
-        <select id="sector">
+        <select id="sector" disabled>
           <option value="all">All sectors</option>
-          <option value="solar">Solar</option>
-          <option value="heating">Heating</option>
-          <option value="broadband">Broadband</option>
         </select>
+        <p id="catalog-status" role="status" hidden></p>
         <ul id="projects"></ul>
         <noscript>
-          <p>Enable JavaScript to use the map. The fictional projects are Mill roof solar (installation site), Village heat loop (pipe route), and Fieldlink broadband (service area).</p>
+          <p>Enable JavaScript for the interactive map or <a href="./projects.json">read the local project catalog</a>.</p>
         </noscript>
       </section>
       <section class="map-panel" aria-label="Project map">
-        <div id="map" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
+        <div id="map" tabindex="0" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
         <button type="button" id="reset-view" hidden>Reset view</button>
         <p id="map-status" role="status" hidden></p>
       </section>

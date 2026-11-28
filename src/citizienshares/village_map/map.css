@@ -5,9 +5,9 @@
   --ink: #1d302c;
   --muted: #486056;
   --border: #c9d0bc;
-  --solar: #865816;
-  --heating: #963f29;
-  --broadband: #216455;
+  --site: #865816;
+  --route: #963f29;
+  --area: #216455;
   font-family: "DM Sans", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -17,7 +17,7 @@
 body { margin: 0; }
 button, select { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--heating); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--route); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
 .masthead { border-bottom: 1px solid var(--border); }
@@ -31,13 +31,17 @@ h1, h2, p { margin: 0; }
 h1 { color: var(--pine); font: 500 clamp(2.1rem, 4.4vw, 3.85rem)/1.05 "Instrument Serif", Georgia, serif; letter-spacing: -0.045em; }
 .introduction { margin-top: 0.65rem; line-height: 1.5; }
 .workspace { display: grid; grid-template-columns: minmax(16rem, 0.42fr) minmax(0, 1fr); margin-top: 1.8rem; border: 1px solid var(--border); border-radius: 0.6rem; background: #fffcf4; }
-.directory { min-width: 0; padding: clamp(1rem, 2.4vw, 1.8rem); }
+.directory { position: relative; min-width: 0; padding: clamp(1rem, 2.4vw, 1.8rem); }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
 h2 { font: 500 1.65rem/1.15 "Instrument Serif", Georgia, serif; color: var(--pine); letter-spacing: -0.035em; }
 #count { font-size: 0.78rem; white-space: nowrap; }
 .directory label { display: block; margin: 1.6rem 0 0.35rem; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 select { width: 100%; padding: 0.5rem; min-height: 44px; border: 1px solid #8a9b8d; border-radius: 0.3rem; background: #fffdf7; color: var(--ink); }
-#projects { list-style: none; margin: 1.15rem 0 0; padding: 0; }
+#projects { list-style: none; max-height: clamp(16rem, 44vh, 32rem); overflow-y: auto; margin: 1.15rem 0 0; padding: 0; }
+.project button:focus-visible { outline-offset: -3px; }
+#catalog-status { margin-top: 1rem; color: var(--muted); }
+.skip-map { position: absolute; left: 1rem; top: 0.5rem; z-index: 1; padding: 0.5rem; color: var(--pine); background: var(--paper); }
+.skip-map:not(:focus) { width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .project { border-top: 1px solid var(--border); }
 .project:last-child { border-bottom: 1px solid var(--border); }
 .project button {
@@ -54,9 +58,9 @@ select { width: 100%; padding: 0.5rem; min-height: 44px; border: 1px solid #8a9b
 }
 .project button[aria-expanded="true"]::after { transform: rotate(225deg); }
 .key { display: inline-block; justify-self: center; }
-.key-solar { width: 14px; height: 14px; border-radius: 100%; background: var(--solar); box-shadow: 0 0 0 3px #e6d4a5; }
-.key-heating { width: 23px; border-top: 4px dashed var(--heating); transform: rotate(-30deg); }
-.key-broadband { width: 18px; height: 16px; border: 2px solid var(--broadband); background: #a5c4ac; transform: skewY(-15deg); }
+.key-site { width: 14px; height: 14px; border-radius: 100%; background: var(--site); box-shadow: 0 0 0 3px #e6d4a5; }
+.key-route { width: 23px; border-top: 4px dashed var(--route); transform: rotate(-30deg); }
+.key-area { width: 18px; height: 16px; border: 2px solid var(--area); background: #a5c4ac; transform: skewY(-15deg); }
 .project-detail { margin: -0.15rem 0 1rem 2.5rem; color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .map-panel { position: relative; min-width: 0; min-height: 30rem; border-left: 1px solid var(--border); border-radius: 0 0.55rem 0.55rem 0; overflow: hidden; isolation: isolate; }
 #map { position: absolute; inset: 0; background: #e6e9dc; }
@@ -74,6 +78,7 @@ select { width: 100%; padding: 0.5rem; min-height: 44px; border: 1px solid #8a9b
   .region { font-size: 0.75rem; }
   .workspace { grid-template-columns: minmax(0, 1fr); margin-top: 1.2rem; }
   .map-panel { min-height: clamp(20rem, 63svh, 32rem); border-left: 0; border-top: 1px solid var(--border); border-radius: 0 0 0.55rem 0.55rem; }
+  #projects { max-height: clamp(11rem, 27svh, 17rem); }
   .directory label { margin-top: 1rem; }
   .project button { padding-block: 0.75rem; }
 }

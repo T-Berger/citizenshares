@@ -1,0 +1,116 @@
+[
+  {
+    "id": "mill-roof",
+    "sector": "solar",
+    "sectorLabel": "Solar",
+    "name": "Mill roof solar",
+    "shape": "Installation site",
+    "detail": "A village company would sell electricity from a shared rooftop array. Roof repairs or lower generation could reduce its income.",
+    "geometry": { "type": "Point", "coordinates": [12.81817, 52.0125] }
+  },
+  {
+    "id": "heat-loop",
+    "sector": "heating",
+    "sectorLabel": "Heating",
+    "name": "Village heat loop",
+    "shape": "Proposed pipe route",
+    "detail": "A heating cooperative would lay insulated pipes and charge connected homes for heat. If too few households join, heat sales may fall short of the cost of running the network.",
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [12.81947, 52.01375], [12.81945, 52.01279], [12.81930, 52.01193],
+        [12.81930, 52.01154], [12.82145, 52.01148], [12.82153, 52.01054]
+      ]
+    }
+  },
+  {
+    "id": "fieldlink",
+    "sector": "broadband",
+    "sectorLabel": "Broadband",
+    "name": "Fieldlink broadband",
+    "shape": "Proposed service area",
+    "detail": "A local fibre operator would connect homes and charge a monthly subscription. Digging the trenches costs much the same even if fewer neighbors sign up.",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [[
+        [12.8200, 52.0107], [12.8218, 52.0103], [12.8240, 52.0091],
+        [12.8230, 52.0084], [12.8194, 52.0093], [12.8200, 52.0107]
+      ]]
+    }
+  },
+  {
+    "id": "village-grocery",
+    "sector": "food",
+    "sectorLabel": "Food & farming",
+    "name": "Village grocery",
+    "shape": "Proposed shop site",
+    "detail": "A resident-owned shop would sell everyday groceries. Fresh stock that spoils before it sells could use up the margin on a week's trade.",
+    "geometry": { "type": "Point", "coordinates": [12.8169, 52.01085] }
+  },
+  {
+    "id": "cafe-bakery",
+    "sector": "food",
+    "sectorLabel": "Food & farming",
+    "name": "Village café & bakery",
+    "shape": "Proposed café site",
+    "detail": "A bakers' cooperative would sell morning loaves and serve coffee and lunch. A slow winter could leave too few sales to cover oven energy and staffing.",
+    "geometry": { "type": "Point", "coordinates": [12.82015, 52.01505] }
+  },
+  {
+    "id": "shared-workshop",
+    "sector": "workshop",
+    "sectorLabel": "Workshops",
+    "name": "Shared village workshop",
+    "shape": "Proposed workshop site",
+    "detail": "A makers' cooperative would rent workbenches by the hour and run paid woodworking classes. A broken machine could cancel classes while repairs are paid for.",
+    "geometry": { "type": "Point", "coordinates": [12.8148, 52.01345] }
+  },
+  {
+    "id": "shared-mobility",
+    "sector": "mobility",
+    "sectorLabel": "Mobility",
+    "name": "Shared bikes & cars",
+    "shape": "Proposed pickup hub",
+    "detail": "A mobility cooperative would rent bikes and cars by the hour from a shared hub. If weekday bookings are sparse, rental fees may fall short of maintenance and insurance costs.",
+    "geometry": { "type": "Point", "coordinates": [12.8231, 52.0128] }
+  },
+  {
+    "id": "community-greenhouse",
+    "sector": "food",
+    "sectorLabel": "Food & farming",
+    "name": "Community greenhouse",
+    "shape": "Proposed growing site",
+    "detail": "A growers' cooperative would raise salad greens under glass and sell them to local kitchens. A pest outbreak could spoil a harvest after the growing costs have been paid.",
+    "geometry": { "type": "Point", "coordinates": [12.81305, 52.01535] }
+  },
+  {
+    "id": "home-renovations",
+    "sector": "renovation",
+    "sectorLabel": "Home renovation",
+    "name": "Home energy renovations",
+    "shape": "Proposed service area",
+    "detail": "A resident-owned retrofit service would earn fees on insulation installation contracts. Households keep any energy savings. Underestimating labor or materials could turn a fixed-price job into a loss.",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [[
+        [12.8118, 52.00955], [12.8144, 52.00915], [12.81505, 52.01065],
+        [12.81245, 52.01125], [12.8118, 52.00955]
+      ]]
+    }
+  },
+  {
+    "id": "local-farm",
+    "sector": "food",
+    "sectorLabel": "Food & farming",
+    "name": "Local produce farm",
+    "shape": "Proposed growing area",
+    "detail": "A tenant farming cooperative would sell weekly produce boxes and seasonal vegetables at a farm stand. A dry summer could force it to buy in vegetables to fill prepaid boxes.",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [[
+        [12.8254, 52.01355], [12.82785, 52.01385], [12.8274, 52.01525],
+        [12.8250, 52.01475], [12.8254, 52.01355]
+      ]]
+    }
+  }
+]
