@@ -11,6 +11,14 @@ uv run --locked citizenshares serve
 
 The default address is `http://127.0.0.1:8000/`. Keep that terminal open. Use a second terminal for the requests below. Pass `--port 0` to have the operating system choose a free local port and use the printed address in place of port 8000. Stop the process with Ctrl+C.
 
+## Resident accounts
+
+Open any project, choose **Sign in to save project**, register with a username and a password, then open **My account** to see that project. Your saved list persists after signing out and restarting the server. A password change requires the current password and signs out your other sessions. This first release uses usernames without collecting email addresses. A forgotten-password recovery flow is still planned.
+
+The account database is created on first use. By default it lives at `~/.local/share/citizenshares/accounts.sqlite3`. Set `CITIZENSHARES_DATA_DIR` to a private writable directory to choose another location. On Railway, attaching a persistent volume automatically sets the default to `$RAILWAY_VOLUME_MOUNT_PATH/citizenshares`. Set up persistent storage before inviting hosted users. Keep the database and its backups private. [Railway volumes](https://docs.railway.com/volumes)
+
+The browser communicates with the same-origin `/api/v1/account` API. Registration and sign-in accept a username and password. Password hashes use scrypt. Sessions expire in seven days and use an HttpOnly, SameSite cookie with Secure on hosted HTTPS. The API derives the owner of each saved list from the session. Saved projects and resident accounts have no payment or voting rights attached.
+
 ## Try the project-to-offer flow
 
 1. Open the directory, choose **Energetic Projects** and select **Mill roof solar** from the list or map.
@@ -32,6 +40,8 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | Route | What a GET request returns |
 | --- | --- |
 | `/` | The project directory and map |
+| `/projects/<id>`, `/api/v1/projects/<id>` | The project page and its public profile, including geography, risks and milestones |
+| `/account`, `/api/v1/account` | The resident account page and current session state |
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
 | `/offers/compare` | Compare the current published offers and open the version shown for either project |
 | `/api/v1/offers` | An array of the current published offer records in directory catalog order |
@@ -51,7 +61,7 @@ Unknown projects and unpublished versions return HTTP 404 from the offer API. Th
 
 ## Add an offer
 
-1. Find the project ID in the map catalog. For a new project, add its name, village, category, description and geometry there first. The village name also supplies the search suggestion. [Project catalog](../src/citizienshares/village_map/projects.json)
+1. Add the project name, village, category, description and geometry to the catalog. The village supplies the search suggestion. Add its profile under the same project ID. [Project catalog](../src/citizienshares/village_map/projects.json) · [Project profiles](../src/citizienshares/project_profiles.json)
 2. Add `src/citizienshares/offers/<project-id>/1.json` using the grocery record as the example. Set the project ID, offer ID, version, fictional issuer and terms. Give the business a specific source of revenue, a downside and a milestone that neighbors could check. [Grocery offer record](../src/citizienshares/offers/village-grocery/1.json)
 3. Set the project's `offer_version` to `1` in the catalog and restart the app. The map pin, directory link, detail page and comparison use the same published version. For a revision, add the next numbered file, advance `offer_version` and keep the earlier files intact.
 

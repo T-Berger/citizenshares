@@ -1,0 +1,323 @@
+"""Resident accounts and private project bookmarks stored on the local volume."""
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
+from pathlib import Path
+from typing import TypeGuard
+from urllib.parse import urlsplit
+
+from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.wrappers import Request, Response
+
+BASE = "/api/v1/account"
+COOKIE = "citizenshares_session"
+SESSION_SECONDS = 7 * 24 * 60 * 60
+RATE_SECONDS = 10 * 60
+BODY_LIMIT = 4096
+USERNAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{2,31}")
+TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+# Unknown users incur the same password-check cost as known users.
+DUMMY_HASH = "scrypt:32768:8:1$unregistered$" + "0" * 128
+
+SCHEMA = """
+BEGIN IMMEDIATE;
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT COLLATE NOCASE NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash BLOB PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS saved (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    project TEXT NOT NULL, PRIMARY KEY (user_id, project)
+);
+CREATE TABLE IF NOT EXISTS attempts (
+    bucket BLOB PRIMARY KEY, total INTEGER NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS attempts_expiry ON attempts(expires);
+CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value BLOB NOT NULL);
+INSERT OR IGNORE INTO settings VALUES ('rate_key', randomblob(32));
+PRAGMA user_version = 1;
+COMMIT;
+"""
+
+
+def account_database_path() -> Path:
+    configured = os.environ.get("CITIZENSHARES_DATA_DIR")
+    volume = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+    if configured:
+        directory = Path(configured).expanduser()
+    elif volume:
+        directory = Path(volume) / "citizenshares"
+    else:
+        directory = Path.home() / ".local/share/citizenshares"
+    return (directory / "accounts.sqlite3").resolve()
+
+
+@contextmanager
+def _database() -> Iterator[sqlite3.Connection]:
+    path = account_database_path()
+    path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if not path.exists():
+        path.touch(mode=0o600, exist_ok=True)
+    with closing(sqlite3.connect(path, timeout=10)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+        if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            db.executescript(SCHEMA)
+        with db:
+            yield db
+
+
+def _json(data: dict[str, object], status: int = 200) -> Response:
+    response = Response(json.dumps(data), status=status, mimetype="application/json")
+    response.cache_control.no_store = True
+    return response
+
+
+def _error(message: str, status: int) -> Response:
+    return _json({"error": message}, status)
+
+
+def _session(db: sqlite3.Connection, token_hash: bytes, now: int) -> sqlite3.Row | None:
+    row: sqlite3.Row | None = db.execute(
+        "SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id "
+        "WHERE token_hash = ? AND expires > ?",
+        (token_hash, now),
+    ).fetchone()
+    return row
+
+
+def _state(db: sqlite3.Connection, user: sqlite3.Row | None, status: int = 200) -> Response:
+    if user is None:
+        return _json({"user": None, "saved_projects": []})
+    saved = db.execute(
+        "SELECT project FROM saved WHERE user_id = ? ORDER BY project", (user["id"],)
+    )
+    return _json(
+        {"user": {"username": user["username"]}, "saved_projects": [row[0] for row in saved]},
+        status,
+    )
+
+
+def _new_session(
+    db: sqlite3.Connection,
+    user: sqlite3.Row,
+    previous: bytes,
+    now: int,
+    secure: bool,
+    status: int = 200,
+) -> Response:
+    token = secrets.token_urlsafe(32)
+    db.execute("DELETE FROM sessions WHERE token_hash = ? OR expires <= ?", (previous, now))
+    db.execute(
+        "INSERT INTO sessions VALUES (?, ?, ?)",
+        (hashlib.sha256(token.encode()).digest(), user["id"], now + SESSION_SECONDS),
+    )
+    response = _state(db, user, status)
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=SESSION_SECONDS,
+        path=BASE,
+        secure=secure,
+        httponly=True,
+        samesite="Lax",
+    )
+    return response
+
+
+def _rate_limit(
+    db: sqlite3.Connection, action: str, username: str, peer: str, now: int
+) -> Response | None:
+    """Reserve an attempt atomically before doing any password work."""
+    key = db.execute("SELECT value FROM settings WHERE name = 'rate_key'").fetchone()[0]
+    db.execute("DELETE FROM attempts WHERE expires <= ?", (now,))
+    # The peer address and attempted username are never stored in plain text.
+    for identity, cap in [
+        (f"peer:{peer}", 12 if action == "register" else 60),
+        (f"user:{username.lower()}", 8),
+    ]:
+        bucket = hmac.digest(key, f"{action}:{identity}".encode(), "sha256")
+        attempt = db.execute(
+            "INSERT INTO attempts VALUES (?, 1, ?) ON CONFLICT(bucket) DO UPDATE "
+            "SET total = total + 1 WHERE total < ?",
+            (bucket, now + RATE_SECONDS, cap),
+        )
+        if attempt.rowcount == 0:
+            response = _error("Too many attempts. Try again in ten minutes.", 429)
+            response.headers["Retry-After"] = str(RATE_SECONDS)
+            return response
+    return None
+
+
+def _valid_password(value: object) -> TypeGuard[str]:
+    return (
+        isinstance(value, str)
+        and 12 <= len(value) <= 128
+        and not re.search(r"[\ud800-\udfff]", value)
+    )
+
+
+def _change_account(
+    db: sqlite3.Connection,
+    request: Request,
+    action: str,
+    data: dict[str, object],
+    token_hash: bytes,
+    secure: bool,
+    now: int,
+) -> Response:
+    user = _session(db, token_hash, now)
+    if action in {"register", "login"}:
+        username = data.get("username")
+        password = data.get("password")
+        if (
+            set(data) != {"username", "password"}
+            or not isinstance(username, str)
+            or not USERNAME.fullmatch(username)
+        ):
+            return _error(
+                "Use 3–32 letters, digits, hyphens or underscores. Start with a letter or digit.",
+                400,
+            )
+        if not _valid_password(password):
+            return _error("Use a password with 12–128 characters.", 400)
+        blocked = _rate_limit(db, action, username, request.remote_addr or "local", now)
+        if blocked is not None:
+            return blocked
+        account = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        if action == "register":
+            if account is not None:
+                return _error("That username is unavailable.", 409)
+            db.execute(
+                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                (username, generate_password_hash(password, method="scrypt")),
+            )
+            account = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+            return _new_session(db, account, token_hash, now, secure, 201)
+        known_hash = account["password_hash"] if account is not None else DUMMY_HASH
+        if not check_password_hash(known_hash, password) or account is None:
+            return _error("Incorrect username or password.", 401)
+        return _new_session(db, account, token_hash, now, secure)
+
+    if action == "logout":
+        if data:
+            return _error("Expected an empty JSON object.", 400)
+        db.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+        response = _state(db, None)
+        response.delete_cookie(COOKIE, path=BASE, secure=secure, httponly=True, samesite="Lax")
+        return response
+    if user is None:
+        return _error("Sign in to manage your account.", 401)
+    if action == "password":
+        old, new = data.get("current_password"), data.get("new_password")
+        if (
+            set(data) != {"current_password", "new_password"}
+            or not _valid_password(old)
+            or not _valid_password(new)
+        ):
+            return _error(
+                "Enter the current password and a new password of 12–128 characters.", 400
+            )
+        blocked = _rate_limit(db, action, user["username"], request.remote_addr or "local", now)
+        if blocked is not None:
+            return blocked
+        if not check_password_hash(user["password_hash"], old):
+            return _error("The current password is incorrect.", 403)
+        db.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (generate_password_hash(new, method="scrypt"), user["id"]),
+        )
+        db.execute("DELETE FROM sessions WHERE user_id = ?", (user["id"],))
+        return _new_session(db, user, token_hash, now, secure)
+    if data:
+        return _error("Expected an empty JSON object.", 400)
+    project = action.removeprefix("saved/")
+    if request.method == "PUT":
+        db.execute("INSERT OR IGNORE INTO saved VALUES (?, ?)", (user["id"], project))
+    else:
+        db.execute("DELETE FROM saved WHERE user_id = ? AND project = ?", (user["id"], project))
+    return _state(db, user)
+
+
+def handle_accounts(request: Request, project_ids: frozenset[str]) -> Response | None:
+    if request.path != BASE and not request.path.startswith(BASE + "/"):
+        return None
+    action = request.path[len(BASE) :].removeprefix("/")
+    allowed: tuple[str, ...]
+    if request.path == BASE:
+        allowed = ("GET", "HEAD")
+    elif action in {"register", "login", "logout", "password"}:
+        allowed = ("POST",)
+    elif action.startswith("saved/") and action.removeprefix("saved/") in project_ids:
+        allowed = ("PUT", "DELETE")
+    elif request.method == "DELETE" and re.fullmatch(r"saved/[A-Za-z0-9_-]+", action):
+        # Residents can remove a previously saved project after it leaves the catalog.
+        allowed = ("DELETE",)
+    else:
+        return _error("Account resource not found.", 404)
+    if request.method not in allowed:
+        response = _error("Method not allowed.", 405)
+        response.allow.update(allowed)
+        return response
+
+    token = request.cookies.get(COOKIE, "")
+    token_hash = hashlib.sha256(token.encode()).digest() if TOKEN.fullmatch(token) else b""
+    reading = request.method in {"GET", "HEAD"}
+    if reading and not token_hash:
+        return _json({"user": None, "saved_projects": []})
+
+    # Hosted browsers always use HTTPS, including through a TLS-terminating proxy.
+    # An untrusted X-Forwarded-Proto or X-Forwarded-For header changes no decision.
+    secure = request.is_secure or urlsplit(request.host_url).hostname not in {
+        "localhost",
+        "127.0.0.1",
+        "::1",
+    }
+    data: dict[str, object] = {}
+    if not reading:
+        origin = ("https://" if secure else "http://") + request.host
+        if secure:
+            origin = origin.removesuffix(":443")
+        if (
+            request.headers.get("X-CSRF-Protection") != "1"
+            or request.headers.get("Origin", origin) != origin
+        ):
+            return _error("A same-origin account request is required.", 403)
+        if request.mimetype != "application/json":
+            return _error("Send an application/json object.", 415)
+        body = request.stream.read(BODY_LIMIT + 1)
+        if len(body) > BODY_LIMIT:
+            return _error("The account request is too large.", 413)
+        try:
+            parsed = json.loads(body)
+        except (ValueError, RecursionError):
+            return _error("Invalid JSON object.", 400)
+        if not isinstance(parsed, dict):
+            return _error("Expected a JSON object.", 400)
+        data = parsed
+    try:
+        with _database() as db:
+            now = int(time.time())
+            if reading:
+                return _state(db, _session(db, token_hash, now))
+            # Serialize mutations, including credential verification and session rotation.
+            db.execute("BEGIN IMMEDIATE")
+            return _change_account(db, request, action, data, token_hash, secure, now)
+    except (sqlite3.OperationalError, OSError):
+        return _error("Accounts are temporarily unavailable. Please try again.", 503)

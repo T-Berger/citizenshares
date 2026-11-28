@@ -1,0 +1,210 @@
+{
+  "mill-roof": {
+    "purpose": "Put the mill roof to work by installing a solar array on an existing building.",
+    "operations": "Mill Roof Solar Company would prepare the roof, fit panels and sell the electricity measured at the grid connection.",
+    "benefit": "Residents could see how much power a familiar roof generates without setting aside another parcel of land.",
+    "risk": "A roof repair could consume money meant for panels. A smaller array would earn less from electricity sales.",
+    "metric": "Compare the first month's metered electricity, in kilowatt-hours, with the forecast for the number of panels actually fitted.",
+    "participation": "Neighbors could review the proposed installation access and flag delivery times that would block the mill entrance.",
+    "milestones": [
+      "Publish the roof inspection and the panel count it supports.",
+      "Report the installation cost and the number of panels fitted.",
+      "Publish the commissioning date and the first month's metered output."
+    ]
+  },
+  "heat-loop": {
+    "purpose": "Connect a group of village buildings to one local heating network.",
+    "operations": "A heating cooperative would lay insulated pipes, charge a connection fee and bill participating households for the heat they use.",
+    "benefit": "Homes on the route could use a shared heat source and arrange maintenance through one operator.",
+    "risk": "If households postpone connecting, the cooperative would still have to maintain the whole pipe route with fewer heat bills to cover it.",
+    "metric": "Track connected buildings and metered heat delivered each heating season against the figures used to size the network.",
+    "participation": "Households on the route could indicate interest in connecting and tell planners when roadworks would make access difficult.",
+    "milestones": [
+      "Publish a proposed pipe route and estimated connection costs.",
+      "Compare signed connection agreements with the number needed to begin construction.",
+      "Report completed connections and the first period of metered heat delivery."
+    ]
+  },
+  "fieldlink": {
+    "purpose": "Extend fibre broadband to households and village venues that host meetings and events.",
+    "operations": "A local operator would lay fibre, connect premises and charge each subscriber a monthly fee.",
+    "benefit": "A hall could take bookings and run an online meeting while nearby households use their own connections.",
+    "risk": "Most trenching costs fall due before the first bill. Low take-up could leave too few subscriptions to cover those costs.",
+    "metric": "Compare premises the fibre passes with paying connections, and report service interruptions affecting connected venues.",
+    "participation": "Households could register interest and venue organizers could identify rooms where an unreliable connection interrupts events.",
+    "milestones": [
+      "Publish a proposed service area and a summary of demand.",
+      "Price the trenching route and identify the first premises it could reach.",
+      "Test the first connections and report active subscriptions."
+    ]
+  },
+  "village-grocery": {
+    "purpose": "Fit out a resident-owned shop for everyday groceries that people would otherwise travel to buy.",
+    "operations": "The shop would buy stock from suppliers, refrigerate fresh food and earn its income at the till.",
+    "benefit": "Residents without a car could buy staples locally and suggest pack sizes that suit their households.",
+    "risk": "Fresh stock can spoil before it sells. A slow week could leave too little margin to cover wages and rent.",
+    "metric": "Report weekly sales, the cost of goods sold and the value of stock written off.",
+    "participation": "Neighbors could build a sample weekly basket and suggest the opening hours when they would actually shop.",
+    "milestones": [
+      "Publish the most requested staples and opening hours from a household survey.",
+      "Cost the refrigeration, first stock order and weekly staffing.",
+      "Report first-month sales and fresh stock written off."
+    ]
+  },
+  "cafe-bakery": {
+    "purpose": "Open a village bakery with morning bread and a café for coffee and lunch.",
+    "operations": "A bakers' cooperative would schedule oven runs around expected demand and earn income from bread, drinks and meals.",
+    "benefit": "School-run families, shift workers and older residents could have a local place to pick up bread or sit together.",
+    "risk": "If winter footfall falls, the ovens and counter still need energy and staff even when fewer loaves sell.",
+    "metric": "Compare weekday sales, unsold loaves and oven energy costs across busy and quiet weeks.",
+    "participation": "Residents could try a sample menu and help choose bread pickup times before the cooperative fixes its baking schedule.",
+    "milestones": [
+      "Share a trial menu and collect feedback on pickup times.",
+      "Publish the fit-out budget and the cost of a typical day's baking.",
+      "Report the first month's daily sales and unsold bread."
+    ]
+  },
+  "shared-workshop": {
+    "purpose": "Equip a common workspace where residents can use woodworking tools without buying a set for each household.",
+    "operations": "A makers' cooperative would rent workbenches by the hour and run paid classes, with time reserved for induction and maintenance.",
+    "benefit": "A resident could repair a chair or learn a new joinery skill with access to a suitable bench and tools.",
+    "risk": "A broken machine could cancel a class and several bench bookings before the repair bill is paid.",
+    "metric": "Compare paid bench hours and classes held with the hours lost to maintenance.",
+    "participation": "Local makers could propose first classes and identify the tools they would use for a real repair.",
+    "milestones": [
+      "Publish the most requested tools and classes.",
+      "Price the bench layout, ventilation and maintenance allowance.",
+      "Report pilot bookings, class attendance and tool downtime."
+    ]
+  },
+  "shared-mobility": {
+    "purpose": "Set up a village hub where people could book a shared bike or car for one trip.",
+    "operations": "A mobility cooperative would charge by the hour and use rental income to insure, maintain and recharge the fleet.",
+    "benefit": "A household could use a bike for a short errand and book a car on the occasional day it needs to travel farther.",
+    "risk": "Low weekday usage and time spent in the repair shop would reduce rental income while insurance costs continue.",
+    "metric": "Report paid rental hours and out-of-service days separately for bikes and cars.",
+    "participation": "Residents could map typical trip lengths and suggest pickup times that fit work shifts or bus connections.",
+    "milestones": [
+      "Summarize the trip survey and compare possible hub locations.",
+      "Publish fleet, insurance and maintenance quotes alongside proposed hourly prices.",
+      "Report trial usage and downtime for each vehicle type."
+    ]
+  },
+  "community-greenhouse": {
+    "purpose": "Grow a steady supply of salad greens under glass for village kitchens.",
+    "operations": "A growers' cooperative would plant in staggered batches, irrigate the beds and sell harvested greens to local kitchens.",
+    "benefit": "Kitchen teams could plan menus around a nearby grower and receive greens soon after harvest.",
+    "risk": "A pest outbreak could spoil a whole batch after the cooperative has paid for seed, water and growing time.",
+    "metric": "Record the kilograms harvested, the kilograms fit for sale and the quantities delivered to kitchens.",
+    "participation": "Cooks could compare sample varieties and share their typical weekly orders so growers can plan the planting schedule.",
+    "milestones": [
+      "Collect kitchen demand by variety and week.",
+      "Publish the cost of covered beds and irrigation with a planting schedule.",
+      "Compare the first saleable harvest with quantities ordered and delivered."
+    ]
+  },
+  "home-renovations": {
+    "purpose": "Establish a local installation company that could insulate homes across the village.",
+    "operations": "The company would quote for each job, buy materials and earn installation fees. Households would keep any savings on their energy bills.",
+    "benefit": "Homeowners could book a local crew and coordinate work on neighboring homes to reduce repeated travel.",
+    "risk": "Hidden defects or extra labor on a fixed-price job could turn a booked contract into a loss for the installer.",
+    "metric": "Compare estimated and actual labor and materials per completed job, and publish aggregate installation margins.",
+    "participation": "Residents could identify common insulation needs and preferred work periods through a survey. The public map would show only the service area.",
+    "milestones": [
+      "Summarize interest across the service area without publishing household addresses.",
+      "Price a sample installation with separate material and labor estimates.",
+      "Report completed installations and compare their combined costs with the quotes."
+    ]
+  },
+  "local-farm": {
+    "purpose": "Equip a tenant farming cooperative to grow, pack and distribute seasonal vegetables locally.",
+    "operations": "The cooperative would sell weekly produce boxes and sell seasonal vegetables at a farm stand.",
+    "benefit": "Families could collect a regular box nearby and see what the farm expects to harvest next.",
+    "risk": "In a dry summer the farm might have to buy vegetables elsewhere to fill prepaid boxes, reducing its margin.",
+    "metric": "Report boxes promised and delivered, along with how much produce the farm had to buy in.",
+    "participation": "Residents could suggest box sizes and pickup points, and share which vegetables they can use when harvests are heavy.",
+    "milestones": [
+      "Publish the proposed crop calendar and pickup options.",
+      "Cost the packing equipment and a sample box at different harvest yields.",
+      "Report deliveries and the share of the first boxes grown on the farm."
+    ]
+  },
+  "solar-farm": {
+    "purpose": "Build a ground-mounted solar array on a leased field and sell its electricity.",
+    "operations": "An energy cooperative would lease the site, install the panels and maintain them once the grid operator connects the array.",
+    "benefit": "The village could produce power locally and track the output of a dedicated generating site.",
+    "risk": "A delayed grid connection would leave the cooperative paying field rent before it could make its first electricity sale.",
+    "metric": "Track months of rent paid before the first export, then compare monthly metered output with forecast.",
+    "participation": "Neighbors could walk the proposed field boundary with planners and identify footpaths, drainage or access that the layout should preserve.",
+    "milestones": [
+      "Publish a site sketch showing boundaries, footpaths and maintenance access.",
+      "Compare the proposed lease start with a documented grid connection timetable.",
+      "Record first export and publish the first month's meter reading."
+    ]
+  },
+  "shop-to-let": {
+    "purpose": "Renovate an empty shopfront so an independent merchant could open for trade.",
+    "operations": "A village property company would fund the refit, maintain the premises and collect rent from its tenant.",
+    "benefit": "A small trader could lease a usable shop and avoid paying for the entire building refit up front.",
+    "risk": "If a tenant left, the company would lose that rent while insurance and building upkeep continued.",
+    "metric": "Report leased months, rent collected and ongoing costs during any vacancy.",
+    "participation": "Prospective tenants could review a measured floor plan and describe their storage, delivery and step-free access needs.",
+    "milestones": [
+      "Publish a condition survey and a measured floor plan.",
+      "Price the refit against rental terms discussed with potential merchants.",
+      "Report the handover date and first rent collected."
+    ]
+  },
+  "boat-workshop": {
+    "purpose": "Fit out an inland shed to repair small boats brought by trailer and store them over winter.",
+    "operations": "A boatwright would charge for repair work and rent storage bays to owners between boating seasons.",
+    "benefit": "Owners could have a boat serviced and stored at one local site, including when it is already out of the water.",
+    "risk": "Unbooked winter bays would bring in no rent while the full shed lease and insurance remained due.",
+    "metric": "Report billed repair hours and the share of winter storage bays occupied.",
+    "participation": "Boat owners could share trailer sizes, turning-space needs and the repairs for which they currently travel.",
+    "milestones": [
+      "Publish a proposed bay layout and check trailer access.",
+      "Cost the workshop equipment and compare advance storage interest with capacity.",
+      "Report completed repair jobs and occupied bays after the first intake."
+    ]
+  },
+  "village-warehouse": {
+    "purpose": "Provide local traders with shared pallet storage and a single place to receive deliveries.",
+    "operations": "A depot cooperative would rent pallet spaces and charge a handling fee when it accepts or dispatches goods.",
+    "benefit": "A small shop could receive a bulk delivery without leasing a whole warehouse or staffing its own loading bay.",
+    "risk": "Losing one large customer could leave many bays empty while the depot still had to pay wages and rent.",
+    "metric": "Report occupied pallet spaces and handling fees alongside the share of bookings from the largest customer.",
+    "participation": "Traders could share pallet sizes and delivery windows to test whether the proposed loading hours fit their suppliers.",
+    "milestones": [
+      "Summarize traders' storage needs and delivery windows.",
+      "Publish the proposed rack layout, capacity and fee schedule.",
+      "Report average occupied spaces and deliveries handled during a trial month."
+    ]
+  },
+  "fee-parking": {
+    "purpose": "Prepare a leased village lot for paid short-stay parking.",
+    "operations": "A local operator would resurface and mark the bays, maintain payment equipment and charge an hourly parking fee.",
+    "benefit": "Visitors could plan a short stop near local businesses, and residents could see how the lot affects parking on surrounding streets.",
+    "risk": "If drivers choose nearby free spaces, paid occupancy could fall below the level needed to cover the lease and surface repairs.",
+    "metric": "Compare paid bay-hours with available bay-hours and report the fees collected.",
+    "participation": "Neighbors and local traders could join short parking counts and flag where queues or parked cars already obstruct access.",
+    "milestones": [
+      "Publish a parking count for the lot and nearby streets.",
+      "Price the lease, resurfacing and payment equipment against a proposed hourly fee.",
+      "Report paid bay-hours and repeat the nearby street count after a trial."
+    ]
+  },
+  "events-hall": {
+    "purpose": "Refit a community hall for clubs, family gatherings and small performances.",
+    "operations": "A resident-owned venue would charge for room hire and budget for heating, cleaning and staffing between bookings.",
+    "benefit": "Groups could book a local venue sized for their activity and check access before committing to a date.",
+    "risk": "A busy summer calendar could still leave too few winter hire fees to cover heating and staffing.",
+    "metric": "Report booked event days, hire income and heating costs by month so residents can see seasonal changes.",
+    "participation": "Organizers and attendees could test the proposed room layout, flag access barriers and identify underserved times in the village calendar.",
+    "milestones": [
+      "Publish a summary of local booking needs and access barriers.",
+      "Cost the refit and test a draft hire calendar against winter running costs.",
+      "Report booked days and actual running costs after the first season."
+    ]
+  }
+}

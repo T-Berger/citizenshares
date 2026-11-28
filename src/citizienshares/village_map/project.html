@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Village project · CitizenShares</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/project.css">
+  <script src="/vendor/leaflet.js" defer></script>
+  <script src="/project.js" defer></script>
+</head>
+<body>
+  <a href="#project-title" class="skip-link">Skip to project</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <nav class="masthead-nav" aria-label="Main navigation">
+        <a href="/">Village map</a>
+        <a href="/account">My account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="project-page">
+    <p id="page-status" role="status"></p>
+    <div class="project-hero">
+      <header class="project-lead">
+        <p class="proposal-type">Illustrative proposal<span id="project-category"></span></p>
+        <h1 id="project-title" tabindex="-1">Village project</h1>
+        <p id="purpose"></p>
+        <nav class="project-actions" aria-label="Project actions">
+          <a class="primary-action" id="share-offer" hidden>Read the share offer</a>
+          <a class="save-action" id="sign-in" hidden>Sign in to save project</a>
+          <button class="save-action" id="save-project" type="button" hidden>Save project</button>
+        </nav>
+        <p id="save-status" role="status"></p>
+      </header>
+      <figure class="project-map" id="location" hidden>
+        <div id="project-map" tabindex="0" role="region" aria-label="Project location in Feldheim. Use arrow keys to pan and plus or minus to zoom."></div>
+        <p id="location-status" role="status" hidden></p>
+        <figcaption><strong id="geometry-label"></strong><span>Feldheim, Brandenburg</span></figcaption>
+      </figure>
+    </div>
+    <noscript><p>Enable JavaScript to explore this project or <a href="/">return to the village map</a>.</p></noscript>
+    <div id="project-content" hidden>
+      <div class="project-story">
+        <section aria-labelledby="operations-title"><h2 id="operations-title">How it would work</h2><p id="operations"></p></section>
+        <section aria-labelledby="benefit-title"><h2 id="benefit-title">Community benefit</h2><p id="benefit"></p></section>
+        <section aria-labelledby="risk-title"><h2 id="risk-title">Main risk</h2><p id="risk"></p></section>
+        <section aria-labelledby="participation-title"><h2 id="participation-title">How neighbors could help</h2><p id="participation"></p></section>
+      </div>
+      <section class="project-plan" aria-labelledby="milestones-title">
+        <h2 id="milestones-title">Proposed milestones</h2>
+        <ol id="milestones"></ol>
+        <div class="progress-measure"><h3>How to measure progress</h3><p id="metric"></p></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

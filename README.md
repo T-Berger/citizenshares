@@ -19,11 +19,13 @@ uv run --locked citizenshares serve
 
 Open the URL printed in the terminal. Choose **Retail → Village grocery → Read the share offer**, or open the offer from the shop’s map pin. Choose **Compare offers** to see the shop and Mill roof solar side by side. The grocery example starts at €60 for three shares and the solar example at €100 for four. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
-## Deploy the demo to Railway
+## Deploy the app to Railway
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
 2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The demo initializes its own SQLite database from the packaged offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
 3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. You should see the village map at `/` and the fictional share offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
+
+To retain resident accounts across Railway deployments, attach a volume to the service. The app uses its mount path automatically. [Railway volumes](https://docs.railway.com/volumes)
 
 ## Help shape the project
 
@@ -43,7 +45,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive village map, compare the grocery and solar offers, estimate a sample share cost and reopen a dated version of either offer. The optional donation sandbox runs through a separate CLI command. Investment subscriptions, supporter accounts and smart contracts are planned.
+**Available today.** Browse the interactive village map, compare the grocery and solar offers, estimate a sample share cost and reopen a dated version of either offer. The optional donation sandbox runs through a separate CLI command. Residents can create an account and keep a private saved-project list. Investment subscriptions, volunteer bookings and smart contracts are planned.
 
 ## Explore the village map
 
@@ -52,6 +54,12 @@ The **Village Infrastructure Projects** directory groups fictional projects arou
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+
+## Explore a proposal and save it
+
+Open **View project details** from any directory entry or map pin. Each of the 16 profiles describes the business, its proposed site or service area, the local benefit, its main risk, three milestones and how residents could help. For example, the greenhouse profile explains what local kitchens could buy and what the growers would need to check before planting. [Community greenhouse](http://127.0.0.1:8000/projects/community-greenhouse)
+
+Choose **Sign in to save project** and create an account with a username and password. You return to the project with it already saved. Open **My account** to revisit or remove saved projects, change your password or sign out. Project pages can also be read without signing in. [My account](http://127.0.0.1:8000/account) · [Account storage and settings](docs/running-locally.md#resident-accounts)
 
 ## Try the donation sandbox
 

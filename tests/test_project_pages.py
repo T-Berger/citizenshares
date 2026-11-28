@@ -1,0 +1,61 @@
+from pathlib import Path
+
+import pytest
+from werkzeug.test import Client
+
+from citizienshares.map_server import create_app
+
+
+def test_every_catalog_project_has_a_public_profile(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path / "accounts"))
+    client = Client(create_app())
+    projects = client.get("/projects.json").json
+    category_list = client.get("/categories.json").json
+    assert isinstance(projects, list) and isinstance(category_list, list)
+    categories = {entry["id"]: entry["label"] for entry in category_list}
+    for project in projects:
+        path = "/projects/" + project["id"]
+        page = client.get(path)
+        assert page.status_code == 200
+        assert page.mimetype == "text/html"
+        response = client.get("/api/v1" + path)
+        assert response.status_code == 200
+        data = response.json
+        assert isinstance(data, dict)
+        assert data["name"] == project["name"]
+        assert data["geometry"] == project["geometry"]
+        assert data["category_label"] == categories[project["category"]]
+        profile = data["profile"]
+        for field in ("purpose", "operations", "benefit", "risk", "metric", "participation"):
+            assert isinstance(profile[field], str) and profile[field].strip()
+        assert len(profile["milestones"]) == len(set(profile["milestones"])) == 3
+    assert client.get("/projects/unknown-project").status_code == 404
+    assert client.get("/api/v1/projects/unknown-project").status_code == 404
+    assert not (tmp_path / "accounts").exists()
+
+
+def test_account_and_saved_project_flow_through_the_app(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    client = Client(create_app())
+    assert client.get("/account").status_code == 200
+    api = "/api/v1/account"
+    assert client.get(api).json == {"user": None, "saved_projects": []}
+    headers = {"X-CSRF-Protection": "1"}
+    credentials = {"username": "test_resident", "password": "example only passphrase"}
+    assert client.post(api + "/register", json=credentials, headers=headers).status_code == 201
+    saved = client.put(api + "/saved/local-farm", json={}, headers=headers)
+    assert saved.status_code == 200
+    assert isinstance(saved.json, dict) and saved.json["saved_projects"] == ["local-farm"]
+    assert client.post(api + "/logout", json={}, headers=headers).json == {
+        "user": None,
+        "saved_projects": [],
+    }
+    other_process = Client(create_app())
+    assert other_process.get(api).json == {"user": None, "saved_projects": []}
+    state = other_process.post(api + "/login", json=credentials, headers=headers)
+    assert state.status_code == 200
+    assert isinstance(state.json, dict) and state.json["saved_projects"] == ["local-farm"]

@@ -7,3 +7,5 @@ dist/
 .env
 .env.*
 .DS_Store
+accounts.sqlite3
+accounts.sqlite3-*

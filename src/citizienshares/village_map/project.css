@@ -1,0 +1,178 @@
+.project-page { max-width: 77rem; }
+
+.project-hero,
+#project-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.project-hero {
+  align-items: center;
+  padding-bottom: clamp(1.75rem, 3.5vw, 3rem);
+  border-bottom: 1px solid var(--border);
+}
+
+.project-lead { min-width: 0; }
+
+.proposal-type {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.project-page h1 {
+  margin: 0.65rem 0 1rem;
+  font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+  overflow-wrap: anywhere;
+}
+
+#purpose {
+  max-width: 50ch;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 1.65vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.project-actions a,
+.project-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--pine);
+  border-radius: 0.45rem;
+  font: inherit;
+  font-weight: 630;
+  text-decoration: none;
+}
+
+.primary-action {
+  color: var(--surface);
+  background: var(--pine);
+}
+
+.save-action {
+  color: var(--pine);
+  background: var(--surface);
+}
+
+.project-actions a:hover,
+.project-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+#save-status:not(:empty),
+#page-status:not(:empty) {
+  margin: 0.8rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.project-map {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+#project-map {
+  height: clamp(16rem, 31vw, 24rem);
+  background: #e6e9dc;
+}
+
+#project-map:focus-visible { outline-offset: -3px; }
+
+.project-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 0.8rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.87rem;
+  color: var(--muted);
+}
+
+.project-map figcaption strong { color: var(--pine); }
+
+#location-status {
+  position: absolute;
+  z-index: 900;
+  bottom: 4.6rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+#project-content {
+  padding-block: clamp(1.6rem, 3vw, 2.6rem);
+  align-items: start;
+}
+
+.project-story { display: grid; gap: 1.6rem; }
+.project-page h2 { color: var(--pine); }
+
+.project-story p,
+.project-plan p,
+.project-plan li {
+  line-height: 1.6;
+}
+
+.project-story p,
+.progress-measure p {
+  margin-top: 0.4rem;
+}
+
+.project-plan {
+  padding: clamp(1.1rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.project-plan ol {
+  margin: 1rem 0 1.2rem;
+  padding-inline-start: 1.65rem;
+}
+
+.project-plan li { padding-inline-start: 0.4rem; }
+.project-plan li + li { margin-top: 0.7rem; }
+.project-plan li::marker { color: var(--pine); font-weight: 700; }
+
+.progress-measure {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.progress-measure h3 { color: var(--pine); font-size: 1rem; }
+.project-page noscript a { color: var(--pine); }
+
+@media (max-width: 760px) {
+  .project-hero, #project-content { grid-template-columns: minmax(0, 1fr); }
+  .project-hero { gap: 1.2rem; }
+  #project-map { height: clamp(15rem, 38svh, 21rem); }
+  .project-actions { margin-top: 1.1rem; }
+}

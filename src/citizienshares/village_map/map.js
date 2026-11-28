@@ -23,11 +23,18 @@ function makeNode(tag, className, text) {
   return element;
 }
 
-function createOfferLink(project) {
-  const link = makeNode("a", "offer-link", "Read the share offer");
-  link.href = "/projects/" + encodeURIComponent(project.id) + "/offer";
-  link.setAttribute("aria-label", "Read the share offer for " + project.name);
-  return link;
+function addProjectLinks(container, project) {
+  const path = "/projects/" + encodeURIComponent(project.id);
+  const detailLink = makeNode("a", "offer-link", "View project details");
+  detailLink.href = path;
+  detailLink.setAttribute("aria-label", "View project details for " + project.name);
+  container.append(document.createElement("br"), detailLink);
+  if (project.offer_version) {
+    const offerLink = makeNode("a", "offer-link", "Read the share offer");
+    offerLink.href = path + "/offer";
+    offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
+    container.append(document.createElement("br"), offerLink);
+  }
 }
 
 function createCard(project, list) {
@@ -41,9 +48,7 @@ function createCard(project, list) {
   button.append(key, label);
 
   const detail = makeNode("p", "project-detail", project.detail);
-  if (project.offer_version) {
-    detail.append(document.createElement("br"), createOfferLink(project));
-  }
+  addProjectLinks(detail, project);
   detail.id = project.id + "-detail";
   detail.hidden = true;
   button.setAttribute("aria-controls", detail.id);
@@ -220,12 +225,11 @@ function initialiseMap() {
       if (card.top < list.top) directory.scrollTop += card.top - list.top;
       else if (card.bottom > list.bottom) directory.scrollTop += card.bottom - list.bottom;
     });
-    if (project.offer_version) {
-      const popup = document.createElement("div");
-      popup.append(makeNode("strong", "", project.name), document.createElement("br"), createOfferLink(project));
-      layer.bindPopup(popup);
-      layer.on("popupopen", () => layer.closeTooltip());
-    }
+    const popup = document.createElement("div");
+    popup.append(makeNode("strong", "", project.name));
+    addProjectLinks(popup, project);
+    layer.bindPopup(popup);
+    layer.on("popupopen", () => layer.closeTooltip());
     layers.set(project.id, layer);
   }
   resetView.hidden = false;

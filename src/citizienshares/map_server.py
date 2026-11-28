@@ -15,6 +15,7 @@ from werkzeug.serving import make_server
 from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
+from citizienshares.accounts import account_database_path, handle_accounts
 from citizienshares.offer_repository import OfferRepository
 
 if TYPE_CHECKING:
@@ -39,9 +40,11 @@ def create_app() -> WSGIApplication:
         MAP_ASSETS / "projects.json",
         PACKAGE / "offers",
     )
-    # The configured file and its SQLite journals can be inside the public asset directory.
+    # Exclude private SQLite files even when storage is configured under the static root.
     database_files = {
-        Path(str(repository.database) + suffix) for suffix in ("", "-journal", "-shm", "-wal")
+        Path(str(file) + suffix)
+        for file in (repository.database, account_database_path())
+        for suffix in ("", "-journal", "-shm", "-wal")
     }
     public_files = {
         "/" + asset.relative_to(MAP_ASSETS).as_posix(): asset.resolve()
@@ -54,14 +57,36 @@ def create_app() -> WSGIApplication:
         raise FileNotFoundError("The village map is missing from this installation.")
     public_files["/"] = public_files["/index.html"]
 
+    public_files["/account"] = public_files["/account.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
+
+    categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
+    labels = {category["id"]: category["label"] for category in categories}
+    profiles = json.loads((PACKAGE / "project_profiles.json").read_text(encoding="utf-8"))
+    projects = repository.projects()
+    project_ids = frozenset(project["id"] for project in projects)
+    project_records = {}
+    for project in projects:
+        project_id = project["id"]
+        page = f"/projects/{project_id}"
+        public_files[page] = public_files["/project.html"]
+        project_records["/api/v1" + page] = {
+            **project,
+            "category_label": labels[project["category"]],
+            "profile": profiles[project_id],
+        }
 
     @Request.application
     def application(request: Request) -> Response:
+        account_response = handle_accounts(request, project_ids)
+        if account_response is not None:
+            return account_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
         path = request.path
+        if path in project_records:
+            return json_response(project_records[path])
         if path == "/healthz":
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":

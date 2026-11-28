@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/account.css">
+  <script src="/account.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#account-title">Skip to account</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <nav class="masthead-nav" aria-label="Village navigation"><a href="/">Village map</a></nav>
+    </div>
+  </header>
+  <main class="account-page">
+    <h1 tabindex="-1" id="account-title">My account</h1>
+    <p id="notice" role="status">Loading your account…</p>
+    <noscript>Enable JavaScript to manage your account. <a href="/">Back to the village map</a></noscript>
+    <section id="guest" class="account-panel sign-in-panel" aria-labelledby="access-title" hidden>
+      <h2 id="access-title">Sign in</h2>
+      <p id="access-intro">Sign in to keep a private list of village projects.</p>
+      <form id="access-form" method="post">
+        <label for="username">Username</label>
+        <input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32">
+        <p class="field-hint" id="username-hint" hidden>3–32 letters, numbers, hyphens or underscores. Start with a letter or number.</p>
+        <label for="password">Password</label>
+        <input name="password" id="password" type="password" autocomplete="current-password" required maxlength="128">
+        <p class="field-hint" id="password-hint" hidden>Use 12–128 characters. Keep your password somewhere safe.</p>
+        <button class="primary" id="access-submit" type="submit">Sign in</button>
+      </form>
+      <button type="button" class="text-action" id="switch-access">Create an account</button>
+    </section>
+    <div id="resident" hidden>
+      <div class="account-byline"><span id="identity"></span><button type="button" class="text-action" id="logout">Sign out</button></div>
+      <div class="account-grid">
+        <section class="account-panel" aria-labelledby="saved-title">
+          <h2 id="saved-title">Saved projects</h2>
+          <p id="empty-saves">Save a project from its page to find it here again.</p>
+          <ul id="saved-list"></ul>
+          <a href="/" class="browse">Browse village projects</a>
+        </section>
+        <section class="account-panel settings" aria-labelledby="settings-title">
+          <h2 id="settings-title">Account settings</h2>
+          <details id="password-settings">
+            <summary>Change password</summary>
+            <form id="password-form" method="post">
+              <label for="current-password">Current password</label>
+              <input type="password" autocomplete="current-password" id="current-password" required maxlength="128">
+              <label for="new-password">New password</label>
+              <input type="password" autocomplete="new-password" id="new-password" required minlength="12" maxlength="128" aria-describedby="new-hint">
+              <p class="field-hint" id="new-hint">Use 12–128 characters. Changing your password signs out your other sessions.</p>
+              <button type="submit" class="primary">Update password</button>
+            </form>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

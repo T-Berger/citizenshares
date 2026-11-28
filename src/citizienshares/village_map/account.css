@@ -1,0 +1,23 @@
+.account-page { max-width: 62rem; }
+.account-page h1 { margin-bottom: 1rem; }
+.account-page a, .text-action, summary { color: var(--pine); text-underline-offset: 0.2em; }
+#notice:not(:empty) { padding: 0.7rem 1rem; margin: 1rem 0; border-inline-start: 3px solid var(--pine); background: #e7eee5; }
+#notice[data-error="true"] { border-color: var(--route); background: #f8eae2; }
+.account-panel { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.account-panel h2 { margin-bottom: 0.75rem; }
+.account-panel p { color: var(--muted); line-height: 1.5; }
+.sign-in-panel { max-width: 30rem; }
+.account-panel form { display: grid; justify-items: start; margin: 1rem 0 0.6rem; }
+.account-panel label { margin: 0.75rem 0 0.3rem; font-weight: 650; font-size: 0.9rem; }
+.account-panel input { width: 100%; min-height: 44px; padding: 0.6rem; font: inherit; background: white; color: var(--ink); border: 1px solid #899d90; border-radius: 0.4rem; }
+.field-hint { margin: 0.3rem 0; font-size: 0.83rem; }
+.primary { margin-top: 1.2rem; background: var(--pine); color: white; padding: 0.6rem 1.2rem; border: 1px solid var(--pine); border-radius: 0.45rem; min-height: 44px; font-weight: 650; }
+.text-action { padding: 0.45rem 0; border: 0; background: transparent; font-weight: 600; text-decoration: underline; min-height: 40px; }
+.account-byline { display: flex; align-items: center; flex-wrap: wrap; gap: 1.3rem; margin: 0 0 1.2rem; }
+.account-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: start; }
+#saved-list { list-style: none; padding: 0; margin: 0; }
+#saved-list li { display: flex; gap: 0.7rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-block: 0.55rem; }
+.browse { display: inline-block; margin-top: 1rem; font-weight: 650; }
+.settings summary { padding: 0.5rem 0; cursor: pointer; font-weight: 600; }
+button:disabled { opacity: 0.65; cursor: wait; }
+@media (max-width: 690px) { .account-grid { grid-template-columns: 1fr; } }

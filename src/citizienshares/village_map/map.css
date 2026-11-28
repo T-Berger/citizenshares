@@ -33,6 +33,27 @@ button { cursor: pointer; }
   background: var(--pine);
 }
 
+.masthead-nav { display: flex; align-items: center; gap: clamp(0.7rem, 2.2vw, 2rem); }
+.masthead-nav a { color: inherit; font-size: 0.9rem; font-weight: 650; text-underline-offset: 0.24em; }
+.masthead-nav a:focus-visible { outline-color: #fff; }
+.directory-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3.5rem);
+}
+.directory-intro h1 { max-width: 17ch; }
+.directory-intro p { max-width: 45ch; margin-top: 0.8rem; color: var(--muted); line-height: 1.5; }
+.directory-intro img { display: block; width: 100%; height: clamp(8rem, 13vw, 13rem); border-radius: var(--radius); object-fit: cover; }
+@media (max-width: 680px) {
+  .directory-intro { grid-template-columns: 1fr; gap: 0.8rem; }
+  .directory-intro h1 { max-width: none; }
+  .directory-intro img { height: clamp(5rem, 20vw, 8rem); object-position: 50% 54%; }
+}
+@media (max-width: 520px) {
+  .masthead-nav .region { max-width: 5.4rem; font-size: 0.7rem; }
+}
+
 .masthead-inner,
 main {
   width: min(88rem, 93%);

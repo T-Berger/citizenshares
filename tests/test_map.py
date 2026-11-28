@@ -100,14 +100,25 @@ def test_persistent_database_is_private_across_app_restarts(
 ) -> None:
     (tmp_path / "index.html").write_text("Village directory")
     (tmp_path / "compare.html").write_text("Compare offers")
+    (tmp_path / "account.html").write_text("Resident account")
+    (tmp_path / "categories.json").write_text("[]")
     (tmp_path / "projects.json").write_text("[]")
     monkeypatch.setattr(map_server, "MAP_ASSETS", tmp_path)
     monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
-    map_server.create_app()
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    client = Client(map_server.create_app())
+    created = client.post(
+        "/api/v1/account/register",
+        headers={"X-CSRF-Protection": "1"},
+        json={"username": "test_neighbor", "password": "an invented test password"},
+    )
+    assert created.status_code == 201
     assert (tmp_path / "offers.sqlite3").is_file()
     client = Client(map_server.create_app())
     assert client.get("/api/v1/offers").json == []
     assert client.get("/offers.sqlite3").status_code == 404
+    assert (tmp_path / "accounts.sqlite3").is_file()
+    assert client.get("/accounts.sqlite3").status_code == 404
 
 
 def test_serve_resolves_each_advertised_offer_and_its_version(tmp_path: Path) -> None:
