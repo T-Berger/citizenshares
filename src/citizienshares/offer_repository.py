@@ -8,7 +8,7 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, TypeGuard
 from uuid import uuid4
 
 from .project_submission import normalize_submission
@@ -48,7 +48,7 @@ class ProjectConflictError(ValueError):
     """The resident already used this submission reference for a different proposal."""
 
 
-def positive_integer(value: object) -> bool:
+def positive_integer(value: object) -> TypeGuard[int]:
     # The browser reads published JSON as JavaScript numbers before calculating costs.
     return type(value) is int and 0 < value < 2**53
 

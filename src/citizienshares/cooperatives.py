@@ -4,10 +4,11 @@ import hashlib
 import re
 import secrets
 import sqlite3
-from datetime import UTC, datetime
 from uuid import uuid4
 
-from . import scic_workflow
+from . import scic_ballots, scic_members, scic_statutes, scic_workflow
+from .coop_records import fields as _fields
+from .coop_records import timestamp
 from .participation import Result
 
 SCHEMA = """
@@ -45,6 +46,12 @@ ROUTE = re.compile(
     r"cooperatives(?:/(?P<redeem>redeem)|/(?P<project>[0-9a-f]{32})(?:"
     r"/(?P<updates>updates)(?:/(?P<update>[0-9a-f]{32})/replies)?"
     r"|/(?P<formation>formation)(?:/(?P<step>[a-z-]{1,40}))?"
+    r"|/(?P<register>register)(?:/(?P<member_id>[0-9a-f]{32})/"
+    r"(?P<member_action>mandate|exit|readmit))?"
+    r"|/(?P<ballots>ballots)(?:/(?P<ballot_id>[0-9a-f]{32})"
+    r"(?:/(?P<ballot_action>vote|close|proxy|minutes|signature))?)?"
+    r"|/(?P<statutes>statutes)(?:/(?P<edition>[1-9][0-9]{0,8})"
+    r"(?:/(?P<statute_action>review|signature))?)?"
     r"|/(?P<invitations>invitations)|/(?P<members>members))?)?"
 )
 INVITE_LIFETIME = 7 * 24 * 60 * 60
@@ -67,7 +74,31 @@ WHERE (p.manager = :user OR EXISTS (
 """
 
 
+def prepare_governance(db: sqlite3.Connection) -> None:
+    # These project tables are additive. Existing workspaces may have a newer account schema.
+    # Create them together before opening the request's read or write transaction.
+    if db.execute(
+        "SELECT 1 FROM sqlite_schema WHERE name='scic_members' AND type='table'"
+    ).fetchone():
+        return
+    db.executescript(
+        "BEGIN IMMEDIATE;\n"
+        + scic_members.SCHEMA
+        + scic_statutes.SCHEMA
+        + scic_ballots.SCHEMA
+        + "COMMIT;"
+    )
+
+
 def methods(route: re.Match[str]) -> tuple[str, ...]:
+    if route["register"] or route["ballots"] or route["statutes"]:
+        if route["ballot_action"] == "minutes":
+            return ("GET", "HEAD")
+        if route["member_action"] or route["ballot_action"] or route["statute_action"]:
+            return ("POST",)
+        if route["ballot_id"] or route["edition"]:
+            return ("GET", "HEAD")
+        return ("GET", "HEAD", "POST")
     if route["redeem"] or route["updates"]:
         return ("POST",)
     if route["formation"]:
@@ -77,28 +108,6 @@ def methods(route: re.Match[str]) -> tuple[str, ...]:
     if route["invitations"]:
         return ("POST", "DELETE")
     return ("GET", "HEAD", "PUT" if route["project"] else "POST")
-
-
-def _fields(data: dict[str, object], limits: dict[str, tuple[int, int]]) -> dict[str, str]:
-    if data.keys() != limits.keys():
-        raise ValueError("Please send exactly the fields shown on the form.")
-    fields = {}
-    for key, (minimum, maximum) in limits.items():
-        value = data[key]
-        label = key.replace("_", " ")
-        if not isinstance(value, str) or re.search(
-            r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]", value
-        ):
-            raise ValueError(f"Enter valid text for {label}.")
-        value = value.strip()
-        if not minimum <= len(value) <= maximum:
-            raise ValueError(f"Use {minimum}–{maximum} characters for {label}.")
-        fields[key] = value
-    return fields
-
-
-def _timestamp(now: int) -> str:
-    return datetime.fromtimestamp(now, UTC).isoformat().replace("+00:00", "Z")
 
 
 def _project(db: sqlite3.Connection, user: int, project: str) -> sqlite3.Row | None:
@@ -184,7 +193,7 @@ def _invite(db: sqlite3.Connection, project_id: str, method: str, now: int) -> R
         "INSERT INTO coop_invitations (token_hash,project,expires) VALUES (?,?,?)",
         (hashlib.sha256(token.encode()).digest(), project_id, expires),
     )
-    return {"token": token, "expires_at": _timestamp(expires)}, 201
+    return {"token": token, "expires_at": timestamp(expires)}, 201
 
 
 def _redeem(db: sqlite3.Connection, data: dict[str, object], user_id: int, now: int) -> Result:
@@ -221,7 +230,7 @@ def _post(
     now: int,
 ) -> Result:
     fields = _fields(data, REPLY_FIELDS if update_id else UPDATE_FIELDS)
-    record = {**fields, "id": uuid4().hex, "created_at": _timestamp(now)}
+    record = {**fields, "id": uuid4().hex, "created_at": timestamp(now)}
     if update_id:
         if not db.execute(
             "SELECT 1 FROM coop_updates WHERE id=? AND project=?", (update_id, project["id"])
@@ -264,6 +273,18 @@ def handle(
     project = _project(db, user_id, project_id)
     if project is None:
         return {"error": "Project not found."}, 404
+    if route["register"]:
+        return scic_members.handle(
+            db, project, user, route["member_id"], route["member_action"], method, data, now
+        )
+    if route["ballots"]:
+        return scic_ballots.handle(
+            db, project, user, route["ballot_id"], route["ballot_action"], method, data, now
+        )
+    if route["statutes"]:
+        return scic_statutes.handle(
+            db, project, user, route["edition"], route["statute_action"], method, data, now
+        )
     if reading:
         return _details(db, project, now)
     if project["role"] != "manager" and not route["update"]:
@@ -290,11 +311,15 @@ def handle(
             return {"error": "Expected an empty JSON object."}, 400
         return _invite(db, project_id, method, now)
     member = _fields(data, {"username": (3, 32)})["username"]
-    deleted = db.execute(
-        """DELETE FROM coop_members WHERE project=? AND user_id=(
-               SELECT id FROM users WHERE username=?)""",
+    removed = db.execute(
+        """SELECT m.user_id FROM coop_members m JOIN users u ON u.id=m.user_id
+           WHERE m.project=? AND u.username=?""",
         (project_id, member),
-    )
-    if not deleted.rowcount:
+    ).fetchone()
+    if removed is None:
         return {"error": "Member not found on this project."}, 404
+    removed_id = removed["user_id"]
+    scic_ballots.revoke_workspace_proxies(db, project_id, removed_id)
+    scic_members.revoke_workspace_mandates(db, project_id, removed_id, user_id, now)
+    db.execute("DELETE FROM coop_members WHERE project=? AND user_id=?", (project_id, removed_id))
     return {"removed": True}, 200

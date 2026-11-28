@@ -118,3 +118,25 @@
   .coop-facts { grid-template-columns: 1fr 1fr; }
   .coop-facts > div:last-child { grid-column: 1 / -1; }
 }
+
+.coop-governance-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; }
+.coop-governance-links a { color: var(--pine); font-weight: 630; text-underline-offset: .18em; }
+.scic-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.scic-header > .coop-button { min-height: 2.4rem; padding: .35rem .85rem; }
+.scic-record { padding-block: 1rem; border-top: 1px solid var(--coop-line); overflow-wrap: anywhere; }
+.scic-records { margin-top: 1rem; }
+.scic-record h4 { margin: .65rem 0 .3rem; font-size: 1rem; color: var(--pine); }
+.scic-record .coop-prose { margin-top: .55rem; }
+.scic-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .6rem 1.25rem; margin: .9rem 0; }
+.scic-facts dt { font-size: .84rem; color: var(--muted); }
+.scic-facts dd { margin: .15rem 0 0; }
+.scic-field label { margin-bottom: .35rem; }
+.scic-field:has(input[type=checkbox]) { display: flex; align-items: center; gap: .65rem; }
+.scic-field input[type=checkbox] { order: -1; width: 1.15rem; min-height: 1.15rem; accent-color: var(--pine); }
+.scic-field:has(input[type=checkbox]) label { margin: 0; }
+.scic-status:empty { display: none; }
+.scic-status { margin-block: .45rem; font-weight: 590; }
+.scic-status[data-error=true] { color: #782e20; }
+.scic-history { padding-left: 1.3rem; }
+.scic-history li { margin: .6rem 0; }
+.scic-vote { padding: .85rem 1rem; border-inline-start: 3px solid #789b79; margin-block: .8rem; background: var(--coop-soft); }

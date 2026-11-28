@@ -1,7 +1,11 @@
+import { mountRegister } from "./scic-register.js";
+import { mountBallots } from "./scic-ballots.js";
+import { mountStatutes } from "./scic-statutes.js";
+
 const byId = id => document.getElementById("coop-" + id);
 const api = "/api/v1/account/cooperatives";
 const statusNames = { planning: "Planning", active: "Active", paused: "Paused", completed: "Completed" };
-const roleNames = { manager: "Manager", shareholder: "Shareholder" };
+const roleNames = { manager: "Manager", shareholder: "Project participant" };
 const stepStatuses = { open: "Open", working: "In progress", blocked: "Blocked", done: "Done" };
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -13,6 +17,7 @@ let editingId = null;
 let readVersion = 0;
 let writing = false;
 let pendingRemoval = null;
+let governanceView = null;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -41,7 +46,50 @@ function closeConfirmation() {
   byId("confirm").hidden = true;
 }
 
+function clearGovernance() {
+  governanceView = null;
+  for (const name of ["register", "statutes", "ballots"]) {
+    byId(name).hidden = true;
+    byId(name).replaceChildren();
+  }
+}
+
+function showGovernance(project) {
+  const base = projectPath(project.id);
+  if (governanceView && governanceView.baseUrl === api + base
+      && governanceView.username === workspaceOwner && governanceView.manager === (project.role === "manager")) return;
+  clearGovernance();
+  const context = {
+    manager: project.role === "manager",
+    username: workspaceOwner,
+    async request(suffix, method = "GET", data) {
+      try {
+        return await request(base + suffix, method, data);
+      } catch (error) {
+        const failedWorkspaceRead = method === "GET" && ["/register", "/ballots", "/statutes"].includes(suffix);
+        if (context.current() && (error.status === 401 || (failedWorkspaceRead && [403, 404].includes(error.status)))) {
+          showGuest();
+          byId("retry").hidden = error.status === 401;
+          notify(error.message, true);
+        }
+        throw error;
+      }
+    },
+    baseUrl: api + base,
+    onError,
+    current: () => governanceView === context,
+    notify,
+    mutate,
+  };
+  governanceView = context;
+  byId("register-link").hidden = !context.manager;
+  if (context.manager) mountRegister(byId("register"), context);
+  mountStatutes(byId("statutes"), context);
+  mountBallots(byId("ballots"), context);
+}
+
 function resetForms() {
+  clearGovernance();
   for (const name of ["project-form", "join-form", "update-form"]) byId(name).reset();
   byId("compose").open = false;
   clearCode();
@@ -168,7 +216,7 @@ function drawUpdate(item) {
 function prepareRemoval(username, trigger) {
   pendingRemoval = { username, trigger };
   byId("confirm-text").textContent = username
-    ? "Remove " + username + "’s access to this project and its private updates?"
+    ? "Remove " + username + "’s workspace access and organization voting mandates for this project?"
     : "Cancel all unused invitations to this project?";
   byId("approve").textContent = username ? "Remove access" : "Cancel unused codes";
   byId("keep").textContent = username ? "Keep access" : "Keep codes";
@@ -290,13 +338,14 @@ function drawProject() {
   byId("description").textContent = project.description;
   byId("description").hidden = !project.description;
   byId("status").textContent = statusNames[project.status];
-  byId("role").textContent = detail.formation && !manager ? "Project participant" : roleNames[project.role];
+  byId("role").textContent = roleNames[project.role];
   byId("milestone").textContent = project.next_milestone || "No milestone set";
   byId("edit").hidden = byId("compose").hidden = byId("access").hidden = !manager;
   byId("updates").replaceChildren(...detail.updates.map(drawUpdate));
   byId("no-updates").hidden = detail.updates.length > 0;
   drawFormation();
   if (manager) drawAccess();
+  showGovernance(project);
   showPanel("detail");
 }
 
@@ -364,6 +413,7 @@ async function load() {
 
 function openForm(panel, project = null) {
   readVersion++;
+  clearGovernance();
   notify("");
   clearCode();
   closeConfirmation();
@@ -390,7 +440,7 @@ async function mutate(operation) {
   if (writing) return;
   writing = true;
   byId("workspace").setAttribute("aria-busy", "true");
-  const controls = Array.from(byId("workspace").querySelectorAll("button"));
+  const controls = Array.from(byId("workspace").querySelectorAll("button:enabled"));
   for (const button of controls) button.disabled = true;
   try {
     await operation();
@@ -496,10 +546,11 @@ byId("approve").addEventListener("click", () => mutate(async () => {
   const suffix = username ? "/members" : "/invitations";
   await request(projectPath() + suffix, "DELETE", username ? { username } : {});
   closeConfirmation();
+  if (username) clearGovernance();
   if (!username) clearCode();
   await refreshDetail();
   byId("access-title").focus();
-  notify(username ? "Shareholder access removed." : "Unused invitations cancelled.");
+  notify(username ? "Workspace access removed." : "Unused invitations cancelled.");
 }));
 window.addEventListener("pageshow", event => {
   if (event.persisted) {

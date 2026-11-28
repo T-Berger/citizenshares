@@ -65,6 +65,10 @@ proposal-planner.css
 proposal-planner.html
 proposal-planner.js
 proposal-workshop.webp
+scic-ballots.js
+scic-controls.js
+scic-register.js
+scic-statutes.js
 site.css
 solar-chain/chain.js
 solar-chain/contracts.json

@@ -17,16 +17,16 @@
     <header class="coop-hero">
       <div>
         <h1 id="coop-title" tabindex="-1">Cooperative workspace</h1>
-        <p>A private space for cooperatives (Genossenschaften) to manage projects and stay in touch with their shareholders.</p>
+        <p>Manage cooperative projects, record members and vote on resolutions in a private workspace.</p>
       </div>
       <a id="coop-sign-in" class="coop-button coop-light" href="/account?next=cooperatives" hidden>Sign in or create an account</a>
     </header>
     <p class="coop-notice" id="coop-notice" role="status" aria-live="polite">Loading workspace…</p>
     <button type="button" id="coop-retry" class="coop-button coop-secondary" hidden>Try again</button>
-    <noscript>Enable JavaScript to manage cooperative projects and read shareholder updates.</noscript>
+    <noscript>Enable JavaScript to manage cooperative projects and read project updates.</noscript>
     <section class="coop-guest coop-card" id="coop-guest" aria-label="Workspace access" hidden>
-      <div><h2>For cooperative managers</h2><p>Create a private project, track its next milestone and invite shareholders to discuss updates.</p></div>
-      <div><h2>For shareholders</h2><p>Sign in with your resident account and enter the invitation code from your cooperative to join its project.</p></div>
+      <div><h2>For cooperative managers</h2><p>Create a private project, track its next milestone and invite participants to discuss updates.</p></div>
+      <div><h2>For project participants</h2><p>Sign in with your resident account and enter the invitation code from your cooperative to join its project.</p></div>
     </section>
     <div id="coop-workspace" class="coop-layout" hidden>
       <aside class="coop-sidebar">
@@ -78,6 +78,11 @@
               <div><dt>Next milestone</dt><dd id="coop-milestone"></dd></div>
             </dl>
             <button type="button" class="coop-button coop-secondary" id="coop-edit" hidden>Edit project</button>
+            <nav class="coop-governance-links" aria-label="Project governance">
+              <a id="coop-register-link" href="#coop-register" hidden>Member register</a>
+              <a href="#coop-statutes">Statutes</a>
+              <a href="#coop-ballots">Member ballots</a>
+            </nav>
           </section>
           <section class="coop-card" id="coop-formation" aria-labelledby="coop-formation-title" hidden>
             <h2 id="coop-formation-title" tabindex="-1">French solar SCIC formation</h2>
@@ -86,7 +91,7 @@
               <p>Start a checklist for this project to coordinate the founders, agree one vote per member and prepare the filing.</p>
               <button type="button" class="coop-button coop-secondary" id="coop-formation-start">Start formation checklist</button>
             </div>
-            <p id="coop-formation-access" class="coop-muted" hidden>Workspace invitations give access to this checklist. The cooperative records legal membership and voting rights in its own register.</p>
+            <p id="coop-formation-access" class="coop-muted" hidden>Workspace invitations grant access to the project. Record admissions and voting mandates in the member register.</p>
             <p id="coop-formation-progress" class="coop-muted"></p>
             <ol id="coop-formation-steps" aria-label="Formation steps"></ol>
             <template id="coop-formation-step">
@@ -110,13 +115,16 @@
               </li>
             </template>
           </section>
+          <section id="coop-register" class="coop-card" aria-label="SCIC member register" hidden></section>
+          <section id="coop-statutes" class="coop-card" aria-label="Statutes" hidden></section>
+          <section id="coop-ballots" class="coop-card" aria-label="SCIC member ballots" hidden></section>
           <section class="coop-card" aria-labelledby="coop-updates-title">
-            <h2 id="coop-updates-title" tabindex="-1">Shareholder updates</h2>
+            <h2 id="coop-updates-title" tabindex="-1">Project updates</h2>
             <details id="coop-compose" class="coop-disclosure" hidden>
               <summary>Write an update</summary>
               <form id="coop-update-form" method="post">
                 <label>Update title<input name="title" required maxlength="120"></label>
-                <label>Message to shareholders<textarea name="body" required rows="4" maxlength="2000"></textarea></label>
+                <label>Message to participants<textarea name="body" required rows="4" maxlength="2000"></textarea></label>
                 <button class="coop-button" type="submit">Post update</button>
               </form>
             </details>
@@ -124,8 +132,8 @@
             <div id="coop-updates"></div>
           </section>
           <section class="coop-card" id="coop-access" aria-labelledby="coop-access-title" hidden>
-            <h2 id="coop-access-title" tabindex="-1">Shareholder access</h2>
-            <p>Give each shareholder their own code. A code can be used once and expires after seven days.</p>
+            <h2 id="coop-access-title" tabindex="-1">Workspace access</h2>
+            <p>Give each participant their own code. A code grants workspace access, can be used once and expires after seven days.</p>
             <button type="button" class="coop-button" id="coop-invite">Create invitation code</button>
             <div id="coop-invite-result" class="coop-invite-result" hidden>
               <label for="coop-invite-code">New invitation code</label>
@@ -133,8 +141,8 @@
               <p class="coop-muted" id="coop-expires"></p>
             </div>
             <div class="coop-access-row"><p class="coop-muted" id="coop-invite-count"></p><button type="button" id="coop-cancel-invites" class="coop-link-button" hidden>Cancel unused codes</button></div>
-            <h3>Shareholders with access</h3>
-            <p class="coop-muted" id="coop-no-members" hidden>Shareholders will appear here when they join.</p>
+            <h3>Accounts with access</h3>
+            <p class="coop-muted" id="coop-no-members" hidden>Participants will appear here when they join.</p>
             <ul id="coop-members" class="coop-members"></ul>
             <div class="coop-confirm" id="coop-confirm" hidden>
               <p id="coop-confirm-text"></p>
