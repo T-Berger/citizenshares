@@ -1,0 +1,51 @@
+/* Apply .cs-theme to the page or component that uses the Citizienshares identity. */
+.cs-theme {
+  --cs-pine: #194d43;
+  --cs-ink: #1d302c;
+  --cs-paper: #f8f4e9;
+  --cs-muted: #395b50;
+  --cs-clay: #a3462d;
+
+  background-color: var(--cs-paper);
+  color: var(--cs-ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+.cs-theme :is(h1, h2, h3) {
+  color: var(--cs-pine);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.cs-theme a {
+  color: var(--cs-pine);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.cs-theme .cs-button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--cs-pine);
+  border-radius: 0.35rem;
+  background-color: var(--cs-pine);
+  color: var(--cs-paper);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cs-theme .cs-button:hover {
+  background-color: var(--cs-ink);
+}
+
+.cs-theme :focus-visible {
+  outline: 3px solid var(--cs-clay);
+  outline-offset: 3px;
+}
+
+.cs-theme .cs-amount {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,16 @@
+# How a village donation would reach its organizer
+
+The developer CLI creates a €5.00 test payment link for a single Mollie profile. The live flow described below adds organizer onboarding, payment verification and reconciliation.
+
+The proposed pilot uses **Mollie Connect for Platforms**. A resident gives directly to one named local organization. That organization owns the payment and Mollie settles funds to its bank account. The campaign target measures progress. The proposed flow releases funds on the organizer’s normal settlement schedule, so organizers need to explain before checkout what happens if the project falls short. [Mollie’s platform payment guide](https://docs.mollie.com/docs/connect-process-payments)
+
+## Before taking donations
+
+- Select one launch country and one registered organizer. Give Mollie the proposed fundraising activity, recipient types, fee model and funds flow. Record which activities it approves and the fees it will charge. Mollie reviews applications individually and flags fundraising and crowdfunding for enhanced due diligence and a possible onboarding fee. [EU user agreement, articles 4.1–4.2](https://www.mollie.com/legal/user-agreement/v11) · [Onboarding fees](https://help.mollie.com/hc/en-us/articles/27908681813266-What-is-an-onboarding-fee)
+- Register a Connect partner app and send the organizer through Mollie’s onboarding and OAuth authorization. Keep tokens on the server, encrypt refresh tokens and request only the permissions needed. For this pilot, open checkout only while the organizer can both receive payments and receive settlements. Recheck these capabilities because they can change after onboarding. [Getting started](https://docs.mollie.com/docs/connect-getting-started) · [Organizer onboarding](https://docs.mollie.com/docs/connect-onboard-merchants) · [Monitoring capabilities](https://docs.mollie.com/docs/connect-manage-merchants)
+
+## Payment flow to build and test
+
+1. Show the recipient, amount, fees and refund terms. Save a donation reference and EUR amount on the server. Create a payment with that organizer’s access token and profile, store the Mollie payment ID, then send the resident to hosted checkout. Use a persistent idempotency key for each creation attempt and reconcile ambiguous timeouts before starting a new attempt. [Payment creation](https://docs.mollie.com/docs/connect-process-payments) · [Retry behavior](https://docs.mollie.com/reference/api-idempotency)
+2. Read the payment ID from Mollie’s per-payment webhook, look up the saved donation and fetch the payment from Mollie with the organizer’s credentials. Match the profile, amount, currency and test/live mode. Credit the campaign and issue its payment confirmation once when Mollie reports `paid`. The return page reads the stored status. [Payment status](https://docs.mollie.com/docs/connect-process-payments)
+3. Reconcile payments, fees, refunds and chargebacks against Mollie. Identify who handles disputes and funds refunds. Show the refund as complete only after checking its status. Before launch, exercise duplicate notifications, abandoned checkouts, refunds and a disabled organizer in test mode. [Refund handling](https://docs.mollie.com/docs/refunds) · [Go-live checklist](https://docs.mollie.com/docs/connect-go-live)
