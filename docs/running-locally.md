@@ -19,6 +19,12 @@ For live AI, supply `OPENAI_API_KEY` to the local server through its process env
 
 Hosted deployments serve local answers by default. To enable paid calls for visitors, configure `OPENAI_API_KEY` as a service secret and set `CITIZENSHARES_GUIDE_HOSTED=1`. Keep keys out of browser code and version control. Each worker allows up to 12 paid questions per minute and, in hosted mode, 120 per rolling 24 hours. Each paid question can use up to three model responses. If the service is unavailable or the question allowance runs out, the guide answers from the local catalog.
 
+## Try the legal startup guide
+
+Open **Legal startup guide** from the footer. Choose **Village project organizer** to prepare a project or **CitizenShares founding team** to plan a platform launch. Try “What happens to donations if our village hall misses its target?” or “Who needs access to investor data?” Each result gives you an action to take before a meeting, a question for local counsel and an official source. The checklist focuses on an EU pilot. [Open the local guide](http://127.0.0.1:8000/legal-guide)
+
+Local mode matches your question to the built-in checklist. With the same server-side OpenAI settings as the project guide, the legal guide sends your role and question to the Responses API. The model selects topics and suggests one fact to clarify before your meeting. It uses at most one model response per question and shares the project guide’s usage allowance. The app supplies the checklist wording and source links and falls back to local selection if OpenAI is unavailable. Use fictional examples in the form. [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
 ## Resident accounts
 
 Open any project, choose **Sign in to save project**, register with a username and a password, then open **My account** to see that project. Your saved list persists after signing out and restarting the server. A password change requires the current password and signs out your other sessions. This first release uses usernames without collecting email addresses. A forgotten-password recovery flow is still planned.
@@ -100,6 +106,7 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
 | `/offers/compare` | Compare up to three current offers and open the version shown for each project |
 | `/guide` | Ask the project guide about public records and follow its sources |
+| `/legal-guide` | Prepare a startup checklist for a village project or the platform founding team |
 | `/api/v1/offers` | An array of the current published offer records in directory catalog order |
 | `/projects/mill-roof/offer` | The offer page and calculator. Add `?version=1` to read a specific version. |
 | `/api/v1/projects/mill-roof/offer` | The currently published record for this project |
