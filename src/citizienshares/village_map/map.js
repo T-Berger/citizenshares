@@ -40,6 +40,11 @@ function makeNode(tag, className, text) {
 function createFundingPanel(project) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
+  const hero = makeNode("header", "popup-hero", "");
+  const category = project.category.split("-")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  const location = makeNode("div", "popup-location", "");
+  location.append(icon("pin"), makeNode("span", "", project.village));
   popup.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -47,17 +52,18 @@ function createFundingPanel(project) {
       layers.get(project.id)?.getElement()?.focus({ preventScroll: true });
     }
   });
-  popup.append(
-    makeNode("span", "popup-eyebrow", project.offer_version ? "Fictional share offer" : "Project proposal"),
+  hero.append(
+    makeNode("span", "popup-eyebrow", category + (project.offer_version ? " · share offer" : " · project idea")),
     makeNode("h3", "popup-title", project.name),
-    makeNode("p", "popup-summary", project.detail)
+    location
   );
+  popup.append(hero, makeNode("p", "popup-summary", project.detail));
 
   const choices = makeNode("div", "funding-choices", "");
   choices.setAttribute("role", "group");
   choices.setAttribute("aria-label", "Possible funding routes");
-  const shares = makeNode("button", "funding-choice", "Community shares");
-  const giving = makeNode("button", "funding-choice", "Charitable giving");
+  const shares = makeNode("button", "funding-choice", "Invest in shares");
+  const giving = makeNode("button", "funding-choice", "Support a cause");
   for (const button of [shares, giving]) button.type = "button";
   shares.setAttribute("aria-pressed", "true");
   giving.setAttribute("aria-pressed", "false");
@@ -443,9 +449,9 @@ function initialiseSearch() {
   document.getElementById("project-search").addEventListener("submit", event => {
     event.preventDefault();
     apply(input.value);
-    history.replaceState(null, "", "#projects");
-    setView("list");
-    document.getElementById("directory-title").focus();
+    history.replaceState(null, "", "#map");
+    setView("map");
+    mapElement.focus();
   });
   document.querySelector("#reset-filters").addEventListener("click", () => {
     areaIds = null;
@@ -592,8 +598,8 @@ function initialiseMap() {
     layer.bindPopup(() => createFundingPanel(project), {
       className: "project-funding-popup",
       maxWidth: 380,
-      minWidth: 150,
-      autoPanPadding: [12, 12],
+      minWidth: 260,
+      autoPanPadding: [24, 24],
     });
     layer.on("popupopen", () => {
       layer.closeTooltip();
