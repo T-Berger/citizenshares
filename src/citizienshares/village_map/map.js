@@ -342,7 +342,7 @@ function orderedProjects() {
   });
 }
 
-function showProjects() {
+function showProjects({ clearSelection = false } = {}) {
   group?.clearLayers();
   const category = categorySelect.value;
   for (const pill of categoryPills.children) {
@@ -373,7 +373,7 @@ function showProjects() {
     : "No projects match these filters.";
   catalogStatus.textContent = total ? "" : emptyMessage;
   const selected = cards.get(selectedId);
-  selectProject(selected && !selected.item.hidden ? selectedId : null);
+  selectProject(!clearSelection && selected && !selected.item.hidden ? selectedId : null);
 }
 
 function initialiseSearch() {
@@ -383,7 +383,7 @@ function initialiseSearch() {
   function apply(value) {
     searchText = (value || "").trim().toLocaleLowerCase();
     clear.hidden = !searchText;
-    showProjects();
+    showProjects({ clearSelection: true });
   }
   if (window.accessibleAutocomplete) {
     control.replaceChildren();
