@@ -33,6 +33,57 @@ function makeNode(tag, className, text) {
   return element;
 }
 
+function createFundingPanel(project) {
+  const popup = makeNode("article", "map-card-popup map-funding-popup", "");
+  popup.append(
+    makeNode("span", "popup-eyebrow", "Fictional project · funding idea"),
+    makeNode("h3", "popup-title", project.name),
+    makeNode("p", "popup-summary", project.detail)
+  );
+
+  const choices = makeNode("div", "funding-choices", "");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", "Possible funding routes");
+  const shares = makeNode("button", "funding-choice", "Community shares");
+  const giving = makeNode("button", "funding-choice", "Charitable giving");
+  for (const button of [shares, giving]) button.type = "button";
+  shares.setAttribute("aria-pressed", "true");
+  giving.setAttribute("aria-pressed", "false");
+
+  const details = makeNode("div", "funding-description", "");
+  details.setAttribute("aria-live", "polite");
+  const setRoute = investment => {
+    shares.setAttribute("aria-pressed", String(investment));
+    giving.setAttribute("aria-pressed", String(!investment));
+    details.replaceChildren(
+      makeNode("strong", "funding-description-title", investment ? "A possible investment route" : "A separate way to help"),
+      makeNode("p", "", investment
+        ? "If eligible, residents could review a share offer and subscribe through an authorised crowdfunding partner and its approved payment provider."
+        : "For a separate local cause, a registered charity could run its own appeal through an approved provider. Donors would receive no shares or financial return."),
+      makeNode("p", "funding-disclaimer", investment
+        ? "Concept only · no offer or payment is available here."
+        : "Concept only · no donation or payment is available here.")
+    );
+  };
+  shares.addEventListener("click", () => setRoute(true));
+  giving.addEventListener("click", () => setRoute(false));
+  choices.append(shares, giving);
+  setRoute(true);
+
+  const links = makeNode("div", "popup-project-links", "");
+  addProjectLinks(links, project);
+  const cardLink = makeNode("a", "offer-link", "Show project card");
+  cardLink.href = "#card-" + project.id;
+  links.append(cardLink);
+  const ideasLink = makeNode("a", "popup-ideas-link", "Suggest an idea ↗");
+  ideasLink.href = "https://github.com/T-Berger/citizenshares/issues/new";
+  ideasLink.target = "_blank";
+  ideasLink.rel = "noopener noreferrer";
+
+  popup.append(choices, details, links, ideasLink);
+  return popup;
+}
+
 function addProjectLinks(container, project) {
   const path = "/projects/" + encodeURIComponent(project.id);
   const detailLink = makeNode("a", "offer-link", "View project details");
@@ -269,7 +320,7 @@ function selectProject(id) {
   if (layer && mapElement.clientWidth) {
     const bounds = L.featureGroup([layer]).getBounds();
     map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17, animate: false });
-    layer.openTooltip();
+    layer.openPopup();
   } else {
     fitVisible();
   }
@@ -317,7 +368,10 @@ function showProjects() {
   }
   count.textContent = total + (total === 1 ? " project" : " projects");
   catalogStatus.hidden = total > 0;
-  catalogStatus.textContent = total ? "" : "No projects match these filters.";
+  const emptyMessage = searchText
+    ? `No projects match "${searchText}". Try a village or project name, or clear the search.`
+    : "No projects match these filters.";
+  catalogStatus.textContent = total ? "" : emptyMessage;
   const selected = cards.get(selectedId);
   selectProject(selected && !selected.item.hidden ? selectedId : null);
 }
@@ -447,14 +501,12 @@ function initialiseMap() {
     }).getLayers()[0];
     layer.bindTooltip(document.createTextNode(project.name), { className: "project-tip", direction: "top" });
     layer.on("click", () => selectProject(project.id));
-    const popup = makeNode("div", "map-card-popup", "");
-    popup.append(makeNode("strong", "", project.name));
-    addProjectLinks(popup, project);
-    const cardLink = makeNode("a", "offer-link", "Show project card");
-    cardLink.href = "#card-" + project.id;
-    cardLink.addEventListener("click", () => setView("list"));
-    popup.append(cardLink);
-    layer.bindPopup(popup);
+    layer.bindPopup(createFundingPanel(project), {
+      className: "project-funding-popup",
+      maxWidth: 380,
+      minWidth: 290,
+      autoPanPadding: [24, 24],
+    });
     layer.on("popupopen", () => layer.closeTooltip());
     layers.set(project.id, layer);
   }
