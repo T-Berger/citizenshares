@@ -635,5 +635,226 @@
       "The campaign reached its funding target in May 2016.",
       "The organisers planned to add a shared telephone service by July 2016."
     ]
+  },
+  "brabant-en-argonne-honey-mixer": {
+    "purpose": "Turn honey from the beekeeper’s hives into a wider range of products for sale.",
+    "operations": "The planned mixer would stir honey to a creamy consistency and blend in ingredients such as raspberries or hazelnuts.",
+    "benefit": "The beekeeper could process honey in a dedicated workshop after testing recipes in the family kitchen.",
+    "risk": "Equipment prices had risen. The mixer was quoted at €2,017.25 before delivery.",
+    "participation": "Some rewards offered jars of honey and a visit to the apiary.",
+    "metric": "The total raised cleared the mixer target by €70.",
+    "milestones": [
+      "The beekeeper started with a first swarm in 2017.",
+      "The honey extraction room had been enlarged by the time of the campaign.",
+      "The campaign reached the mixer target in April 2023."
+    ]
+  },
+  "flavigny-la-vie-buissonniere": {
+    "purpose": "Set up a village shop selling unpackaged groceries and produce from local suppliers.",
+    "operations": "Customers could buy dry goods by weight. The organisers chose French-made dispensers and scoop bins.",
+    "benefit": "Residents would have somewhere nearby to buy small quantities of food with less packaging.",
+    "risk": "Tea-room fittings and board games had higher funding thresholds than the core grocery equipment.",
+    "participation": "The organisers offered rewards for donations to the shop’s fit-out.",
+    "metric": "The €4,985 total was €785 above the first equipment target.",
+    "milestones": [
+      "The campaign specified dispensers for pulses and cereals.",
+      "The organisers reported reaching the bulk-food equipment target.",
+      "The campaign ended in July 2020 below the tea-room stretch target."
+    ]
+  },
+  "massiac-moulin-grand-hydro": {
+    "purpose": "Finance the acquisition of an operating hydropower station at a former mill.",
+    "operations": "An intake canal feeds the turbines. The campaign described two turbine units and a 283 kW generator.",
+    "benefit": "The station generated electricity from an existing waterway and sold it under a power purchase contract.",
+    "risk": "The borrower planned to refinance the bonds with bank funding linked to an upgrade. Repayment depended on that financing and its timing.",
+    "participation": "The public campaign let lenders subscribe to bonds issued by Babel Hydro.",
+    "metric": "The campaign reported average generation of 827 MWh per year between 2008 and 2021.",
+    "milestones": [
+      "The intake canal was dredged in 2021.",
+      "The acquisition deed was signed on 10 August 2022.",
+      "The acquisition was published in the French commercial register on 16 September 2022."
+    ]
+  },
+  "orgon-domaine-arcana-dryer": {
+    "purpose": "Preserve the farm’s harvested plants and mushrooms and make room to prepare them on site.",
+    "operations": "The organiser planned to adapt a ten-metre caravan with a solar dryer and a separate food preparation area.",
+    "benefit": "Drying the harvest would allow the farm to make products such as herbal teas.",
+    "risk": "Reaching the dryer target covered only the first part of the conversion. Panels, preparation equipment, insulation and ventilation had later spending targets.",
+    "participation": "Donors could choose rewards including recognition at the farm or a selection of its products.",
+    "metric": "The total raised exceeded the drying-system target by €178.",
+    "milestones": [
+      "The organiser drew up a four-stage plan for the caravan.",
+      "The plan placed electrical and food preparation equipment at a €3,500 cumulative target.",
+      "The campaign passed its first target in April 2025."
+    ]
+  },
+  "aleria-sheep-creamery": {
+    "purpose": "Process milk from the farm’s Corsican sheep in a workshop beside the sheepfold.",
+    "operations": "The shepherd planned to make tomme, brocciu and yoghurt on the farm and sell the remaining milk to a local dairy.",
+    "benefit": "An on-site creamery would let the farm sell products made from its own flock’s milk.",
+    "risk": "The existing cheesemaking room belonged to an owner who wanted it back.",
+    "participation": "Supporters could contribute to the fit-out through donations with rewards.",
+    "metric": "The farm planned to process about 10,000 litres of sheep’s milk on site.",
+    "milestones": [
+      "A farmer offered to transfer the holding and its 200 sheep.",
+      "The shepherd identified an adjoining room for conversion.",
+      "Contributions passed the first building-work target in June 2026."
+    ]
+  },
+  "saint-andre-ty-fournil": {
+    "purpose": "Mill the farm’s grain into flour for its own sourdough bakery.",
+    "operations": "The baker grew wheat and buckwheat and sold much of his bread through local food associations.",
+    "benefit": "Milling on the farm would save trips to a mill more than 30 kilometres away.",
+    "risk": "The baker said poor harvests left too little income to take out another bank loan.",
+    "participation": "Supporters could make donations with rewards.",
+    "metric": "Contributions passed the €7,000 second stage of the €10,000 plan.",
+    "milestones": [
+      "Ty Fournil started as a bakery in 2011.",
+      "The baker began farming 11 hectares in 2017.",
+      "The 2025 campaign earmarked money for a mill beneath a shed built in 2021."
+    ]
+  },
+  "verrieres-cabasses-solar": {
+    "purpose": "Generate electricity on the roof where the family makes sheep’s milk cheeses.",
+    "operations": "The dairy uses milk from its own flock and from nearby producers.",
+    "benefit": "Solar generation would reduce the dairy’s reliance on purchased electricity.",
+    "risk": "The campaign said donations would cover part of the panel installation.",
+    "participation": "The campaign offered rewards, including a farm postcard at €10.",
+    "metric": "The matching pledge covered up to €5,000.",
+    "milestones": [
+      "The family founded the dairy in 1981.",
+      "MiiMOSA recorded the funding result in February 2025.",
+      "The campaign scheduled roofing for May 2025 and panel installation for September."
+    ]
+  },
+  "bessac-solar-park": {
+    "purpose": "Generate electricity on unused railway land in Bessac.",
+    "operations": "The design called for 5,018 double-sided panels with a combined peak capacity of 2.7 MW.",
+    "benefit": "The project would bring former construction storage land back into use.",
+    "risk": "Lendosphere identified the risk of losing capital or missing interest payments.",
+    "participation": "The offer gave residents of the local group of communes first access before widening eligibility.",
+    "metric": "The developer estimated annual generation at 3.4 GWh.",
+    "milestones": [
+      "The site held supplies during construction of the high-speed railway.",
+      "The solar project obtained its construction permit in 2021.",
+      "The local bond campaign closed after meeting its target."
+    ]
+  },
+  "cidrerie-mousse-orchard": {
+    "purpose": "Grow cider apples for Cidrerie Mousse on its own land.",
+    "operations": "The cider maker planned to plant half the plot first and protect the young trees.",
+    "benefit": "Local primary pupils and forestry students were to help plant the orchard.",
+    "risk": "The grower expected the tall orchard trees to take longer to bear fruit than the smaller trees proposed for the second planting.",
+    "participation": "Rewards included a cider tasting at the orchard.",
+    "metric": "The first planting called for 52 standard apple trees and 12 walnut trees.",
+    "milestones": [
+      "Hedges were planted around the plot in 2023.",
+      "The first planting was scheduled for February 2024.",
+      "A second planting of smaller apple trees was planned for February 2025."
+    ]
+  },
+  "monteaux-ferme-de-la-digue": {
+    "purpose": "Mill the farm’s wheat into flour for its own sourdough bread.",
+    "operations": "The farmer grew organic crops and chose a mill with granite stones.",
+    "benefit": "Customers could buy bread whose grain, flour and baking all came from one farm.",
+    "risk": "The farmer planned to defer other bakery purchases to pay for half of the mill.",
+    "participation": "Rewards included sunflower oil and a picnic at the farm, with bread offered at a higher tier.",
+    "metric": "The farm cultivated 18 hectares of cereals, oilseeds and orchard.",
+    "milestones": [
+      "The farmer set up at Monteaux in March 2017.",
+      "He selected a granite-stone mill.",
+      "The campaign closed in December 2017."
+    ]
+  },
+  "houlle-market-garden-greenhouse": {
+    "purpose": "Grow more early vegetables and summer crops for farm and market customers.",
+    "operations": "The grower planned to shelter spring radishes and carrots, then grow tomatoes, peppers and aubergines for summer markets.",
+    "benefit": "The extra covered space would help the farm meet demand for local early-season vegetables.",
+    "risk": "The farmer reported that existing growing space could not supply enough early and summer produce.",
+    "participation": "One reward offered to display the contributor’s name inside the greenhouse.",
+    "metric": "The proposed second-hand greenhouse measured 144 square metres.",
+    "milestones": [
+      "The grower began selling vegetables in Houlle in 2016.",
+      "The campaign reached its target in October 2022.",
+      "Installation was planned for the following winter."
+    ]
+  },
+  "saint-maur-altermarche": {
+    "purpose": "Bring the Altermarché organic grocery and catering business together in a restaurant and shop.",
+    "operations": "The first funding threshold covered a mushroom-growing room, kitchen staff equipment and furniture.",
+    "benefit": "The organisers wanted visitors to be able to pick fresh mushrooms on site.",
+    "risk": "The organisers were still discussing a bank loan for building work and major kitchen equipment.",
+    "participation": "The first reward shared the caterer’s gluten-free carrot cake recipe.",
+    "metric": "The €10,000 threshold added a filtered-water dispenser and new shopfront.",
+    "milestones": [
+      "Altermarché began as an organic grocery in 2017.",
+      "The founder moved into full-time catering in 2019.",
+      "The campaign exceeded its second funding threshold in December 2020."
+    ]
+  },
+  "petit-bourg-ethic-zed": {
+    "purpose": "Give Petit-Bourg residents a local place to buy groceries without disposable packaging.",
+    "operations": "The organiser proposed a packaging-free grocery in the Colin neighbourhood.",
+    "benefit": "Customers could use their own shopping bags to reduce packaging waste.",
+    "risk": "The campaign fell €1,070 short of the organiser’s first target.",
+    "participation": "Rewards included reusable produce bags and invitations to workshops.",
+    "metric": "114 contributors gave €4,930 against an initial €6,000 goal.",
+    "milestones": [
+      "The organiser chose the Colin neighbourhood for the proposed grocery.",
+      "MiiMOSA marked the campaign funded on 16 February 2019.",
+      "The business register records the Ethic’Zed shop in Colin and its closure on 5 June 2025."
+    ]
+  },
+  "fort-de-france-balata": {
+    "purpose": "Restore the Sacré-Cœur church in Balata and secure the statue above its entrance.",
+    "operations": "The Diocese of Martinique commissioned the restoration of the reinforced-concrete and local andesite building.",
+    "benefit": "Alongside worship, the church hosts concerts, exhibitions and guided visits.",
+    "risk": "The foundation reports serious water infiltration in the concrete structure.",
+    "participation": "179 donors contributed through the foundation’s public appeal.",
+    "metric": "Donations totalled €45,011 towards a €60,000 appeal. The €500,000 heritage lottery grant was a separate source of funding.",
+    "milestones": [
+      "The church was built between 1923 and 1925.",
+      "The statue above the entrance was lowered for restoration on 25 April 2023.",
+      "The foundation’s October 2026 update lists the appeal as closed."
+    ]
+  },
+  "saint-benoit-takamaka-dairy": {
+    "purpose": "Make ricotta from the whey left after draining fresh goat cheese.",
+    "operations": "The dairy planned to pipe the whey into a pasteurising vat and heat it to produce another cheese.",
+    "benefit": "The campaign reported that about 200 litres of whey were being discarded each day.",
+    "risk": "The dairy planned to borrow the balance of the vat’s cost from a bank.",
+    "participation": "Supporters could choose cheeses, regional products or a visit to the farm as rewards.",
+    "metric": "The €6,165 raised covered part of the €12,140 equipment price before tax.",
+    "milestones": [
+      "The family tested ways to use the whey and selected ricotta.",
+      "The dairy set a €3,000 first target to help fund a pasteurising vat.",
+      "MiiMOSA marked the donation campaign funded on 9 September 2021."
+    ]
+  },
+  "matoury-brasserie-guyanaise": {
+    "purpose": "Expand fermentation capacity at a craft brewery in Matoury.",
+    "operations": "The brewery priced a new 4,000-litre fermentation tank at €20,000 before transport.",
+    "benefit": "Additional capacity would help the brewery supply local shops, bars and restaurants through periods of high demand.",
+    "risk": "Transport was extra, and the brewery planned other sources of finance for the broader expansion.",
+    "participation": "The brewery offered rewards to contributors through MiiMOSA.",
+    "metric": "228 contributors gave €20,520, exceeding the revised €20,000 target.",
+    "milestones": [
+      "The brewery began operating in Matoury in 2011.",
+      "On 17 May 2018 the organisers doubled the original €10,000 target.",
+      "MiiMOSA marked the campaign funded on 16 June 2018."
+    ]
+  },
+  "dzaoudzi-saint-michel": {
+    "purpose": "Restore the historic Saint-Michel chapel after Cyclone Chido stripped the roof and damaged the ceiling.",
+    "operations": "Les Enfants de Saint-Michel Mayotte proposed returning the chapel to its original architectural form, with assistance from Mayotte’s cultural affairs service.",
+    "benefit": "The association organises local events to raise awareness of the chapel, presbytery and cemetery.",
+    "risk": "The foundation reported that the cyclone damage required the emergency works and cost estimate to be reassessed.",
+    "participation": "The foundation ran a public donation appeal alongside separate heritage funding.",
+    "metric": "The public appeal showed €7,850 towards €20,000 on 28 November 2026.",
+    "milestones": [
+      "The present chapel was built in 1895.",
+      "Cyclone Chido damaged it in December 2024.",
+      "Mission Patrimoine selected the site in March 2025."
+    ]
   }
 }

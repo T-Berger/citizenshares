@@ -1017,5 +1017,453 @@
       "fact": "The rewards campaign closed successfully on 13 May 2016 with €5,040 from 58 contributions against a €5,000 target. The organisers budgeted €4,500 a year for food and essentials and €500 for a shared phone service.",
       "location_note": "The pin marks Mamoudzou town hall. The organisers placed their grocery in the Cavani neighbourhood of Mamoudzou."
     }
+  },
+  {
+    "id": "brabant-en-argonne-honey-mixer",
+    "name": "Brabant-en-Argonne honey workshop",
+    "village": "Brabant-en-Argonne",
+    "region": "Grand Est",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Brabant-en-Argonne town hall",
+    "detail": "A beekeeper in Brabant-en-Argonne asked for help buying a mixer to make creamed honey. The rewards campaign raised €2,070, passing the €2,000 first target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        5.1364,
+        49.1235
+      ]
+    },
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Proposer une gamme de préparations à base de miel de qualité",
+      "url": "https://miimosa.com/projects/proposer-une-gamme-de-preparations-a-base-de-miel-de-qualite",
+      "fact": "On 13 April 2023, MiiMOSA marked the campaign funded with €2,070 from 27 contributors. The first target was €2,000 for a honey mixer. The €5,000 stretch target included an extractor.",
+      "location_note": "The pin marks Brabant-en-Argonne town hall. The beekeeper listed the workshop in this commune in Meuse."
+    }
+  },
+  {
+    "id": "flavigny-la-vie-buissonniere",
+    "name": "La Vie Buissonnière village grocery",
+    "village": "Flavigny-sur-Ozerain",
+    "region": "Bourgogne-Franche-Comté",
+    "country": "France",
+    "category": "retail",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Flavigny-sur-Ozerain town hall",
+    "detail": "La Vie Buissonnière raised €4,985 in donations with rewards for a village grocery. The first €4,200 spending target covered dispensers and scoop bins for unpackaged food.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        4.5313,
+        47.5119
+      ]
+    },
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "La vie buissonnière – Epicerie et salon de thé en Côte d’Or",
+      "url": "https://miimosa.com/projects/la-vie-buissonniere-epicerie-et-salon-de-the-en-cote-d-or",
+      "fact": "On 3 July 2020, MiiMOSA marked the rewards campaign funded with €4,985 from 69 contributors. The shop reached its €4,200 bulk-food equipment target. A separate €6,200 stretch target allowed for the tea room.",
+      "location_note": "The pin marks Flavigny-sur-Ozerain town hall. The campaign identifies Flavigny as the village where the shop was planned."
+    }
+  },
+  {
+    "id": "massiac-moulin-grand-hydro",
+    "name": "Moulin Grand hydropower station",
+    "village": "Massiac",
+    "region": "Auvergne-Rhône-Alpes",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Massiac town hall",
+    "detail": "Babel Hydro raised €1.3 million in bonds to buy an existing hydropower station on the Alagnon at Massiac. France’s commercial register dates the acquisition deed to 10 August 2022.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        3.1998,
+        45.2502
+      ]
+    },
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Centrale hydraulique du Moulin Grand à Massiac",
+      "url": "https://lendosphere.com/les-projets/centrale-hydraulique-du-moulin-grand-a-massiac",
+      "additional_title": "BODACC acquisition notice, 16 September 2022",
+      "additional_url": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:A20220180183",
+      "fact": "The closed bond campaign raised its €1.3 million target. Babel Hydro’s financing plan included €300,000 of its own funds. The historical terms specified 5.5% annual interest for 18 months, with principal due at maturity.",
+      "location_note": "The pin marks Massiac town hall in Cantal. The funded installation is the Moulin Grand hydropower station on the Alagnon in the same commune."
+    }
+  },
+  {
+    "id": "orgon-domaine-arcana-dryer",
+    "name": "Domaine Arcana farm dryer",
+    "village": "Orgon",
+    "region": "Provence-Alpes-Côte d'Azur",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Orgon town hall",
+    "detail": "Domaine Arcana in Orgon proposed converting a caravan into a solar dryer and food workshop. Its rewards campaign raised €2,178 against a €2,000 first target for the drying system.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        5.0403,
+        43.7905
+      ]
+    },
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Séchoir solaire et labo de transfo écoresponsables",
+      "url": "https://miimosa.com/projects/sechoir-solaire-et-labo-de-transfo-ecoresponsables",
+      "fact": "MiiMOSA marked the donation campaign funded on 29 April 2025 with €2,178 from 32 contributors against a €3,500 target. This passed the €2,000 dryer stage. The organiser estimated €10,300 for the full conversion.",
+      "location_note": "The pin marks Orgon town hall. Domaine Arcana proposed the caravan conversion for its farm in Orgon, Bouches-du-Rhône."
+    }
+  },
+  {
+    "id": "aleria-sheep-creamery",
+    "name": "Aléria sheep’s milk creamery",
+    "village": "Aléria",
+    "region": "Corse",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Aléria town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        9.5132,
+        42.1149
+      ]
+    },
+    "detail": "A shepherd sought to convert a room beside the sheepfold into a creamery. Her rewards campaign raised €2,900, passing the €2,700 first stage.",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Une fromagerie pour une nouvelle bergère en Haute-Corse",
+      "url": "https://miimosa.com/projects/une-fromagerie-pour-une-nouvelle-bergere-en-haute-corse",
+      "fact": "MiiMOSA marked the rewards campaign funded on 30 June 2026 with €2,900 from 29 contributors. The shepherd set stages of €2,700 for building work, €4,500 for cheesemaking equipment and €7,000 for the fully equipped creamery.",
+      "location_note": "The pin marks Aléria town hall. The campaign places the flock and proposed workshop on a 50-hectare farm in the commune."
+    }
+  },
+  {
+    "id": "saint-andre-ty-fournil",
+    "name": "Ty Fournil farm flour mill",
+    "village": "Saint-André-des-Eaux",
+    "region": "Pays de la Loire",
+    "country": "France",
+    "category": "agriculture",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Saint-André-des-Eaux town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -2.3106,
+        47.3136
+      ]
+    },
+    "detail": "Ty Fournil sought to mill its own wheat and dry buckwheat at the bakery farm. Its rewards campaign raised €8,825 from 115 contributors.",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Un moulin pour le Ty Fournil !",
+      "url": "https://miimosa.com/projects/un-moulin-pour-le-ty-fournil",
+      "fact": "MiiMOSA recorded €8,825 from 115 contributors on 3 March 2025. The €5,000 first target covered the mill. The €7,000 stage added a room and dryer, and the full plan called for €10,000.",
+      "location_note": "The pin marks Saint-André-des-Eaux town hall. The campaign places the planned milling room in the farm’s shed in Saint-André-des-Eaux, Loire-Atlantique."
+    }
+  },
+  {
+    "id": "verrieres-cabasses-solar",
+    "name": "Fromagerie des Cabasses solar roof",
+    "village": "Verrières",
+    "region": "Occitanie",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Verrières town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        3.0583,
+        44.2017
+      ]
+    },
+    "detail": "The family cheesemaker in Verrières sought help installing solar panels on its roof. MiiMOSA recorded €10,000 and 25 contributors.",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Des panneaux photovoltaïques pour la Fromagerie des Cabasses",
+      "url": "https://miimosa.com/projects/des-panneaux-photovoltaiques-pour-la-fromagerie-des-cabasses",
+      "fact": "MiiMOSA marked the rewards campaign funded on 3 February 2025 at its €10,000 target, with 25 contributors. Grand Frais had offered to match donations euro for euro up to €5,000.",
+      "location_note": "The pin marks Verrières town hall. The campaign identifies the solar installation at the family creamery in the Aveyron commune of Verrières."
+    }
+  },
+  {
+    "id": "bessac-solar-park",
+    "name": "Bessac railway-land solar park",
+    "village": "Bessac",
+    "region": "Nouvelle-Aquitaine",
+    "country": "France",
+    "category": "energy",
+    "source": "public_reference",
+    "location_precision": "town",
+    "shape": "Town reference point at Bessac town hall",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -0.0193,
+        45.4298
+      ]
+    },
+    "detail": "A solar developer raised €280,000 in bonds for panels on former railway storage land in Bessac.",
+    "source_note": {
+      "publisher": "Lendosphere",
+      "title": "Centrale solaire de Bessac, en Charente",
+      "url": "https://lendosphere.com/les-projets/centrale-solaire-de-bessac-en-charente",
+      "fact": "Lendosphere marked the bond campaign closed at its €280,000 target, with €280,000 from 56 lenders. The five-year bonds offered 7% annual interest with principal due at maturity.",
+      "location_note": "The pin marks Bessac town hall. The operator identifies a 3.5-hectare SNCF site within the commune of Bessac in Charente."
+    }
+  },
+  {
+    "id": "cidrerie-mousse-orchard",
+    "village": "Franqueville-Saint-Pierre",
+    "region": "Normandie",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Cidrerie Mousse cider orchard",
+    "shape": "Town reference point at Franqueville-Saint-Pierre town hall",
+    "detail": "A cider maker sought help planting an orchard on pasture near Rouen. The reward campaign raised €6,840 toward its €6,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        1.1727,
+        49.4029
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Le verger de la Cidrerie Mousse",
+      "url": "https://miimosa.com/projects/le-verger-de-la-cidrerie-mousse",
+      "fact": "MiiMOSA marked the reward campaign funded on 22 January 2024. Its 41 contributors gave €6,840 against a €6,000 target for the first planting.",
+      "location_note": "The pin marks Franqueville-Saint-Pierre town hall. The campaign locates the orchard on pasture in the commune."
+    }
+  },
+  {
+    "id": "monteaux-ferme-de-la-digue",
+    "village": "Monteaux",
+    "region": "Centre-Val de Loire",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Ferme de la Digue flour mill",
+    "shape": "Town reference point at Monteaux town hall",
+    "detail": "A farmer-baker wanted to mill wheat grown at his farm. The reward campaign raised €3,530 toward a €5,000 target for the mill.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        1.1126,
+        47.4855
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Dessine moi un moulin",
+      "url": "https://miimosa.com/projects/dessine-moi-un-moulin",
+      "fact": "MiiMOSA marked the campaign funded on 25 December 2017. The 47 contributors gave €3,530 toward a €5,000 target. The farmer estimated the mill would cost €10,000.",
+      "location_note": "The pin marks Monteaux town hall. The campaign identifies the farm on Rue de la Janverie in Monteaux."
+    }
+  },
+  {
+    "id": "houlle-market-garden-greenhouse",
+    "village": "Houlle",
+    "region": "Hauts-de-France",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Houlle market garden greenhouse",
+    "shape": "Town reference point at Houlle town hall",
+    "detail": "A market gardener sought a second-hand greenhouse in the Audomarois marsh. The reward campaign raised €3,580 against a €3,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.1738,
+        50.7965
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Installer une serre pour plus de légumes en permaculture",
+      "url": "https://miimosa.com/projects/installer-une-serre-pour-plus-de-legumes-en-permaculture",
+      "fact": "MiiMOSA marked the reward campaign funded on 26 October 2022. Its 50 contributors gave €3,580 against the €3,000 target for buying and installing the greenhouse.",
+      "location_note": "The pin marks Houlle town hall. The grower identifies the farm as being in the Audomarois marsh at Houlle."
+    }
+  },
+  {
+    "id": "saint-maur-altermarche",
+    "village": "Saint-Maur-des-Fossés",
+    "region": "Île-de-France",
+    "country": "France",
+    "location_precision": "town",
+    "category": "retail",
+    "name": "Altermarché restaurant and grocery",
+    "shape": "Town reference point at Saint-Maur-des-Fossés town hall",
+    "detail": "An organic grocer and caterer planned a restaurant and shop in Saint-Maur-des-Fossés. The reward campaign raised €11,075 against a €10,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.4853,
+        48.8029
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Altermarché, resto-boutique bio, circuit court et solidaire",
+      "url": "https://miimosa.com/projects/altermarche-resto-boutique-bio-circuit-court-et-solidaire",
+      "fact": "MiiMOSA marked the reward campaign funded on 4 December 2020. The 109 contributors gave €11,075 against the €10,000 target. Its first spending threshold was €5,500.",
+      "location_note": "The pin marks Saint-Maur-des-Fossés town hall. The organisers identified Saint-Maur-des-Fossés as the location for the new premises."
+    }
+  },
+  {
+    "id": "petit-bourg-ethic-zed",
+    "village": "Petit-Bourg",
+    "region": "Guadeloupe",
+    "country": "France",
+    "location_precision": "town",
+    "category": "retail",
+    "name": "Ethic’Zed packaging-free grocery",
+    "shape": "Town reference point at Petit-Bourg town hall",
+    "detail": "Ethic’Zed sought to open a packaging-free grocery in Colin, Petit-Bourg. Its rewards campaign raised €4,930 from 114 contributors against an initial €6,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -61.5904,
+        16.1915
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Enfin une épicerie écologique sans emballages en Guadeloupe!",
+      "url": "https://miimosa.com/projects/enfin-une-epicerie-ecologique-sans-emballages-en-guadeloupe",
+      "fact": "MiiMOSA marked the rewards-based donation campaign funded on 16 February 2019 with €4,930 from 114 contributors. The organiser’s first target was €6,000.",
+      "additional_title": "French government business register – GLOB'HALLES (ETHIC'ZED)",
+      "additional_url": "https://recherche-entreprises.api.gouv.fr/search?q=849122841",
+      "location_note": "The pin marks Petit-Bourg town hall. The campaign and business register both place the shop in Colin, within the commune."
+    }
+  },
+  {
+    "id": "fort-de-france-balata",
+    "village": "Fort-de-France",
+    "region": "Martinique",
+    "country": "France",
+    "location_precision": "town",
+    "category": "social-events",
+    "name": "Sacré-Cœur de Balata restoration",
+    "shape": "Town reference point at Fort-de-France town hall",
+    "detail": "The diocese sought to repair the dome church that overlooks Fort-de-France from Balata. The closed donation appeal raised €45,011 from 179 donors against a €60,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -61.0695,
+        14.6072
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Fondation du patrimoine",
+      "title": "Église du Sacré-Cœur de Balata",
+      "url": "https://www.fondation-patrimoine.org/les-projets/eglise-du-sacre-coeur-de-balata/70805",
+      "fact": "The foundation’s 1 October 2026 update lists €45,011 in donations against a €60,000 target and marks the appeal closed. It records a separate €500,000 Mission Patrimoine grant.",
+      "location_note": "The pin marks Fort-de-France town hall. The church stands above the city in Balata."
+    }
+  },
+  {
+    "id": "saint-benoit-takamaka-dairy",
+    "village": "Saint-Benoît",
+    "region": "La Réunion",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Fromagerie Takamaka whey recovery",
+    "shape": "Town reference point at Saint-Benoît town hall",
+    "detail": "A family goat dairy in Saint-Benoît sought a pasteurising vat to turn leftover whey into ricotta. Its rewards campaign raised €6,165 from 54 contributors against a €5,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        55.7126,
+        -21.034
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Ensemble recyclons le petit lait de la fromagerie !",
+      "url": "https://miimosa.com/projects/ensemble-recyclons-le-petit-lait-de-la-fromagerie",
+      "fact": "MiiMOSA recorded €6,165 from 54 contributors against a €5,000 donation target on 9 September 2021. The dairy set a €3,000 first stage towards a vat priced at €12,140 before tax.",
+      "location_note": "The pin marks Saint-Benoît town hall. The campaign locates the dairy on Chemin de l’Abondance in the same commune."
+    }
+  },
+  {
+    "id": "matoury-brasserie-guyanaise",
+    "village": "Matoury",
+    "region": "Guyane",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Brasserie Guyanaise fermentation tank",
+    "shape": "Town reference point at Matoury town hall",
+    "detail": "Brasserie Guyanaise sought a larger tank to brew more beer in Matoury. Its rewards campaign raised €20,520 from 228 contributors, exceeding the revised €20,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -52.3314,
+        4.8506
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "MiiMOSA",
+      "title": "Opération : « + de Jeune Gueule »",
+      "url": "https://miimosa.com/projects/operation-plus-de-jeune-gueule",
+      "fact": "The brewery raised its €10,000 target to €20,000 on 17 May 2018. MiiMOSA marked the rewards-based donation campaign funded on 16 June 2018 at €20,520 from 228 contributors.",
+      "additional_title": "Brasserie Guyanaise – Nouveau seuil !",
+      "additional_url": "https://miimosa.com/projects/operation-plus-de-jeune-gueule/articles/nouveau-seuil",
+      "location_note": "The pin marks Matoury town hall. The campaign places the brewery on Chemin de l’Égyptienne in Matoury."
+    }
+  },
+  {
+    "id": "dzaoudzi-saint-michel",
+    "village": "Dzaoudzi",
+    "region": "Mayotte",
+    "country": "France",
+    "location_precision": "town",
+    "category": "social-events",
+    "name": "Saint-Michel chapel restoration",
+    "shape": "Town reference point at Dzaoudzi town hall",
+    "detail": "Les Enfants de Saint-Michel Mayotte sought to restore the chapel on the Rocher de Dzaoudzi after Cyclone Chido tore off its roof. On 28 November 2026 the foundation listed €7,850 in donations towards a €20,000 target.",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        45.2725,
+        -12.7883
+      ]
+    },
+    "source": "public_reference",
+    "source_note": {
+      "publisher": "Fondation du patrimoine",
+      "title": "Eglise Saint-Michel de Dzaoudzi à Mayotte",
+      "url": "https://www.fondation-patrimoine.org/les-projets/eglise-saint-michel-a-dzaoudzi/102687",
+      "fact": "On 28 November 2026, the foundation showed €7,850 from 36 donors towards a €20,000 target. It listed a separate €350,000 heritage lottery grant.",
+      "location_note": "The pin marks Dzaoudzi town hall. The chapel stands on the Rocher de Dzaoudzi, within the commune."
+    }
   }
 ]
