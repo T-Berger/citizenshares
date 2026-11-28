@@ -1,14 +1,25 @@
 # CitizenShares UI refresh
 
-## Build a village square
+## Plan a village proposal
 
-The homepage now opens a playable village square. A neighbor can give three plots a use, see the buildings appear in a miniature village, and turn that arrangement into a written suggestion. For example, placing a grocery next to a repair workshop gives the resident a draft explaining where neighbors could buy food and borrow tools. The resident can rewrite it, copy it or open it in Village ideas and decide whether to publish. [Village square](../../src/citizienshares/village_map/village-square.html) · [Village ideas](../../src/citizienshares/village_map/ideas.html)
+The homepage links to a proposal planner at `/ideas/plan`. A neighbor describes an intended use, a location, a local need and a first step. The answers form a draft the neighbor can edit, copy for discussion or take to Village ideas for review before publishing. A fictional example is a tool library in Riverbend’s vacant shop. Neighbors who use tools occasionally could borrow them nearby, and a resident could start by asking the owner about a Saturday trial. [Local proposal planner](http://127.0.0.1:8000/ideas/plan) · [Village ideas](../../src/citizienshares/village_map/ideas.html)
 
-The first version uses six illustrated pieces and a fictional square. Each plot is operable from the scene or a labeled keyboard-accessible button. The next design check is to watch a first-time visitor build a pair of uses, replace one and explain what happens when they open their draft in Village ideas. Success means they recognize their own choices in the draft and understand who can see it.
+The desktop homepage pairs the planning invitation with a workshop photograph. On phones it becomes a single text link above the directory search. A useful next check is to ask a resident to draft a proposal for a familiar place, revise its first step and open it in Village ideas. Look for whether they can explain when their draft becomes public.
 
-## Earlier directory proposal
+![The proposal planner showing project notes beside a sample repair-workshop proposal.](proposal-planner.jpg)
 
-The original study explored an illustrated homepage, project cards and a shorter path to the first mobile result. Those layout changes remain proposals. The measurements below describe that earlier homepage and its mockups.
+<details>
+<summary>Workshop image and production prompt</summary>
+
+The [workshop image](../../src/citizienshares/village_map/proposal-workshop.webp) depicts an imagined setting. It was created with the built-in image generator using the following prompt.
+
+> Landscape editorial photograph for a village proposal planner. An open timber doorway leads into a modest shared repair workshop in a fictional European village. A used wooden workbench with a vise and hand tools, a bicycle awaiting repair, daylight across a pale plaster wall. Human-scale, quietly active, softly grained natural color, warm timber and muted green, like a photograph in a regional architecture magazine. Compose a strong horizontal frame, the bicycle and bench readable in the middle band. No people, signs, logos or text.
+
+</details>
+
+## Earlier directory study
+
+The directory findings, mockups and implementation sequence below describe an earlier design exploration. The illustrated hero, new card artwork and mobile filter disclosure are proposals. All measurements refer to the study’s baseline and mockups.
 
 ## Directory findings
 
@@ -30,15 +41,15 @@ Desktop map data © OpenStreetMap contributors. [Map attribution](https://www.op
 
 [View the phone concept at 390 × 844](homepage-mobile-concept.jpg)
 
-On the phone, the first card starts at 664px and its title at 717px. The current layout places the card at 924px, below the 844px viewport. On desktop, the mockup moves the first card from 407px to 494px to make room for the scene. The full first card and the map still fit side by side. These are layout measurements from the browser study.
+On the phone, the first card starts at 664px and its title at 717px. The study’s baseline placed the card at 924px, below the 844px viewport. On desktop, the mockup moves the first card from 407px to 494px to make room for the scene. The full first card and the map still fit side by side. These are layout measurements from the browser study.
 
-## Implementation order
+## Proposed implementation order for the directory
 
 1. **Homepage and phone filters.** Build the split hero, make the illustration a shallow strip on phones and retain the place, project type and budget fields. Move the pitch-deck and test-donation links into the existing How it works section. Keep the same filter controls on desktop and small screens, with an accessible Filters disclosure on phones. Show its active-filter count when collapsed and preserve the selections across List and Map. Start with the [directory template](../../src/citizienshares/village_map/index.html) and [homepage styles](../../src/citizienshares/village_map/home.css).
 2. **Project cards and map feedback.** Pilot illustrations on the fictional solar, greenhouse and grocery concepts. Keep a labeled category icon as the fallback for other listings, including resident proposals. Keep the minimum subscription on offer pins and the source or practice status on cards. Use a short highlight when keyboard focus or pointer hover connects a card and its pin. Honor reduced motion and make the focused state clear in forced colors. Use the existing [card and pin rendering](../../src/citizienshares/village_map/map.js). Package appropriately sized artwork in the [public asset list](../../src/citizienshares/web-assets.txt), with dimensions reserved before load. The original panorama has an [editorial role](../../brand/README.md) and an [existing route test](../../tests/test_project_pages.py).
 3. **Profiles and offers.** Carry the category accent into the profile. Show proposed milestones as a sequence with open markers. Give the issuer, price and main risk enough visual weight to read together. Check the documented-project layout with its original-source link and the practice-offer layout with its versioned terms. Keep the donation page’s test recipient, €5.00 and mode grouped above its checkout action. [Project profile](../../src/citizienshares/village_map/project.html) · [Share offer](../../src/citizienshares/village_map/offer.html) · [Test donation](../../src/citizienshares/village_map/donate.html)
 
-## Acceptance checks for implementation
+## Acceptance checks for the directory proposal
 
 - At 390 × 844, the first project name is visible on initial load with default text size. At 1440 × 900, the first full listing and the adjacent map are visible. At 320px and 200% zoom, all labels and actions remain reachable without horizontal page scrolling.
 - Run the keyboard discovery journey at 320, 768 and 1280px. Search for Feldheim, select Energetic Projects and open the Mill roof solar offer. Check the announced result count, focus, active filters and reset in both views. Repeat with street tiles blocked. [Discovery acceptance scenario](../specs/01-project-discovery.md)

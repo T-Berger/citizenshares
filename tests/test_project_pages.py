@@ -59,27 +59,37 @@ def test_navigation_connects_the_public_pages_and_organizer(
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
-def test_village_square_is_linked_and_serves_its_public_assets(
+def test_proposal_planner_is_linked_and_serves_its_public_assets(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
     monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path / "accounts"))
     client = Client(create_app())
-    assert 'href="/village-square"' in client.get("/").text
+    assert 'href="/ideas/plan"' in client.get("/").text
 
-    page = client.get("/village-square")
+    page = client.get("/ideas/plan")
     assert page.status_code == 200 and page.mimetype == "text/html"
-    html_asset = client.get("/village-square.html")
+    html_asset = client.get("/proposal-planner.html")
     assert html_asset.status_code == 200 and html_asset.data == page.data
     for path, mime_types in (
-        ("/village-square.css", {"text/css"}),
-        ("/village-square.js", {"text/javascript", "application/javascript"}),
-        ("/village-square-art.js", {"text/javascript", "application/javascript"}),
-        ("/village-square-preview.webp", {"image/webp"}),
+        ("/proposal-planner.css", {"text/css"}),
+        ("/proposal-planner.js", {"text/javascript", "application/javascript"}),
+        ("/proposal-workshop.webp", {"image/webp"}),
     ):
         asset = client.get(path)
         assert asset.status_code == 200 and asset.mimetype in mime_types, path
         assert asset.data.strip(), path
+
+    for bookmark in ("/village-square", "/village-square.html"):
+        redirect = client.get(bookmark)
+        assert redirect.status_code == 308 and redirect.location == "/ideas/plan", bookmark
+    for retired in (
+        "/village-square.css",
+        "/village-square.js",
+        "/village-square-art.js",
+        "/village-square-preview.webp",
+    ):
+        assert client.get(retired).status_code == 404, retired
 
     # Visiting the planner alone must not create a resident record or publish an idea.
     assert not (tmp_path / "accounts").exists()

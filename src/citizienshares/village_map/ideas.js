@@ -28,7 +28,7 @@ function openDraft() {
     const previous = readDraft(squareKey);
     if (square) {
       const differs = previous && (previous.title !== square.title || previous.body !== square.body);
-      if (differs && !window.confirm("Replace your earlier village square draft with this one? Cancel keeps your earlier draft.")) {
+      if (differs && !window.confirm("Replace your earlier proposal draft with this one? Cancel keeps your earlier draft.")) {
         square = previous;
       }
       try {

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from werkzeug.exceptions import MethodNotAllowed, NotFound
 from werkzeug.serving import make_server
-from werkzeug.utils import send_file
+from werkzeug.utils import redirect, send_file
 from werkzeug.wrappers import Request, Response
 
 from citizienshares import charity, practice_agreements, practice_reporting
@@ -85,7 +85,7 @@ def create_app(
     public_files["/cooperatives"] = public_files["/cooperatives.html"]
     public_files["/waitlist"] = public_files["/waitlist.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
-    public_files["/village-square"] = public_files["/village-square.html"]
+    public_files["/ideas/plan"] = public_files["/proposal-planner.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/projects/mill-roof/contracts"] = public_files["/solar-chain/index.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
@@ -127,6 +127,8 @@ def create_app(
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
+        if path in {"/village-square", "/village-square.html"}:
+            return redirect("/ideas/plan", code=308)
         demo = handle_offer_demo(request, repository)
         if demo is not None:
             return demo

@@ -357,7 +357,7 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "cooperatives.html").write_text("Cooperative workspace")
     (tmp_path / "waitlist.html").write_text("Launch waitlist")
     (tmp_path / "ideas.html").write_text("Village ideas")
-    (tmp_path / "village-square.html").write_text("Village square")
+    (tmp_path / "proposal-planner.html").write_text("Proposal planner")
     (tmp_path / "new-project.html").write_text("Add a project")
     (tmp_path / "donate.html").write_text("Test donation")
     (tmp_path / "categories.json").write_text("[]")

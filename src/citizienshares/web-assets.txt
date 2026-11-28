@@ -51,6 +51,10 @@ project.css
 project.html
 project.js
 projects.json
+proposal-planner.css
+proposal-planner.html
+proposal-planner.js
+proposal-workshop.webp
 site.css
 solar-chain/chain.js
 solar-chain/contracts.json
@@ -76,11 +80,6 @@ vendor/images/marker-shadow.png
 vendor/leaflet.css
 vendor/leaflet.js
 vendor/leaflet.js.map
-village-square-art.js
-village-square-preview.webp
-village-square.css
-village-square.html
-village-square.js
 waitlist-village.jpg
 waitlist.css
 waitlist.html
