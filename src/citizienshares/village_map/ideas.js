@@ -97,7 +97,7 @@ function projectPicker(idea, article) {
     if (!details.open || select.options.length > 1 || select.disabled) return;
     select.disabled = submit.disabled = true;
     try {
-      const projects = (await request("/projects.json")).filter(p => p.source === "resident");
+      const projects = (await request("/projects.json")).filter(project => project.submitted_by);
       for (const project of projects) select.add(new Option(project.name + " · " + project.village, project.id));
       status.textContent = projects.length ? "" : "There are no resident projects yet.";
     } catch {

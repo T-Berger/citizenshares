@@ -443,11 +443,11 @@ def handle_accounts(
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
                 if suggestion_route:
-                    project = repository.project_detail(suggestion_route[1])
-                    if project is None or project.get("source") != "resident":
+                    author = repository.project_author(suggestion_route[1])
+                    if author is None:
                         return _error("Resident project not found.", 404)
                     payload, status = project_suggestions.handle(
-                        db, suggestion_route, project["submitted_by"], data, user, now
+                        db, suggestion_route, author, data, user, now
                     )
                 else:
                     assert community_route is not None

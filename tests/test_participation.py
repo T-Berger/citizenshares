@@ -51,9 +51,7 @@ def resident(offers: dict[str, Record], username: str | None = None) -> Client:
     catalog = Mock(spec_set=OfferRepository)
     catalog.offer.side_effect = offers.get
     catalog.has_project.side_effect = offers.__contains__
-    catalog.project_detail.side_effect = {
-        "resident-orchard": {"source": "resident", "submitted_by": "Pine"}
-    }.get
+    catalog.project_author.side_effect = {"resident-orchard": "Pine"}.get
 
     @Request.application
     def app(request: Request) -> Response:

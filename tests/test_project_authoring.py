@@ -1,13 +1,17 @@
+import json
+import re
+import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from werkzeug.test import Client
 
 from citizienshares.accounts import BASE
-from citizienshares.map_server import create_app
+from citizienshares.map_server import PACKAGE, create_app
 
 HEADERS = {"X-CSRF-Protection": "1", "Origin": "http://localhost"}
 SUBMISSIONS = BASE + "/projects"
@@ -169,3 +173,133 @@ def test_project_suggestion_and_owner_reply_are_public_and_project_scoped(
     assert author.delete(f"{BASE}/ideas/{idea['id']}", json={}, headers=HEADERS).status_code == 200
     assert Client(create_app()).get(orchard).get_json() == empty
     assert owner.put(reply_url, json=reply, headers=HEADERS).status_code == 404
+
+
+def test_existing_resident_catalog_is_cleaned_without_losing_publication_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database = tmp_path / "catalog.sqlite3"
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(database))
+    monkeypatch.delenv("CITIZENSHARES_ORGANIZER_PASSWORD", raising=False)
+    credentials = {"username": "DemoMaraWillow", "password": "fictional orchard password"}
+    original = Client(create_app())
+    assert original.post(BASE + "/register", json=credentials, headers=HEADERS).status_code == 201
+    canopy = "resident-9ea8dcf44f1842f6bf01105c0f628f4b"
+    concepts = {
+        "resident-54efdb6d8453404985a6fe15607392f1": (
+            "Sonnenwinkel Tool Library",
+            "In this fictional proposal, residents could borrow a drill, a sander "
+            "or a sewing machine for the jobs that come up once a year.",
+        ),
+        "resident-f6be7e2c5cfe427b952acde704d1a033": (
+            "Presse des Trois Vergers",
+            "This fictional apple-press project would let households bring a few crates "
+            "from a garden tree and take home juice from their own harvest.",
+        ),
+        "resident-2a350d2ca2df457ab0a9101a636d7d56": (
+            "Alder Quay Chill Room",
+            "In this fictional proposal, small food producers would share chilled shelves "
+            "while they wait for a weekly collection van.",
+        ),
+        canopy: (
+            "Lindenmarkt Solar Canopy",
+            "A fictional market in Angermünde would put solar panels above an open row of stalls. "
+            "The canopy would shelter shoppers and supply daytime electricity to stalls "
+            "and a shared produce fridge.",
+        ),
+    }
+    hidden = "resident-367daff396e245d68ad205c7a8f9dfe3"
+    storage_purpose = (
+        "Fictional project used to verify that resident submissions survive a platform update."
+    )
+    template = PLAN | {"name": "Tool library storage check", "purpose": storage_purpose}
+    untouched = template | {"request_id": str(uuid4())}
+    control = original.post(SUBMISSIONS, json=untouched, headers=HEADERS).get_json()["id"]
+    control_path = f"/api/v1/projects/{control}"
+    original_control = original.get(control_path).get_json()
+    requests = {}
+    # Reproduce the published IDs while the original app is still serving the old records.
+    stable_ids = [*concepts, hidden]
+    ids = iter(UUID(project_id.removeprefix("resident-")) for project_id in stable_ids)
+    with monkeypatch.context() as fixed_ids:
+        fixed_ids.setattr("citizienshares.offer_repository.uuid4", lambda: next(ids))
+        for project_id in stable_ids:
+            payload = template | {"request_id": str(uuid4())}
+            if project_id in concepts:
+                title, purpose = concepts[project_id]
+                payload.update(name=title + " (demo)", purpose=purpose)
+            if project_id == canopy:
+                payload.update(
+                    category="energy",
+                    village="Angermünde",
+                    region="Brandenburg",
+                    country="Germany",
+                    longitude=14.0,
+                    latitude=53.02,
+                    operations="The panels would power market stalls and a shared produce fridge.",
+                )
+            result = original.post(SUBMISSIONS, json=payload, headers=HEADERS)
+            assert result.status_code == 201 and result.get_json()["id"] == project_id
+            requests[project_id] = payload
+
+    offer_path = f"/api/v1/projects/{canopy}/offer"
+    assert original.get(offer_path).status_code == 404
+    packaged_offer = json.loads((PACKAGE / "offers" / canopy / "1.json").read_text())
+    for _ in range(2):
+        app = create_app(local_preview=True, local_organizer=True)
+        owner, visitor = Client(app), Client(app)
+        assert owner.post(BASE + "/login", json=credentials, headers=HEADERS).status_code == 200
+        catalog = {p["id"]: p for p in visitor.get("/projects.json").get_json()}
+        assert hidden not in catalog
+        assert [p for p in catalog if p.startswith("resident-")] == [control, *concepts]
+        assert visitor.get(control_path).get_json() == original_control
+        assert {p["id"]: p["name"] for p in owner.get(SUBMISSIONS).get_json()["projects"]} == {
+            **{project_id: title for project_id, (title, _) in concepts.items()},
+            control: untouched["name"],
+        }
+        for project_id, (name, _) in concepts.items():
+            url = f"/projects/{project_id}"
+            assert visitor.get(url).status_code == 200
+            assert catalog[project_id]["name"] == name
+            detail = visitor.get("/api/v1" + url).get_json()
+            assert detail["source"] == catalog[project_id]["source"] == "concept"
+            assert detail["submitted_by"] == credentials["username"]
+            assert detail["location_precision"] == "town"
+            submission = requests[project_id]
+            assert detail["profile"]["operations"] == submission["operations"]
+            assert detail["geometry"]["coordinates"] == [
+                submission["longitude"],
+                submission["latitude"],
+            ]
+            assert detail["detail"] == catalog[project_id]["detail"] == detail["profile"]["purpose"]
+            assert not re.search(r"\b(?:fictional|demo)\b", json.dumps(detail), re.I)
+            suggestions = f"{SUBMISSIONS}/{project_id}/suggestions"
+            assert owner.get(suggestions).get_json()["can_reply"]
+            assert not visitor.get(suggestions).get_json()["can_reply"]
+            replay = owner.post(SUBMISSIONS, json=requests[project_id], headers=HEADERS)
+            assert replay.status_code == 201
+            assert replay.get_json() == {"id": project_id, "name": name, "project_url": url}
+        assert catalog["resident-f6be7e2c5cfe427b952acde704d1a033"]["region"] == "Bretagne"
+        assert catalog[canopy]["offer_version"] == 1
+        assert visitor.get(offer_path).get_json() == packaged_offer
+        assert visitor.get(offer_path + "/versions/1").get_json() == packaged_offer
+        assert visitor.get(offer_path + "/versions/2").status_code == 404
+        for path in (f"/projects/{hidden}", f"/api/v1/projects/{hidden}"):
+            assert visitor.get(path).status_code == 404
+        context = owner.get("/admin/offers/context", environ_base={"REMOTE_ADDR": "127.0.0.1"})
+        assert context.status_code == 200
+        assert hidden not in {row["id"] for row in context.get_json()["projects"]}
+        assert owner.post(SUBMISSIONS, json=requests[hidden], headers=HEADERS).status_code == 409
+        with closing(sqlite3.connect(database)) as db:
+            archived = db.execute(
+                "SELECT p.position, p.record, r.profile FROM projects p "
+                "JOIN resident_projects r USING (project_id) WHERE p.project_id = ?",
+                (hidden,),
+            ).fetchone()
+        assert archived and archived[0] is None
+        assert (
+            json.loads(archived[1])["detail"]
+            == json.loads(archived[2])["purpose"]
+            == template["purpose"]
+        )

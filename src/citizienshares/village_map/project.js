@@ -225,7 +225,7 @@ function showProject(project) {
     get("measure-title").textContent = "A measure to consider";
     if (project.source_note) showSource(project.source_note);
   }
-  if (resident) {
+  if (project.submitted_by) {
     get("project-author").textContent = "Proposed by " + project.submitted_by;
     get("project-author").hidden = false;
     get("conversation-retry").addEventListener("click", loadConversation);

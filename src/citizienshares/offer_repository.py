@@ -12,6 +12,7 @@ from typing import Any
 from uuid import uuid4
 
 from .project_submission import normalize_submission
+from .resident_catalog_update import update_resident_catalog
 
 type Record = dict[str, Any]
 
@@ -203,13 +204,13 @@ class OfferRepository:
                     UNIQUE (username, request_id)
                 )
             """)
-            # Resident proposals follow packaged examples in publication order. Omitted
-            # package-owned rows get a NULL position and retain their archived offers.
+            # Listed resident proposals follow the package in publication order. A NULL
+            # position keeps retired residents and omitted package entries off the map.
             db.execute(
                 """UPDATE projects SET position = (
                      SELECT ? + r.publication_order - 1 FROM resident_projects r
                      WHERE r.project_id = projects.project_id
-                   )""",
+                   ) WHERE position IS NOT NULL""",
                 (len(projects),),
             )
             organizer_projects = {
@@ -275,6 +276,7 @@ class OfferRepository:
                     elif stored[0] != payload:
                         raise ValueError(f"Published offer {project_id} version {version} changed")
             _publish_canopy_example(db, offers)
+            update_resident_catalog(db)
 
     def has_project(self, project_id: str) -> bool:
         with closing(sqlite3.connect(self.database)) as db:
@@ -303,6 +305,15 @@ class OfferRepository:
         if row[2] is not None:
             record["offer_version"] = row[2]
         return record
+
+    def project_author(self, project_id: str) -> str | None:
+        with closing(sqlite3.connect(self.database)) as db:
+            row = db.execute(
+                """SELECT r.username FROM resident_projects r JOIN projects p USING (project_id)
+                   WHERE r.project_id = ? AND p.position IS NOT NULL""",
+                (project_id,),
+            ).fetchone()
+        return row[0] if row else None
 
     def resident_projects(self, username: str) -> list[Record]:
         with closing(sqlite3.connect(self.database)) as db:
@@ -380,7 +391,8 @@ class OfferRepository:
                     (project_id, username, data["request_id"], digest, encode_record(profile)),
                 )
         published = self.project_detail(project_id)
-        assert published is not None
+        if published is None:
+            raise ProjectConflictError("This submission reference belongs to an unlisted project.")
         return published
 
     def eligible_projects(self) -> list[Record]:
