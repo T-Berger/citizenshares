@@ -39,6 +39,7 @@ function setFormMode(create) {
   if (returnProject) purpose = "save " + returnProject.name + ".";
   else if (returnPage === "/ideas") purpose = "share your idea with the village.";
   else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
+  else if (returnPage?.includes("/offer/provider?")) purpose = "return to your selected quantity and confirm a practice investment.";
   else if (returnPage) purpose = "return to the offer and choose a practice investment.";
   get("access-intro").textContent = (create ? "Create an account to " : "Sign in to ") + purpose;
   get("password").autocomplete = create ? "new-password" : "current-password";
@@ -98,6 +99,63 @@ async function loadInvestments(request) {
   }
 }
 
+const receiptDate = new Intl.DateTimeFormat("en-IE", {
+  year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
+});
+
+function receiptTime(value) {
+  const time = document.createElement("time");
+  time.dateTime = value;
+  time.textContent = receiptDate.format(new Date(value));
+  return time;
+}
+
+function receiptRow(receipt) {
+  const row = document.createElement("li");
+  row.id = "receipt-" + receipt.reference;
+  row.tabIndex = -1;
+  const title = document.createElement("h3");
+  title.textContent = receipt.project_name;
+  const amount = document.createElement("strong");
+  amount.textContent = formatEuros(receipt.amount_minor);
+  const details = document.createElement("dl");
+  const terms = document.createElement("a");
+  terms.href = "/projects/" + encodeURIComponent(receipt.project_id) + "/offer?version=" + encodeURIComponent(receipt.version);
+  terms.textContent = receipt.offer_id + " · Version " + receipt.version;
+  for (const [label, value] of [
+    ["Receipt reference", receipt.reference], ["Offer terms", terms],
+    ["Quantity", formatShares(receipt.units) + " at " + formatEuros(receipt.unit_price_minor) + " each"],
+    ["Confirmed", receiptTime(receipt.confirmed_at)],
+    ["Simulated withdrawal deadline", receiptTime(receipt.withdrawal_deadline)],
+  ]) {
+    const pair = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const definition = document.createElement("dd");
+    definition.append(value);
+    pair.append(term, definition);
+    details.append(pair);
+  }
+  row.append(title, amount, details);
+  return row;
+}
+
+async function loadReceipts(generation) {
+  const status = get("receipt-status");
+  status.textContent = "Loading your receipts…";
+  try {
+    const { receipts } = await accountRequest("/practice-receipts");
+    if (generation !== accountGeneration) return;
+    const rows = receipts.map(receiptRow);
+    get("receipt-list").replaceChildren(...rows);
+    status.textContent = rows.length ? "" : "Your first receipt will appear here when you confirm a practice investment.";
+    const selected = rows.find(row => "#" + encodeURIComponent(row.id) === location.hash);
+    if (selected) selected.focus();
+  } catch {
+    if (generation === accountGeneration) status.textContent = "Your receipts could not be loaded. Reload to try again.";
+  }
+}
+
 async function loadPublishedProjects(generation) {
   const status = get("published-status");
   status.textContent = "Loading your proposals…";
@@ -125,6 +183,8 @@ function render(state) {
   get("published-status").textContent = "";
   get("practice-list").replaceChildren();
   get("practice-list-status").textContent = "";
+  get("receipt-list").replaceChildren();
+  get("receipt-status").textContent = "";
   get("guest").hidden = Boolean(state.user);
   get("resident").hidden = !state.user;
   get("saved-list").replaceChildren();
@@ -136,6 +196,7 @@ function render(state) {
     return;
   }
   get("access-form").reset();
+  loadReceipts(generation);
   loadInvestments(generation);
   loadPublishedProjects(generation);
   get("identity").textContent = "Signed in as " + state.user.username;
@@ -239,8 +300,15 @@ async function load() {
     const practice = projects.get(params.get("practice"));
     const version = params.get("version");
     returnPage = undefined;
-    if (practice && /^[1-9]\d{0,14}$/.test(version || "")) {
-      returnPage = "/projects/" + encodeURIComponent(practice.id) + "/offer?version=" + version;
+    if (practice && /^[1-9]\d{0,15}$/.test(version || "")) {
+      const offerPath = "/projects/" + encodeURIComponent(practice.id) + "/offer";
+      const offer = params.get("offer_id");
+      const units = params.get("units");
+      if (params.get("next") === "receipt" && offer && /^[1-9]\d{0,15}$/.test(units || "")) {
+        returnPage = offerPath + "/provider?" + new URLSearchParams({ offer_id: offer, version, units });
+      } else {
+        returnPage = offerPath + "?version=" + version;
+      }
     } else if (params.get("next") === "ideas") {
       returnPage = "/ideas";
     } else if (params.get("next") === "project-new") {

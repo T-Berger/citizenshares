@@ -39,6 +39,12 @@
     <div id="resident" hidden>
       <div class="account-byline"><span id="identity"></span><button type="button" class="text-action" id="logout">Sign out</button></div>
       <div class="account-grid">
+        <section class="account-panel receipt-panel" id="practice-receipts" aria-labelledby="receipt-title">
+          <h2 id="receipt-title">Practice receipts</h2>
+          <p>Each receipt records a confirmed practice investment in fictional euros.</p>
+          <p id="receipt-status" role="status"></p>
+          <ul id="receipt-list" aria-label="Confirmed practice investments"></ul>
+        </section>
         <section class="account-panel" aria-labelledby="saved-title">
           <h2 id="saved-title">Saved projects</h2>
           <p id="empty-saves">Save a project from its page to find it here again.</p>
@@ -66,8 +72,8 @@
           <a href="/projects/new" class="browse">Add a project</a>
         </section>
         <section class="account-panel practice-list-panel" aria-labelledby="practice-list-title">
-          <h2 id="practice-list-title" tabindex="-1">My practice investments</h2>
-          <p>These private examples use fictional euros. Saving one does not move money or issue shares.</p>
+          <h2 id="practice-list-title" tabindex="-1">Saved estimates</h2>
+          <p>Reopen an offer to change your estimate or confirm a practice investment.</p>
           <p id="practice-list-status" role="status"></p>
           <ul id="practice-list" class="positions"></ul>
           <a href="/offers/compare" class="browse">Explore the share offers</a>

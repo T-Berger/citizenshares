@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Request, Response
 
-from . import participation
+from . import participation, practice_receipts
 from .offer_repository import OfferRepository, ProjectConflictError
 
 BASE = "/api/v1/account"
@@ -78,13 +78,14 @@ def _database() -> Iterator[sqlite3.Connection]:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version < 2:
-            # Both migrations are idempotent when multiple workers start with an empty database.
+        if version < 3:
+            # Each migration can safely be retried when workers race on first use.
             db.executescript(
                 "BEGIN IMMEDIATE;\n"
                 + (SCHEMA if version == 0 else "")
-                + participation.SCHEMA
-                + "PRAGMA user_version = 2; COMMIT;"
+                + (participation.SCHEMA if version < 2 else "")
+                + practice_receipts.SCHEMA
+                + "PRAGMA user_version = 3; COMMIT;"
             )
         with db:
             yield db
@@ -304,7 +305,7 @@ def handle_accounts(
     allowed: tuple[str, ...]
     if request.path == BASE:
         allowed = ("GET", "HEAD")
-    elif action == "projects":
+    elif action in {"projects", "practice-receipts"}:
         allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
         allowed = participation_methods
@@ -367,6 +368,18 @@ def handle_accounts(
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
+            if action == "practice-receipts":
+                user = _session(db, token_hash, now)
+                if user is None:
+                    return _error("Sign in to see or confirm a practice investment.", 401)
+                if reading:
+                    return _json(practice_receipts.history(db, user["id"]))
+                if request.headers.get("X-Draft-Owner", user["username"]) != user["username"]:
+                    return _error(
+                        "Your signed-in account changed. Review the investment again.", 409
+                    )
+                payload, status = practice_receipts.confirm(db, user["id"], data, repository, now)
+                return _json(payload, status)
             if participation_methods:
                 user = _session(db, token_hash, now)
                 if action == "ideas" and request.method == "POST" and user is not None:

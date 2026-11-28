@@ -27,11 +27,22 @@ The account database is created on first use. By default it lives at `~/.local/s
 
 The browser communicates with the same-origin `/api/v1/account` API. Registration and sign-in accept a username and password. Password hashes use scrypt. Sessions expire in seven days and use an HttpOnly, SameSite cookie with Secure on hosted HTTPS. The API derives the owner of each saved list from the session. Saved projects and resident accounts have no payment or voting rights attached.
 
+## Verify Railway persistence
+
+Inspect the volume attached to the service and check its mount path. With a mount at `/data` and the default storage settings, the app writes `/data/citizenshares/accounts.sqlite3` and `/data/citizenshares/offers.sqlite3`. If you override either database location, verify that its resolved path is on persistent storage.
+
+Use a fictional account and project in a test environment. Record the published project ID, confirm a practice investment and retain its receipt reference. After a Railway redeploy, use a fresh browser session to sign in. Check that **My account** lists the same project ID and receipt reference and that the public project still names the same author. The local test below also exercises backup and restore of both SQLite files into an empty mount.
+
+```sh
+uv run --locked pytest tests/test_practice_receipts.py
+```
+
 ## Try resident participation
 
 1. Open `/ideas` in a signed-out browser to read what residents have posted. Register or sign in from the board, then publish an idea. You choose when to publish it under your username. Your own entries include a removal action.
 2. Open a current share offer and enter a whole number of shares. For Mill roof solar, try ten shares at €25 each. Save the practice investment and find the €250 record in **My account**. A later save for the same project replaces your earlier quantity.
 3. Open a separate signed-out browser. The idea is public. Only the account holder can view or remove the practice investment. Removing it changes neither the fictional offer nor the project's capital raised.
+4. For a dated receipt, enter five Mill roof solar shares, choose **Review practice investment** and confirm €125. The receipt appears under **My account → Practice receipts** with the archived terms and a four-day simulated withdrawal deadline. A retry after a lost response retrieves the same receipt.
 
 The ideas and practice records live in the resident SQLite database. Existing logins and bookmarks survive the schema upgrade. The browser posts ideas to `/api/v1/account/ideas`. An authenticated PUT to `/api/v1/account/practice-investments/<project-id>` supplies the offer version and unit count. The server looks up the published price and minimum and calculates the amount in euro cents.
 
@@ -68,6 +79,7 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/projects/<id>`, `/api/v1/projects/<id>` | The project page and its public profile, including geography, risks and milestones |
 | `/account`, `/api/v1/account` | The resident account page and current session state |
 | `/projects/new` | The guided project form |
+| `/api/v1/account/practice-receipts` | GET the signed-in resident’s receipt history. POST the project ID, offer ID, archived version, units and confirmation key. A new receipt returns 201, an identical retry returns 200 and a conflicting reuse returns 409. |
 | `/api/v1/account/projects` | The signed-in resident’s published projects |
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
 | `/offers/compare` | Compare up to three current offers and open the version shown for each project |

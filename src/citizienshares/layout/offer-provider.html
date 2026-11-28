@@ -1,4 +1,4 @@
-<p>Village Funding Desk is the fictional partner hosting this rehearsal. You can review the terms and finish the demo without providing personal information or payment details.</p>
+<p>Review the terms at Village Funding Desk, the fictional crowdfunding partner. Confirming a practice investment saves a private receipt in My account. All amounts use fictional euros.</p>
 <h2>Review the archived terms</h2>
 <dl class="facts">
   <div><dt>Issuer</dt><dd>$issuer</dd></div>
@@ -24,20 +24,26 @@
     <div class="document-actions"><button type="submit">Review updated total</button></div>
   </form>
 </details>
-<form class="provider-form" id="provider-review" action="$provider" method="get" data-price-minor="$price_minor">
+<form class="provider-form" id="provider-review" action="$provider" method="get" data-price-minor="$price_minor" data-project="$project_id">
   <input type="hidden" name="offer_id" value="$offer_id">
   <input type="hidden" name="version" value="$version">
   <input type="hidden" name="step" value="complete">
-  <label for="provider-units">Sample number of shares</label>
+  <label for="provider-units">Number of shares</label>
   <input type="number" name="units" id="provider-units" value="$units" min="$minimum_units" max="$maximum_units" step="1" required readonly aria-describedby="provider-range provider-error">
-  <p id="provider-range">Choose $minimum_units to $maximum_units shares. Completing the rehearsal creates no order or payment.</p>
+  <p id="provider-range">Choose $minimum_units to $maximum_units shares.</p>
   <p id="provider-error" role="status"></p>
   <div class="estimate-total">
     <span id="provider-cost-label">Illustrative total</span>
     <output id="provider-cost" for="provider-units" aria-labelledby="provider-cost-label">$amount</output>
   </div>
+  <p>The receipt shows when you confirmed and a simulated withdrawal deadline four days later.</p>
+  <p id="confirmation-owner" hidden></p>
   <div class="document-actions">
-    <button type="submit">Complete rehearsal</button>
+    <button type="button" id="provider-confirm" hidden>Confirm practice investment</button>
+    <a id="provider-sign-in" hidden>Sign in to confirm</a>
+    <button type="submit" id="provider-preview">Preview without saving</button>
     <a href="$back">Cancel and return to the offer</a>
   </div>
+  <p id="confirmation-status" role="status"></p>
+  <noscript><p>Enable JavaScript to sign in and save a practice receipt.</p></noscript>
 </form>

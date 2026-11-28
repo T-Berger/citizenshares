@@ -10,6 +10,7 @@ import pytest
 from werkzeug.test import Client
 from werkzeug.wrappers import Request, Response
 
+from citizienshares import participation
 from citizienshares.accounts import BASE, COOKIE, SCHEMA, handle_accounts
 from citizienshares.offer_repository import OfferRepository, Record
 
@@ -164,23 +165,34 @@ def test_practice_is_private_idempotent_and_uses_current_published_terms(
         assert a.delete(PROJECT, json={}, headers=HEADERS).get_json() == {"investments": []}
 
 
-def test_v1_migration_preserves_sessions_and_bookmarks(
-    offers: dict[str, Record], tmp_path: Path
+@pytest.mark.parametrize("previous_version", [1, 2])
+def test_account_migration_preserves_existing_resident_data(
+    offers: dict[str, Record], tmp_path: Path, previous_version: int
 ) -> None:
     path = tmp_path / "accounts.sqlite3"
     token = "a" * 43
     with closing(sqlite3.connect(path)) as db, db:
-        db.executescript(SCHEMA + "PRAGMA user_version = 1;")
+        db.executescript(SCHEMA)
         db.execute("INSERT INTO users VALUES (1,'Maple','old-password-hash')")
         db.execute("INSERT INTO saved VALUES (1,'mill-roof')")
         db.execute(
             "INSERT INTO sessions VALUES (?,1,?)",
             (hashlib.sha256(token.encode()).digest(), int(time.time()) + 1000),
         )
+        if previous_version == 2:
+            db.executescript(participation.SCHEMA)
+            db.execute(
+                "INSERT INTO practice_investments VALUES "
+                "(1,'mill-roof','Mill roof solar',1,6,2500,15000,'EUR')"
+            )
+        db.execute(f"PRAGMA user_version = {previous_version}")
     first = resident(offers)
     first.set_cookie(COOKIE, token, path=BASE)
     expected = {"user": {"username": "Maple"}, "saved_projects": ["mill-roof"]}
     assert first.get(BASE).get_json() == expected
+    assert first.get(BASE + "/practice-receipts").get_json() == {"receipts": []}
+    if previous_version == 2:
+        assert first.get(PRACTICE).get_json()["investments"][0]["amount_minor"] == 15000
     assert first.post(BOARD, json=IDEA, headers=HEADERS).status_code == 201
     assert first.put(PROJECT, json={"version": 1, "units": 4}, headers=HEADERS).status_code == 200
     restarted = resident(offers)
@@ -189,4 +201,4 @@ def test_v1_migration_preserves_sessions_and_bookmarks(
     assert restarted.get(BOARD).get_json()["ideas"][0]["mine"] is True
     assert restarted.get(PRACTICE).get_json()["investments"][0]["units"] == 4
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3

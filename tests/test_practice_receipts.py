@@ -1,0 +1,212 @@
+import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from werkzeug.test import Client
+
+from citizienshares.accounts import BASE, COOKIE
+from citizienshares.map_server import create_app
+from citizienshares.offer_repository import OfferRepository
+
+RECEIPTS = BASE + "/practice-receipts"
+HEADERS = {"Origin": "http://localhost", "X-CSRF-Protection": "1"}
+RESIDENT = {"username": "HazelHill", "password": "a fictional village passphrase"}
+ORDER = {
+    "project_id": "mill-roof",
+    "offer_id": "mill-roof-ordinary",
+    "version": 1,
+    "units": 5,
+    "confirmation_key": "fictional-practice-order-1",
+}
+
+
+@pytest.fixture
+def volume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    mount = tmp_path / "volume"
+    monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(mount))
+    for override in (
+        "CITIZENSHARES_DATA_DIR",
+        "CITIZENSHARES_DB_PATH",
+        "CITIZENSHARES_ORGANIZER_PASSWORD",
+    ):
+        monkeypatch.delenv(override, raising=False)
+    return mount / "citizenshares"
+
+
+def register(username: str = RESIDENT["username"]) -> Client:
+    client = Client(create_app())
+    response = client.post(
+        BASE + "/register", json=RESIDENT | {"username": username}, headers=HEADERS
+    )
+    assert response.status_code == 201
+    return client
+
+
+def test_receipt_uses_reviewed_terms_even_after_an_offer_revision(
+    volume: Path, tmp_path: Path
+) -> None:
+    resident = register()
+    source = resident.get("/api/v1/projects/mill-roof/offer").get_json()
+    terms = tmp_path / "offers" / "mill-roof"
+    terms.mkdir(parents=True)
+    (terms / "1.json").write_text(json.dumps(source))
+    (terms / "2.json").write_text(json.dumps(source | {"version": 2, "unit_price_minor": 2000}))
+    catalog = tmp_path / "projects.json"
+    catalog.write_text(json.dumps([{"id": "mill-roof", "offer_version": 2}]))
+    OfferRepository(volume / "offers.sqlite3", catalog, terms.parent)
+    assert resident.get("/api/v1/projects/mill-roof/offer").get_json()["version"] == 2
+
+    before = datetime.now(UTC).replace(microsecond=0)
+    confirmation = resident.post(RECEIPTS, headers=HEADERS, json=ORDER)
+    assert confirmation.status_code == 201 and confirmation.cache_control.no_store
+    receipt = confirmation.get_json()["receipt"]
+    assert receipt["reference"] and "confirmation_key" not in receipt
+    assert {field: receipt[field] for field in ("project_id", "offer_id", "version", "units")} == {
+        field: ORDER[field] for field in ("project_id", "offer_id", "version", "units")
+    }
+    assert (
+        receipt["project_name"],
+        receipt["unit_price_minor"],
+        receipt["amount_minor"],
+        receipt["currency"],
+    ) == ("Mill roof solar", 2500, 12500, "EUR")
+    confirmed = datetime.fromisoformat(receipt["confirmed_at"])
+    deadline = datetime.fromisoformat(receipt["withdrawal_deadline"])
+    assert before <= confirmed <= datetime.now(UTC)
+    assert deadline - confirmed == timedelta(days=4)
+    assert resident.post(RECEIPTS, headers=HEADERS, json=ORDER | {"version": 2}).status_code == 409
+    assert resident.get(RECEIPTS).get_json() == {"receipts": [receipt]}
+    assert resident.get(BASE + "/practice-investments").get_json() == {"investments": []}
+
+
+@pytest.mark.parametrize("restore_backup", [False, True], ids=["restart", "restored-volume"])
+def test_account_project_and_private_receipt_survive_app_recreation(
+    volume: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, restore_backup: bool
+) -> None:
+    owner = register()
+    other = register("WillowBrook")
+    project = {
+        "request_id": str(uuid4()),
+        "name": "Fictional orchard packing room",
+        "category": "logistics",
+        "village": "Willow Village",
+        "purpose": "Give growers a shared place to pack fruit.",
+        "operations": "Growers could book packing tables by the hour.",
+        "benefit": "Local farms could prepare deliveries closer to home.",
+        "latitude": 52.01,
+        "longitude": 12.81,
+    }
+    publication = owner.post(BASE + "/projects", headers=HEADERS, json=project)
+    assert publication.status_code == 201
+    project_id = publication.get_json()["id"]
+    receipt = owner.post(RECEIPTS, headers=HEADERS, json=ORDER).get_json()["receipt"]
+    assert other.get(RECEIPTS).get_json() == {"receipts": []}
+    # A browser retry identifier is private to the resident who supplied it.
+    separate = other.post(RECEIPTS, headers=HEADERS, json=ORDER)
+    assert (
+        separate.status_code == 201
+        and separate.get_json()["receipt"]["reference"] != receipt["reference"]
+    )
+
+    if restore_backup:
+        snapshot = tmp_path / "backup"
+        snapshot.mkdir()
+        restored = tmp_path / "restored-volume" / "citizenshares"
+        restored.mkdir(parents=True)
+        for filename in ("accounts.sqlite3", "offers.sqlite3"):
+            with (
+                closing(
+                    sqlite3.connect((volume / filename).as_uri() + "?mode=ro", uri=True)
+                ) as live,
+                closing(sqlite3.connect(snapshot / filename)) as backup,
+                closing(sqlite3.connect(restored / filename)) as target,
+            ):
+                live.backup(backup)
+                backup.backup(target)
+        volume.rename(tmp_path / "original-data")
+        monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(restored.parent))
+        volume = restored
+
+    fresh = Client(create_app())
+    assert fresh.get(RECEIPTS).status_code == 401
+    assert fresh.post(BASE + "/login", json=RESIDENT, headers=HEADERS).status_code == 200
+    assert fresh.get(BASE + "/projects").get_json() == {
+        "projects": [{"id": project_id, "name": project["name"]}]
+    }
+    assert (
+        fresh.get("/api/v1/projects/" + project_id).get_json()["submitted_by"]
+        == RESIDENT["username"]
+    )
+    assert fresh.get(RECEIPTS).get_json() == {"receipts": [receipt]}
+    replay = fresh.post(RECEIPTS, headers=HEADERS, json=ORDER)
+    assert replay.status_code == 200 and replay.get_json() == {"receipt": receipt}
+    next_order = {**ORDER, "units": 6, "confirmation_key": str(uuid4())}
+    newer = fresh.post(RECEIPTS, headers=HEADERS, json=next_order).get_json()["receipt"]
+    assert fresh.get(RECEIPTS).get_json() == {"receipts": [newer, receipt]}
+    assert (volume / "accounts.sqlite3").is_file() and (volume / "offers.sqlite3").is_file()
+
+
+def test_confirmation_requires_a_resident_and_matching_offer_inputs(volume: Path) -> None:
+    guest = Client(create_app())
+    assert guest.post(RECEIPTS, headers=HEADERS, json=ORDER).status_code == 401
+    owner = register()
+    assert owner.post(RECEIPTS, json=ORDER).status_code == 403
+    assert (
+        owner.post(
+            RECEIPTS, headers=HEADERS | {"Origin": "https://outside.example"}, json=ORDER
+        ).status_code
+        == 403
+    )
+    for changes in (
+        {"units": True},
+        {"units": 3},
+        {"units": 4001},
+        {"version": False},
+        {"confirmation_key": ""},
+        {"unit_price_minor": 1},
+        {"user_id": 2},
+    ):
+        assert owner.post(RECEIPTS, headers=HEADERS, json=ORDER | changes).status_code == 400
+    for changes in ({"project_id": "missing"}, {"offer_id": "another-offer"}, {"version": 100}):
+        assert owner.post(RECEIPTS, headers=HEADERS, json=ORDER | changes).status_code == 404
+    assert owner.get(RECEIPTS).get_json() == {"receipts": []}
+
+
+def test_simultaneous_retries_create_one_receipt(volume: Path) -> None:
+    owner = register()
+    session = owner.get_cookie(COOKIE, path=BASE)
+    assert session is not None
+    app = create_app()
+
+    def confirm(_: int) -> tuple[int, str]:
+        client = Client(app)
+        client.set_cookie(COOKIE, session.value, path=BASE)
+        response = client.post(RECEIPTS, headers=HEADERS, json=ORDER)
+        return response.status_code, response.get_json()["receipt"]["reference"]
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        outcomes = list(workers.map(confirm, range(8)))
+    assert sorted(status for status, _ in outcomes) == [200] * 7 + [201]
+    receipts = owner.get(RECEIPTS).get_json()["receipts"]
+    assert len(receipts) == 1 and {ref for _, ref in outcomes} == {receipts[0]["reference"]}
+
+
+def test_switching_accounts_invalidates_the_previously_reviewed_confirmation(volume: Path) -> None:
+    browser = register()
+    reviewed_by = browser.get(BASE).get_json()["user"]["username"]
+    second_resident = RESIDENT | {"username": "RowanHill"}
+    register(second_resident["username"])
+    assert browser.post(BASE + "/login", json=second_resident, headers=HEADERS).status_code == 200
+
+    stale = browser.post(RECEIPTS, json=ORDER, headers=HEADERS | {"X-Draft-Owner": reviewed_by})
+    assert stale.status_code == 409
+    assert browser.get(RECEIPTS).get_json() == {"receipts": []}
+    assert browser.post(BASE + "/login", json=RESIDENT, headers=HEADERS).status_code == 200
+    assert browser.get(RECEIPTS).get_json() == {"receipts": []}
+    matched = browser.post(RECEIPTS, json=ORDER, headers=HEADERS | {"X-Draft-Owner": reviewed_by})
+    assert matched.status_code == 201

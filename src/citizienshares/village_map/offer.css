@@ -93,6 +93,9 @@
 .manual-quantity[open] + #provider-review { display: none; }
 #provider-cost { display: block; color: var(--pine); font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #provider-error { color: var(--route); }
+.document-actions #provider-preview { background: var(--paper); color: var(--pine); border: 1px solid var(--border); }
+#provider-sign-in { font-weight: 650; }
+#confirmation-status:empty { display: none; }
 #provider-review button:disabled { opacity: 0.55; cursor: default; }
 .provider-form input[type="number"] { width: min(12rem, 100%); min-height: 2.75rem; margin: 0.45rem 0; padding: 0.45rem 0.7rem; border: 1px solid #748c7b; border-radius: 0.5rem; background: white; color: var(--ink); font: inherit; }
 @media print {

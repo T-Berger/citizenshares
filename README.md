@@ -25,7 +25,7 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 1. Search for **Feldheim** and choose an investment instrument. The map and project list update together. The offer cards identify the issuer and show when each fictional offer closes.
 2. Open **Ask the project guide** and select **Compare Mill roof solar and Village grocery**. The solar minimum is four €25 shares (€100), and the grocery minimum is three €20 shares (€60). Follow a source below the answer to read the dated terms. With OpenAI enabled, the guide can choose catalog tools to answer questions. Without a key, the same examples work from the local catalog. [Project guide](http://127.0.0.1:8000/guide)
-3. On the solar offer, open **Risk disclosure** and see what roof repairs could do to income. Return to the offer, enter **5** shares and choose **Open the provider simulator**. Review the €125 total, then cancel or finish the rehearsal. The simulator uses fictional euros and creates no financial commitment. [Solar offer](http://127.0.0.1:8000/projects/mill-roof/offer)
+3. On the solar offer, open **Risk disclosure** and see what roof repairs could do to income. Return to the offer, enter **5** shares and choose **Review practice investment**. Sign in, check the €125 total and choose **Confirm practice investment**. Open **My account → Practice receipts** to find the reference and the terms you accepted. The simulator uses fictional euros and creates no financial commitment. [Solar offer](http://127.0.0.1:8000/projects/mill-roof/offer)
 
 ## Deploy the app to Railway
 
@@ -53,7 +53,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive village map, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Recorded subscription orders, volunteer bookings and smart contracts are planned.
+**Available today.** Browse the interactive village map, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Signed-in residents can confirm a simulated subscription and revisit its private receipt. Withdrawals, live subscriptions, volunteer bookings and smart contracts are planned.
 
 ## Explore the village map
 
@@ -75,7 +75,7 @@ Everyone can read **Village ideas**. Create your own resident login to post a ti
 
 Choose **Add a project** to propose something for your village, or **Develop into a project** on one of your own ideas. Pick a category, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
-To try investing, open a share offer, choose the number of shares and select **Save practice investment**. Your account keeps the terms version, share price and illustrative total. You can change the quantity or remove the practice record. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
+To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and a simulated withdrawal deadline four days after confirmation. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 
 ## Try the donation sandbox
 

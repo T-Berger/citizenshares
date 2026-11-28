@@ -4,7 +4,7 @@ The [platform plan](../platform-plan.md) describes the village investment pilot.
 
 ## Next contribution
 
-Start with **SUB-02**. The provider simulator already receives the offer ID and version, links to the dated documents and lets a resident leave without a commitment. Next, persist an accepted fictional order with its resident, terms, amount and withdrawal deadline. Replaying the same confirmation should produce one commitment. The withdrawal flow in SUB-03 builds on that record. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
+Start with **SUB-03**. Residents can confirm a fictional subscription and reopen the original receipt in My account. Next, let the resident withdraw within the simulated period, keep a dated record of that decision and exclude the withdrawn units from closing. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
 
 ## Specs and dependencies
 
