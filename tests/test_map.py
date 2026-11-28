@@ -34,6 +34,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         category["id"] for category in categories
     }
     assert len(by_id) == len(projects)
+    assert all(project["country"].strip() for project in projects)
     for category_id, project_ids in {
         "energy": ("mill-roof", "heat-loop", "home-renovations", "solar-farm"),
         "retail": ("village-grocery", "cafe-bakery", "shop-to-let"),
@@ -47,15 +48,42 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
             assert by_id[project_id]["category"] == category_id
             assert by_id[project_id]["village"] == "Feldheim"
             assert by_id[project_id]["region"] == "Brandenburg"
+            assert by_id[project_id]["country"] == "Germany"
     assert by_id["home-renovations"]["geometry"]["type"] == "Polygon"
-    for project_id, town, region in (
-        ("harbour-gear-library", "Husum", "Schleswig-Holstein"),
-        ("market-delivery-rounds", "Lüneburg", "Lower Saxony"),
-        ("touring-repair-cafe", "Bamberg", "Bavaria"),
+    for project_id, town, region, country in (
+        ("harbour-gear-library", "Husum", "Schleswig-Holstein", "Germany"),
+        ("market-delivery-rounds", "Lüneburg", "Lower Saxony", "Germany"),
+        ("touring-repair-cafe", "Bamberg", "Bavaria", "Germany"),
+        ("cloughjordan-community-farm", "Cloughjordan", "County Tipperary", "Ireland"),
+        ("orchard-lane-cold-store", "Cloughjordan", "County Tipperary", "Ireland"),
+        ("exelby-green-dragon", "Exelby", "North Yorkshire", "United Kingdom"),
+        ("lesbury-community-shop", "Lesbury", "Northumberland", "United Kingdom"),
+        ("barlissen-village-heat", "Barlissen", "Lower Saxony", "Germany"),
+        ("valley-cycle-lockers", "Farchant", "Bavaria", "Germany"),
+        ("farchant-village-shop", "Farchant", "Bavaria", "Germany"),
+        ("fish-crate-wash", "Concarneau", "Bretagne", "France"),
+        ("travelling-fruit-press", "Figeac", "Occitanie", "France"),
+        ("salvaged-timber-exchange", "Sélestat", "Grand Est", "France"),
     ):
         project = by_id[project_id]
-        assert (project["village"], project["region"]) == (town, region)
+        place = (project["village"], project["region"], project["country"])
+        assert place == (town, region, country)
         assert project["geometry"]["type"] == "Point"
+
+
+def test_french_proposals_use_town_hall_reference_coordinates() -> None:
+    catalog = files("citizienshares").joinpath("village_map/projects.json")
+    projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}
+    # The mairie points in the French administrative geography API, in GeoJSON order.
+    for project_id, coordinates in (
+        ("fish-crate-wash", [-3.9195, 47.8709]),
+        ("travelling-fruit-press", [2.0348, 44.61]),
+        ("salvaged-timber-exchange", [7.4541, 48.2592]),
+    ):
+        project = projects[project_id]
+        assert project["location_precision"] == "town"
+        assert project["geometry"] == {"type": "Point", "coordinates": coordinates}
+        assert "offer_version" not in project
 
 
 @contextmanager

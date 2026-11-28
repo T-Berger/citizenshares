@@ -49,6 +49,8 @@
           <h2 id="location-title" tabindex="-1">Public location</h2>
           <label for="village">Village or town</label><input id="village" name="village" required>
           <label for="region">Region or state <span>(optional)</span></label><input id="region" name="region">
+          <label for="country">Country <span>(optional)</span></label><input id="country" name="country" list="country-suggestions">
+          <datalist id="country-suggestions"><option value="France"></option><option value="Germany"></option><option value="Ireland"></option><option value="United Kingdom"></option></datalist>
           <p class="site-help">Zoom in and click the project site, or enter its latitude and longitude below. The selected point will be public.</p>
           <div id="site-map" role="region" aria-label="Public site map. You can also enter coordinates below." tabindex="0"></div>
           <p id="site-map-status" role="status" hidden></p>

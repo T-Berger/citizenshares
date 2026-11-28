@@ -47,7 +47,7 @@
             <svg aria-hidden="true"><use href="#icon-pin"/></svg>
             <div class="search-value">
               <label for="village">Where</label>
-              <div id="village-control"><input type="text" id="village" autocomplete="off" placeholder="Town, region or project"></div>
+              <div id="village-control"><input type="text" id="village" autocomplete="off" placeholder="Place or project name"></div>
             </div>
             <button type="button" id="clear-village" aria-label="Clear project search" hidden>Clear</button>
           </div>
@@ -103,9 +103,15 @@
             <h3 id="filters-heading">Filters</h3>
             <button type="button" id="reset-filters">Reset</button>
           </div>
-          <div class="region-filter">
-            <label for="region">Region</label>
-            <select id="region" disabled><option value="">All regions</option></select>
+          <div class="location-filters">
+            <div>
+              <label for="country">Country</label>
+              <select id="country" disabled><option value="">All countries</option></select>
+            </div>
+            <div>
+              <label for="region">Region</label>
+              <select id="region" disabled><option value="">All regions</option></select>
+            </div>
           </div>
           <fieldset class="category-group">
             <legend>Project type</legend>

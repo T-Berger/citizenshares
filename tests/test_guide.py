@@ -129,6 +129,24 @@ def test_guide_discovers_projects_across_regions(api: Client) -> None:
     assert "No matching" in missing["answer"]
 
 
+def test_guide_scopes_towns_regions_and_sectors_to_the_requested_countries(api: Client) -> None:
+    farms = ask(api, "Find agriculture projects in France and Germany")
+    assert {source["url"] for source in farms["sources"]} == {
+        "/projects/travelling-fruit-press",
+        "/projects/local-farm",
+        "/projects/community-greenhouse",
+    }
+    assert "Figeac, Occitanie, France" in farms["answer"]
+    german = ask(api, "Find German projects")
+    assert "Feldheim, Brandenburg, Germany" in german["answer"]
+    assert "Schleswig-Holstein, Germany" in german["answer"]
+    retail = ask(api, "Find retail projects in Selestat, Grand Est, France")
+    assert [s["url"] for s in retail["sources"]] == ["/projects/salvaged-timber-exchange"]
+    assert "Sélestat, Grand Est, France" in retail["answer"]
+    missing = ask(api, "Find projects in Occitanie, Germany")
+    assert "No matching" in missing["answer"]
+
+
 def test_responses_api_replays_calls_without_storage_and_returns_verified_sources(
     api: Client,
     monkeypatch: pytest.MonkeyPatch,
@@ -161,7 +179,7 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
             )
             records = json.loads(history[2]["output"])["projects"]
             assert [p["project_id"] for p in records] == ["mill-roof", "village-grocery"]
-            assert all(p["region"] == "Brandenburg" for p in records)
+            assert all((p["region"], p["country"]) == ("Brandenburg", "Germany") for p in records)
             return completed(terms)
         assert payload["tool_choice"] == "none" and history[3] == terms
         assert (
@@ -169,6 +187,7 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
         )
         offer = json.loads(history[4]["output"])["offers"][0]
         assert (offer["village"], offer["region"]) == ("Feldheim", "Brandenburg")
+        assert offer["country"] == "Germany"
         assert offer["minimum_subscription"] == "€25" and offer["source_id"] == source_id
         assert set(offer).isdisjoint({"url", "signatory"})
         return completed(answer("A roof defect could consume installation funds.", [source_id]))
@@ -336,6 +355,7 @@ def test_archived_guide_citations_still_resolve_after_single_share_update(tmp_pa
     projects = json.loads(catalog_file.read_text())
     for project in projects:
         project.pop("region", None)
+        project.pop("country", None)
         if project.get("offer_version"):
             project["offer_version"] = 1
     earlier_catalog = tmp_path / "earlier.json"

@@ -5,9 +5,9 @@ The [map catalog](../../src/citizienshares/village_map/projects.json) groups the
 | Directory category | Projects |
 | --- | --- |
 | Energetic Projects | Rooftop solar, solar farm, heating network, home energy renovations |
-| Retail | Village grocery, café and bakery, merchant premises to rent |
-| Farm/Agricultural | Community greenhouse, local farm |
-| Marine/Maritime | Boat repair workshop, harbour gear library |
+| Retail | Village grocery, café and bakery, merchant premises to rent, salvaged timber exchange |
+| Farm/Agricultural | Community greenhouse, local farm, travelling fruit press |
+| Marine/Maritime | Boat repair workshop, harbour gear library, fish crate wash station |
 | Logistics | Shared bikes and cars, warehouse, market delivery rounds, cold storage |
 | Monetized Parking | Paid parking, cycle lockers |
 | Social/Events | Shared workshop, community broadband for venues, events and households, events hall, touring repair café |

@@ -11,7 +11,7 @@ function locationStatus(message) {
 
 function drawProject(project) {
   get("geometry-label").textContent = project.shape;
-  const location = [project.village, project.region].filter(Boolean).join(", ");
+  const location = [project.village, project.region, project.country].filter(Boolean).join(", ");
   get("project-village").textContent = location;
   if (project.source_note?.location_note) {
     get("location-note").textContent = project.source_note.location_note;
@@ -57,7 +57,7 @@ function drawProject(project) {
       fillOpacity: 1,
     }),
   }).addTo(map);
-  const maxZoom = project.source === "public_reference" ? 13 : 16;
+  const maxZoom = project.location_precision === "town" || project.source === "public_reference" ? 13 : 16;
   map.fitBounds(feature.getBounds(), { padding: [36, 36], maxZoom, animate: false });
 }
 

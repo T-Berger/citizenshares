@@ -13,12 +13,13 @@ PLAN = {
     "name": "Orchard packing shed",
     "category": "logistics",
     "village": "Little Orchard",
-    "region": "Brandenburg",
+    "region": "Grand Est",
+    "country": "France",
     "purpose": "Give local growers a place to pack their fruit.",
     "operations": "Growers could reserve the packing tables by the hour.",
     "benefit": "Small farms could prepare deliveries close to home.",
-    "latitude": 52.01,
-    "longitude": 12.81,
+    "latitude": 48.7,
+    "longitude": 6.2,
 }
 
 
@@ -70,12 +71,14 @@ def test_resident_publishes_from_an_idea_to_a_shared_map(
     )
     published = [p for p in visitor.get("/projects.json").get_json() if p["id"] == listing["id"]]
     assert [p["region"] for p in published] == [PLAN["region"]]
+    assert published[0]["country"] == PLAN["country"]
     for client in (visitor, Client(create_app())):
         assert client.get(url).status_code == 200
         data = client.get("/api/v1" + url).get_json()
         assert data["submitted_by"] == credentials["username"]
         assert data["category_label"] == "Logistics" and data["village"] == PLAN["village"]
         assert data["region"] == PLAN["region"]
+        assert data["country"] == PLAN["country"]
         assert data["profile"]["operations"] == PLAN["operations"]
         assert data["geometry"]["coordinates"] == [PLAN["longitude"], PLAN["latitude"]]
         assert "offer_version" not in data and client.get(url + "/offer").status_code == 404

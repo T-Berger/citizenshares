@@ -57,10 +57,11 @@ def test_proposal_details_idempotency_and_account_scoping(repo: OfferRepository)
         "request_id": PAYLOAD["request_id"].upper(),
         "name": "Repair Cafe\u0301",
         "region": " ",
+        "country": " ",
         "risk": "  ",
         "milestones": [],
     }
-    assert "region" not in normalize_submission(equivalent, CATEGORIES)
+    assert {"region", "country"}.isdisjoint(normalize_submission(equivalent, CATEGORIES))
     assert repo.publish_project("juniper", equivalent, CATEGORIES) == project
     with pytest.raises(ProjectConflictError):
         repo.publish_project("Juniper", PAYLOAD | {"latitude": 24}, CATEGORIES)
@@ -148,6 +149,8 @@ def test_proposals_and_archived_offer_survive_catalog_upgrades(
         {"village": " "},
         {"region": "x" * 81},
         {"region": None},
+        {"country": "x" * 81},
+        {"country": None},
         {"operations": " "},
         {"benefit": "x" * 701},
         {"category": "invented"},

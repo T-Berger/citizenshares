@@ -25,7 +25,7 @@ The [use-case spec](specs/10-project-use-cases.md) gives each village business a
 
 ## Regional project directory
 
-The project directory includes fictional examples in Brandenburg, Schleswig-Holstein, Lower Saxony and Bavaria. Residents can locate a business, follow the heating route or explore a service area. Home renovations appear as a public service area so household addresses stay private. In that example residents would buy equity in the installation company, households keep ownership of their homes, and the energy savings accrue to those households. The company's income comes from its installation contracts. Rooftop solar remains the first end-to-end investment rehearsal. [Explore the map](../README.md#explore-the-project-map)
+The project directory includes fictional examples in France and Germany. A resident can follow the three proposed French services from Concarneau, Figeac and Sélestat using the map and the same filtered list. Residents can locate a business, follow the heating route or explore a service area. Home renovations appear as a public service area so household addresses stay private. In that example residents would buy equity in the installation company, households keep ownership of their homes, and the energy savings accrue to those households. The company's income comes from its installation contracts. Rooftop solar remains the first end-to-end investment rehearsal. [Explore the map](../README.md#explore-the-project-map)
 
 ## First investment pilot
 

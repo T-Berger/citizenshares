@@ -47,6 +47,7 @@ def normalize_submission(
         "longitude",
         "milestones",
         "region",
+        "country",
         *TEXT_LIMITS,
     }
     if payload.keys() - allowed:
@@ -71,10 +72,11 @@ def normalize_submission(
     }
     for field, (minimum, maximum) in TEXT_LIMITS.items():
         fields[field] = _text(payload.get(field, ""), field, minimum, maximum)
-    region = _text(payload.get("region", ""), "region", 0, 80)
-    # Omitting an empty region preserves the request digest of pre-region submissions.
-    if region:
-        fields["region"] = region
+    # Keep the original request digest when an older draft omits optional location fields.
+    for field in ("region", "country"):
+        value = _text(payload.get(field, ""), field, 0, 80)
+        if value:
+            fields[field] = value
     milestones = payload.get("milestones", [])
     if not isinstance(milestones, list) or len(milestones) > 3:
         raise ValueError("Enter up to three milestones.")
