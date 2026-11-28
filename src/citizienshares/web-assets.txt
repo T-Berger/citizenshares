@@ -62,6 +62,10 @@ project.html
 project.js
 projects.json
 resident-profile.css
+scic-ballots.js
+scic-controls.js
+scic-register.js
+scic-statutes.js
 site.css
 solar-chain/chain.js
 solar-chain/contracts.json

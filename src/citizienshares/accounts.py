@@ -427,6 +427,8 @@ def handle_accounts(
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
         if cooperative_route or (suggestion_route and suggestion_route[3]):
             body_limit = 32_768
+        if cooperative_route and cooperative_route["statutes"]:
+            body_limit = 524_288
         body = request.stream.read(body_limit + 1)
         if len(body) > body_limit:
             return _error("The account request is too large.", 413)
@@ -441,6 +443,8 @@ def handle_accounts(
         if action == "projects":
             return _resident_projects(request, repository, category_ids, token_hash, data)
         with account_database() as db:
+            if cooperative_route:
+                cooperatives.prepare_governance(db)
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
@@ -473,7 +477,10 @@ def handle_accounts(
                         db, cooperative_route, request.method, data, user, now
                     )
                 except ValueError as exc:
+                    db.rollback()
                     return _error(str(exc), 400)
+                if status >= 400 and not reading:
+                    db.rollback()
                 return _json(payload, status)
             if community_route or suggestion_route or donation_setting:
                 user = _session(db, token_hash, now)
