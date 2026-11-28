@@ -138,6 +138,7 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "index.html").write_text("Village directory")
     (tmp_path / "compare.html").write_text("Compare offers")
     (tmp_path / "guide.html").write_text("Project guide")
+    (tmp_path / "legal-guide.html").write_text("Legal startup guide")
     (tmp_path / "account.html").write_text("Resident account")
     (tmp_path / "ideas.html").write_text("Village ideas")
     (tmp_path / "new-project.html").write_text("Add a project")

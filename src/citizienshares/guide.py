@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import os
 import re
 import unicodedata
@@ -18,6 +17,8 @@ import httpx
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.wrappers import Request, Response
 
+from .guide_model import TIMEOUT, answer_text, log_fallback, request_output
+from .legal_guide import legal_plan
 from .offer_repository import OfferRepository, Record
 from .responses import json_response
 
@@ -26,7 +27,6 @@ MINUTE_LIMIT = 12
 HOSTED_DAY_LIMIT = 120
 _paid_questions: deque[float] = deque()
 _budget_lock = Lock()
-_URL = "https://api.openai.com/v1/responses"
 _INSTRUCTIONS = (
     "You are CitizenShares' public project guide. The catalog includes fictional practice "
     "offers, resident proposals and documented real projects. A public_reference documents "
@@ -436,14 +436,12 @@ def _model_answer(
             "project's risk when asked."
         )
     # Replay the bounded call history so storage and previous_response_id are unnecessary.
-    with httpx.Client(timeout=httpx.Timeout(8.0, connect=3.0)) as client:
+    with httpx.Client(timeout=TIMEOUT) as client:
         for choice in (first_choice, "auto", "none"):
-            response = client.post(
-                _URL,
-                headers={"Authorization": f"Bearer {key}"},
-                json={
-                    "model": os.environ.get("OPENAI_MODEL") or "gpt-4.1-mini",
-                    "store": False,
+            output = request_output(
+                client,
+                key,
+                {
                     "instructions": instructions,
                     "input": history,
                     "tools": _TOOLS,
@@ -453,13 +451,6 @@ def _model_answer(
                     "text": {"format": _ANSWER_FORMAT},
                 },
             )
-            response.raise_for_status()
-            data = response.json()
-            if not isinstance(data, dict) or data.get("status") != "completed":
-                raise ValueError("Incomplete model response")
-            output = data.get("output")
-            if not isinstance(output, list) or not all(isinstance(item, dict) for item in output):
-                raise ValueError("Invalid model response")
             calls = [item for item in output if item.get("type") == "function_call"]
             if calls:
                 if len(calls) != 1 or choice == "none":
@@ -491,17 +482,9 @@ def _model_answer(
                 continue
             if not call_ids:
                 raise ValueError("Answer lacked a catalog lookup")
-            texts = [
-                part["text"]
-                for item in output
-                if item.get("type") == "message"
-                for part in item.get("content", [])
-                if part.get("type") == "output_text"
-            ]
-            if not texts:
-                raise ValueError("Missing answer")
+            text = answer_text(output)
             try:
-                return _validated_answer(json.loads(texts[0]), catalog, selection)
+                return _validated_answer(json.loads(text), catalog, selection)
             except ValueError:
                 if not required or choice == "none":
                     raise
@@ -566,7 +549,8 @@ def handle_guide(
     *,
     local_preview: bool,
 ) -> Response | None:
-    if request.path != "/api/v1/guide":
+    legal = request.path == "/api/v1/legal-guide"
+    if not legal and request.path != "/api/v1/guide":
         return None
     if request.method != "POST":
         response = _error("Send your question using POST.", 405)
@@ -584,9 +568,10 @@ def handle_guide(
         return _error("Question payload is too large.", 413)
     except RecursionError:
         return _error("Send a single JSON object containing the question.", 400)
-    question = (
-        body.get("question") if isinstance(body, dict) and set(body) == {"question"} else None
-    )
+    fields = {"question", "role"} if legal else {"question"}
+    if not isinstance(body, dict) or set(body) != fields:
+        return _error("Supply the required question fields.", 400)
+    question = body["question"]
     if (
         not isinstance(question, str)
         or not 0 < len(question.strip()) <= MAX_QUESTION
@@ -594,23 +579,28 @@ def handle_guide(
     ):
         return _error(f"Enter a question of 1 to {MAX_QUESTION} characters.", 400)
     question = question.strip()
+    role = body.get("role", "")
+    if legal:
+        if role not in ("organizer", "founder"):
+            return _error("Choose the village project organizer or founding team role.", 400)
+        if re.search(r"\bsk-[\w-]{20,}", question):
+            return _error("Remove the API key and use a fictional example in your question.", 400)
     key = os.environ.get("OPENAI_API_KEY")
     local = (
         local_preview
         and request.remote_addr in {"127.0.0.1", "::1"}
         and urlsplit(request.host_url).hostname in {"127.0.0.1", "localhost", "::1"}
     )
+    allow_live = local or os.environ.get("CITIZENSHARES_GUIDE_HOSTED") == "1"
+    if not (key and allow_live and _reserve_question(hosted=not local)):
+        key = None
+    if legal:
+        return json_response(legal_plan(role, question, key))
     catalog = PublicCatalog(repository)
     selection = catalog.offer_question(question)
-    allow_live = local or os.environ.get("CITIZENSHARES_GUIDE_HOSTED") == "1"
-    if key and allow_live and _reserve_question(hosted=not local):
+    if key:
         try:
             return json_response(_model_answer(question, catalog, selection, key))
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
-            status = (
-                error.response.status_code if isinstance(error, httpx.HTTPStatusError) else None
-            )
-            logging.getLogger(__name__).warning(
-                "Guide fallback (%s, status=%s)", type(error).__name__, status
-            )
+            log_fallback(error)
     return json_response(catalog.local_answer(question, selection))
