@@ -10,9 +10,11 @@ const stageSelect = document.querySelector("#offer-stage");
 const count = document.querySelector("#count");
 const directory = document.querySelector("#project-cards");
 const catalogStatus = document.querySelector("#catalog-status");
+const clearEmptySearch = document.querySelector("#clear-empty-search");
 const mapStatus = document.querySelector("#map-status");
 const resetView = document.querySelector("#reset-view");
 const searchArea = document.querySelector("#search-map-area");
+const mapSearchHint = document.querySelector("#map-search-hint");
 const clearArea = document.querySelector("#clear-map-area");
 const mapElement = document.querySelector("#map");
 const cards = new Map();
@@ -30,6 +32,7 @@ let map;
 let group;
 let selectedId = null;
 let areaIds = null;
+let searchedMapBounds = null;
 let fitOnReveal = false;
 
 function makeNode(tag, className, text) {
@@ -57,6 +60,16 @@ function matchesCountry(project) {
 
 function matchesLocation(project) {
   return matchesCountry(project) && (!regionSelect.value || searchKey(project.region) === regionSelect.value);
+}
+
+function searchTerms(value) {
+  const text = searchKey(value);
+  return text.match(/[\p{L}\p{N}]+/gu) || (text ? [text] : []);
+}
+
+function matchesSearch(names, terms) {
+  const text = searchKey(names.join(" "));
+  return terms.every(term => text.includes(term));
 }
 
 function createFundingPanel(project) {
@@ -447,7 +460,7 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
     pill.setAttribute("aria-pressed", String(pill.value === category));
   }
   const budget = budgetSelect.value ? BigInt(budgetSelect.value) * 100n : null;
-  const query = searchKey(searchText);
+  const terms = searchTerms(searchText);
   let total = 0;
   for (const project of orderedProjects()) {
     const offer = offerFilters.get(project.id);
@@ -458,7 +471,7 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
       (!instrumentSelect.value || offer?.instrument === instrumentSelect.value) &&
       (!stageSelect.value || stage === stageSelect.value) &&
       (budget === null || (offer && offer.minimum <= budget)) &&
-      (!query || searchNames(project).some(value => searchKey(value).includes(query)));
+      matchesSearch(searchNames(project), terms);
     const { item } = cards.get(project.id);
     item.hidden = !visible;
     directory.append(item);
@@ -469,7 +482,9 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
   }
   count.textContent = total + (total === 1 ? " project" : " projects") + (areaIds ? " in the searched map area" : "");
   clearArea.hidden = !areaIds;
+  updateMapAreaHint();
   catalogStatus.hidden = total > 0;
+  clearEmptySearch.hidden = total > 0 || !searchText;
   const emptyMessage = searchText
     ? `No projects match "${searchText}". Try a country, region, town or project name, or clear the search.`
     : "No projects match these filters.";
@@ -481,7 +496,6 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
 function initialiseSearch() {
   const control = document.querySelector("#village-control");
   const clear = document.querySelector("#clear-village");
-  const names = [...new Set(projects.flatMap(searchNames))].sort();
   function apply(value) {
     searchText = (value || "").trim();
     clear.hidden = !searchText;
@@ -491,7 +505,17 @@ function initialiseSearch() {
     control.replaceChildren();
     window.accessibleAutocomplete({
       element: control, id: "village", confirmOnBlur: false, showNoOptionsFound: false,
-      source: (query, populate) => populate(names.filter(name => searchKey(name).includes(searchKey(query)))),
+      source: (query, populate) => {
+        const terms = searchTerms(query);
+        const suggestions = new Set();
+        for (const project of projects) {
+          const names = searchNames(project);
+          if (!matchesSearch(names, terms)) continue;
+          const fields = names.filter(name => matchesSearch([name], terms));
+          for (const name of fields.length ? fields : [project.name]) suggestions.add(name);
+        }
+        populate([...suggestions].sort());
+      },
       onConfirm: value => { if (typeof value === "string") apply(value); },
       templates: { suggestion: name => makeNode("span", "", name).innerHTML },
     });
@@ -504,12 +528,18 @@ function initialiseSearch() {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   };
   clear.addEventListener("click", () => { clearSearch(); input.focus(); });
+  clearEmptySearch.addEventListener("click", () => {
+    clearSearch();
+    if (!catalogStatus.hidden) catalogStatus.focus();
+    else if (document.body.dataset.view === "map" && map) mapElement.focus();
+    else document.getElementById("directory-title").focus();
+  });
   document.getElementById("project-search").addEventListener("submit", event => {
     event.preventDefault();
     apply(input.value);
     history.replaceState(null, "", "#map");
     setView("map");
-    mapElement.focus();
+    (catalogStatus.hidden ? mapElement : catalogStatus).focus();
   });
   document.querySelector("#reset-filters").addEventListener("click", () => {
     areaIds = null;
@@ -600,6 +630,14 @@ function geometryInView(geometry, bounds) {
   return inside;
 }
 
+function updateMapAreaHint() {
+  if (!areaIds) searchedMapBounds = null;
+  if (searchedMapBounds && !mapElement.clientWidth) return;
+  const changed = searchedMapBounds && !searchedMapBounds.equals(map.getBounds());
+  const hint = changed ? "Results are for your previous map area. Search this area to update them." : "";
+  if (mapSearchHint.textContent !== hint) mapSearchHint.textContent = hint;
+}
+
 function initialiseMap() {
   map = L.map(mapElement, { minZoom: 3, maxZoom: 19, scrollWheelZoom: false });
   group = L.featureGroup().addTo(map);
@@ -669,16 +707,20 @@ function initialiseMap() {
   }
   resetView.hidden = false;
   resetView.addEventListener("click", () => selectProject(null));
+  map.on("moveend resize", () => requestAnimationFrame(updateMapAreaHint));
   searchArea.hidden = false;
   searchArea.addEventListener("click", () => {
     const bounds = map.getPixelBounds();
+    searchedMapBounds = map.getBounds();
     areaIds = new Set(projects.filter(project => geometryInView(project.geometry, bounds)).map(project => project.id));
     showProjects({ clearSelection: true, refit: false });
+    if (!catalogStatus.hidden) catalogStatus.focus();
   });
   clearArea.addEventListener("click", () => {
     areaIds = null;
     showProjects({ clearSelection: true });
-    (mapElement.clientWidth ? searchArea : document.getElementById("directory-title")).focus();
+    if (!catalogStatus.hidden) catalogStatus.focus();
+    else (mapElement.clientWidth ? searchArea : document.getElementById("directory-title")).focus();
   });
 }
 

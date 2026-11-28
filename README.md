@@ -73,7 +73,9 @@ The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mappi
 
 Reference pins link to a profile with the publisher, source and an approximate village location. Pins for illustrative projects explain possible routes for community shares and separate charitable giving. No payment is taken from the map. Submitting a country, region, town or project name opens the map and fits it to matching projects.
 
-To browse by location, choose **Map**, pan or zoom, then select **Search this area**. The area works alongside the project type, offer stage and budget filters. Use **Clear map area** to return to all locations matching those filters.
+Search for a town, region or project in **Where**. Try **Bavaria** for projects in that region, or type **cafe** to find projects with “café” in their names. Map and List show the same matches. If there are no matches, **Clear search** removes the text and keeps your other filters.
+
+To browse by location, choose **Map**, pan or zoom, then select **Search this area**. If you move the map again, a message reminds you to search the new area. Use **Clear map area** to return to all locations matching your other filters.
 
 ## Explore a proposal and save it
 
