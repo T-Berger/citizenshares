@@ -1,8 +1,7 @@
 [
   {
     "id": "mill-roof",
-    "sector": "solar",
-    "sectorLabel": "Solar",
+    "category": "energy",
     "name": "Mill roof solar",
     "shape": "Installation site",
     "detail": "A village company would sell electricity from a shared rooftop array. Roof repairs or lower generation could reduce its income.",
@@ -10,8 +9,7 @@
   },
   {
     "id": "heat-loop",
-    "sector": "heating",
-    "sectorLabel": "Heating",
+    "category": "energy",
     "name": "Village heat loop",
     "shape": "Proposed pipe route",
     "detail": "A heating cooperative would lay insulated pipes and charge connected homes for heat. If too few households join, heat sales may fall short of the cost of running the network.",
@@ -25,11 +23,10 @@
   },
   {
     "id": "fieldlink",
-    "sector": "broadband",
-    "sectorLabel": "Broadband",
+    "category": "social-events",
     "name": "Fieldlink broadband",
     "shape": "Proposed service area",
-    "detail": "A local fibre operator would connect homes and charge a monthly subscription. Digging the trenches costs much the same even if fewer neighbors sign up.",
+    "detail": "A local fibre operator would connect homes and village venues that host events. Monthly subscriptions would pay for the network. If too few customers sign up, trenching costs could take years to recover.",
     "geometry": {
       "type": "Polygon",
       "coordinates": [[
@@ -40,8 +37,7 @@
   },
   {
     "id": "village-grocery",
-    "sector": "food",
-    "sectorLabel": "Food & farming",
+    "category": "retail",
     "name": "Village grocery",
     "shape": "Proposed shop site",
     "detail": "A resident-owned shop would sell everyday groceries. Fresh stock that spoils before it sells could use up the margin on a week's trade.",
@@ -49,8 +45,7 @@
   },
   {
     "id": "cafe-bakery",
-    "sector": "food",
-    "sectorLabel": "Food & farming",
+    "category": "retail",
     "name": "Village café & bakery",
     "shape": "Proposed café site",
     "detail": "A bakers' cooperative would sell morning loaves and serve coffee and lunch. A slow winter could leave too few sales to cover oven energy and staffing.",
@@ -58,17 +53,15 @@
   },
   {
     "id": "shared-workshop",
-    "sector": "workshop",
-    "sectorLabel": "Workshops",
+    "category": "social-events",
     "name": "Shared village workshop",
     "shape": "Proposed workshop site",
-    "detail": "A makers' cooperative would rent workbenches by the hour and run paid woodworking classes. A broken machine could cancel classes while repairs are paid for.",
+    "detail": "A makers' cooperative would rent workbenches by the hour and run paid woodworking classes for residents. A broken machine could cancel bookings while repair bills come due.",
     "geometry": { "type": "Point", "coordinates": [12.8148, 52.01345] }
   },
   {
     "id": "shared-mobility",
-    "sector": "mobility",
-    "sectorLabel": "Mobility",
+    "category": "logistics",
     "name": "Shared bikes & cars",
     "shape": "Proposed pickup hub",
     "detail": "A mobility cooperative would rent bikes and cars by the hour from a shared hub. If weekday bookings are sparse, rental fees may fall short of maintenance and insurance costs.",
@@ -76,8 +69,7 @@
   },
   {
     "id": "community-greenhouse",
-    "sector": "food",
-    "sectorLabel": "Food & farming",
+    "category": "agriculture",
     "name": "Community greenhouse",
     "shape": "Proposed growing site",
     "detail": "A growers' cooperative would raise salad greens under glass and sell them to local kitchens. A pest outbreak could spoil a harvest after the growing costs have been paid.",
@@ -85,8 +77,7 @@
   },
   {
     "id": "home-renovations",
-    "sector": "renovation",
-    "sectorLabel": "Home renovation",
+    "category": "energy",
     "name": "Home energy renovations",
     "shape": "Proposed service area",
     "detail": "A resident-owned retrofit service would earn fees on insulation installation contracts. Households keep any energy savings. Underestimating labor or materials could turn a fixed-price job into a loss.",
@@ -100,8 +91,7 @@
   },
   {
     "id": "local-farm",
-    "sector": "food",
-    "sectorLabel": "Food & farming",
+    "category": "agriculture",
     "name": "Local produce farm",
     "shape": "Proposed growing area",
     "detail": "A tenant farming cooperative would sell weekly produce boxes and seasonal vegetables at a farm stand. A dry summer could force it to buy in vegetables to fill prepaid boxes.",
@@ -112,5 +102,59 @@
         [12.8250, 52.01475], [12.8254, 52.01355]
       ]]
     }
+  },
+  {
+    "id": "solar-farm",
+    "category": "energy",
+    "name": "Community solar farm",
+    "shape": "Proposed array footprint",
+    "detail": "An energy cooperative would lease a field, install solar panels and sell the electricity. A delayed grid connection would leave it paying rent before electricity sales begin.",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [[
+        [12.80955, 52.0121], [12.81115, 52.01255], [12.81025, 52.0139],
+        [12.80855, 52.0134], [12.80955, 52.0121]
+      ]]
+    }
+  },
+  {
+    "id": "shop-to-let",
+    "category": "retail",
+    "name": "Shopfront to let",
+    "shape": "Proposed shop renovation",
+    "detail": "A village property company would renovate an empty shop and lease it to an independent merchant. If the tenant left, the company would lose its rental income and still have to pay for insurance and upkeep.",
+    "geometry": { "type": "Point", "coordinates": [12.81775, 52.0141] }
+  },
+  {
+    "id": "boat-workshop",
+    "category": "maritime",
+    "name": "Inland boat workshop",
+    "shape": "Proposed boat shed",
+    "detail": "A boatwright would repair small boats brought in by trailer and rent out indoor winter storage. A half-empty shed would still carry a full year's rent and insurance.",
+    "geometry": { "type": "Point", "coordinates": [12.8253, 52.01095] }
+  },
+  {
+    "id": "village-warehouse",
+    "category": "logistics",
+    "name": "Village warehouse",
+    "shape": "Proposed depot site",
+    "detail": "A depot cooperative would rent pallet spaces to local traders and charge for handling deliveries. If a large customer left, empty bays could leave wages and rent uncovered.",
+    "geometry": { "type": "Point", "coordinates": [12.8244, 52.0083] }
+  },
+  {
+    "id": "fee-parking",
+    "category": "parking",
+    "name": "Village day parking",
+    "shape": "Proposed car park",
+    "detail": "A local parking operator would lease a lot and charge drivers by the hour. Nearby free parking could keep paid occupancy too low to cover the lease and resurfacing.",
+    "geometry": { "type": "Point", "coordinates": [12.81595, 52.0159] }
+  },
+  {
+    "id": "events-hall",
+    "category": "social-events",
+    "name": "Community events hall",
+    "shape": "Proposed hall site",
+    "detail": "A resident-owned venue would hire out its hall to clubs, families and performers. A busy summer might still leave too little income to heat and staff the hall through winter.",
+    "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
   }
 ]

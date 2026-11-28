@@ -11,6 +11,7 @@ Use Codex for small, reviewable changes. For example, ask it to add the verified
 
 ## GitHub
 
+- Commit completed changes after running the relevant checks. Keep each commit focused on the requested work.
 - Use descriptive branch, repository, pull request and issue names. Keep the word “Codex” out of those names.
 - Preserve open pull requests, their numbers and discussion. Choose a branch name before opening a pull request. Obtain explicit approval for any action that closes or replaces an existing pull request.
 - Use “Fix before merge” for required changes and “Suggestion” for nonblocking improvements. Explain the concrete impact and a practical change.

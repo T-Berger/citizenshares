@@ -1,0 +1,9 @@
+[
+  { "id": "energy", "label": "Energetic Projects" },
+  { "id": "retail", "label": "Retail" },
+  { "id": "agriculture", "label": "Farm/Agricultural" },
+  { "id": "maritime", "label": "Marine/Maritime" },
+  { "id": "logistics", "label": "Logistics" },
+  { "id": "parking", "label": "Monetized Parking" },
+  { "id": "social-events", "label": "Social/Events" }
+]

@@ -1,23 +1,29 @@
-# Investing in village projects
+# Village Infrastructure Projects
 
-A neighbor opens the village map to see which local businesses are raising capital and who is behind them. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
+The directory groups village infrastructure projects into seven categories. A neighbor can find a project near home, see what it would build and learn how it could earn income. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
 
 The [use-case spec](specs/10-project-use-cases.md) gives each village business a small offer-writing task. The [delivery backlog](specs/README.md) covers the shared investment flow.
 
-| Investment project | What the capital pays for | How the operator earns income | A question for the investor | What residents can track |
+| Directory category | Project and use of capital | Operating income | Downside to test | What residents can track |
 | --- | --- | --- | --- | --- |
-| Rooftop solar company | Panels, inverters and installation | Electricity sales under a supply agreement | How would a delayed grid connection affect cash available for dividends? | Commissioning date and electricity generated against forecast |
-| Village grocery store | Shop fittings, refrigeration and opening stock | Grocery sales | Can the shop cover wages and spoilage in a quiet week? | Opening date and weekly gross margin |
-| Village café and bakery | Ovens, kitchen fittings and seating | Bread, drinks and meal sales | Can winter sales cover staffing and oven costs? | Opening date and average daily sales |
-| Shared workshop | Tools, workbenches and ventilation | Hourly workbench rentals and paid classes | What happens to bookings and class income during a machine repair? | Paid bench hours and classes held |
-| Local heating network | Heat plant, pipes and connections | Connection fees and heat sales | How many homes must connect to cover construction and running costs? | Connections in service and heat delivered |
-| Shared bikes and cars | Vehicles and docking or charging equipment | Hourly bike and car rentals | Would bookings cover maintenance and insurance during quieter months? | Paid rental hours and days each vehicle is available |
-| Community greenhouse | Greenhouse frame, irrigation and growing beds | Sales of salad greens to local kitchens | Could the greenhouse cover winter operating costs after a failed crop? | Saleable harvest and deliveries to kitchens |
-| Home energy renovation company | Installation tools and crew training | Contracts to insulate and retrofit homes | What happens if contracts are delayed while crews are on payroll? | Completed installations and contract margin |
-| Local farm | Growing equipment and produce-box packing facilities | Produce-box sales | How would a poor harvest affect the cost of filling promised boxes? | Boxes delivered and subscriber renewals |
-| Rural broadband operator | Fibre lines, equipment and installation | Subscriber fees | What if too few households subscribe to cover the build cost? | Connected premises and paying subscribers |
+| Energetic Projects | Rooftop solar company installs panels and inverters | Electricity sales under a supply agreement | What if the grid connection is delayed? | Commissioning date and electricity generated against forecast |
+| Energetic Projects | Solar farm builds a ground-mounted array | Electricity sales | How would lower generation affect receipts? | Grid connection and metered output |
+| Energetic Projects | Heating network installs heat plant and pipes | Connection fees and heat sales | How many homes must connect to cover costs? | Connections in service and heat delivered |
+| Energetic Projects | Home renovation company buys tools and trains installers | Home energy retrofit contracts | What if crews are paid while jobs are delayed? | Completed installations and contract margin |
+| Retail | Village grocery fits out a shop and buys opening stock | Grocery sales | Can the shop cover wages and spoilage in a quiet week? | Weekly gross margin |
+| Retail | Village café and bakery buys ovens and fits out its seating area | Bread, drinks and meals | Can winter sales cover staffing and energy? | Average daily sales |
+| Retail | Village property company renovates an empty shop for a local merchant | Shop rent | How long could the company cover upkeep between tenants? | Leased months and rent collected |
+| Farm/Agricultural | Community greenhouse installs covered beds and irrigation | Salad greens sold to local kitchens | Could the operator cover winter costs after a failed crop? | Saleable harvest and deliveries |
+| Farm/Agricultural | Local farm buys equipment for packing produce boxes | Produce-box sales | How would a poor harvest affect promised deliveries? | Boxes delivered and subscriber renewals |
+| Marine/Maritime | Boat workshop equips an inland shed for repairs and winter storage | Repair fees and storage rentals | What if winter storage bookings fall short? | Billed repair hours and occupied storage bays |
+| Logistics | Shared bike and car operator buys vehicles and charging equipment | Hourly rentals | Would bookings cover insurance and repairs in a quiet month? | Paid rental hours and vehicle availability |
+| Logistics | Warehouse operator fits out storage space | Storage fees | Would occupied space cover operating costs? | Occupied storage space and fees collected |
+| Monetized Parking | Paid parking operator resurfaces bays and installs payment equipment | Parking fees | Would paid occupancy cover maintenance? | Paid bay-hours and fee income |
+| Social/Events | Shared workshop equips workbenches and buys tools | Bench rentals and classes | What happens to bookings during a machine repair? | Paid bench hours and classes held |
+| Social/Events | Community broadband operator lays fibre to homes and local venues | Monthly subscriptions that support household and event connectivity | What if too few premises sign up? | Connected homes and venues, and paying subscribers |
+| Social/Events | Events hall operator refits the hall for local gatherings | Venue hire | Would quieter months cover the hall's running costs? | Booked event days and hire income |
 
-## Local map demo
+## Feldheim project directory
 
 The [village map](../README.md#explore-the-village-map) and its filterable list place these fictional projects around Feldheim. Residents can locate a business, follow the heating route or explore a service area. Home renovations appear as a public service area so household addresses stay private. In that example residents would buy equity in the installation company, households keep ownership of their homes, and the energy savings accrue to those households. The company's income comes from its installation contracts. Rooftop solar remains the first end-to-end investment rehearsal.
 
@@ -25,7 +31,7 @@ The [village map](../README.md#explore-the-village-map) and its filterable list 
 
 Use a rooftop solar operating company and one ordinary share class as the design example. A company, country and provider still need to be selected. Each step below is proposed.
 
-1. **Find and compare.** Open the map on investment projects. Give the keyboard-accessible list the same filters for village, sector, instrument and offer stage. Show the issuer, minimum subscription, target and closing date. Let residents search by village without sharing their location.
+1. **Find and compare.** Start in the Village Infrastructure Projects directory. Add village, instrument and offer-stage filters alongside the category filter on the map and in the keyboard-accessible list. Show the issuer, minimum subscription, target and closing date. Let residents search by village without sharing their location.
 2. **Read the offer.** Identify the operator, verify the issuer and signatory, and publish the use of proceeds, milestones, fees and downside scenario. Explain voting, dividend and transfer rights, including how hard it may be to sell. Distinguish forecast electricity income from a dividend the issuer has actually declared. Link the provider’s approved offer documents and risk disclosures.
 3. **Subscribe through the provider.** For the proposed partner model, the authorized provider hosts the regulated offer, handles investor onboarding and applicable protections, and supplies payment instructions. Show a dated commitment, its status and any withdrawal deadline. Track cancelled commitments and failed closings as well as successful ones. Follow the provider’s process for returning funds if the offer fails. [EU launch brief](eu-launch.md) · [Payment design](mollie.md)
 4. **Close and issue.** Reconcile accepted subscriptions and cleared funds against the final allotment. Show capital committed, capital raised at closing and units issued as separate figures. Each investor can see their own allotment and the terms they accepted. Only the authorized registrar records issuance.

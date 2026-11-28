@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Feldheim project map · CitizenShares</title>
+  <title>Village Infrastructure Projects in Feldheim · CitizenShares</title>
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./map.css">
   <script src="./vendor/leaflet.js" defer></script>
   <script src="./map.js" defer></script>
 </head>
 <body>
-  <a href="#sector" class="skip-link">Skip to project list</a>
+  <a href="#category" class="skip-link">Skip to project list</a>
   <header class="masthead">
     <div class="masthead-inner">
       <div class="site-name">
@@ -20,11 +20,11 @@
         </svg>
         CitizenShares
       </div>
-      <span class="region">Brandenburg, Germany</span>
+      <span class="region">Feldheim, Brandenburg, Germany</span>
     </div>
   </header>
   <main>
-    <h1>Project ideas in Feldheim</h1>
+    <h1>Village Infrastructure Projects</h1>
 
     <div class="workspace">
       <section class="map-panel" aria-label="Project map">
@@ -34,15 +34,15 @@
       </section>
       <section class="directory" aria-labelledby="directory-title">
         <div class="section-heading">
-          <h2 id="directory-title">Project directory</h2>
+          <h2 id="directory-title" tabindex="-1">Project directory</h2>
           <span id="count" role="status"></span>
         </div>
-        <label for="sector">Sector</label>
-        <select id="sector" disabled>
-          <option value="all">All sectors</option>
+        <label for="category">Category</label>
+        <select id="category" disabled>
+          <option value="all">All categories</option>
         </select>
         <p id="catalog-status" role="status" hidden></p>
-        <ul id="projects"></ul>
+        <div id="projects"></div>
         <noscript>
           <p>Enable JavaScript for the interactive map or <a href="./projects.json">read the local project catalog</a>.</p>
         </noscript>

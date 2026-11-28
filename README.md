@@ -16,7 +16,7 @@ The [delivery backlog](docs/specs/README.md) breaks this plan into small tasks a
 
 | Stage | What neighbors can do |
 | --- | --- |
-| 1. Discover investments | Browse a map or accessible list of village projects. Compare the issuer, type of investment, capital target, minimum subscription and offer status. |
+| 1. Discover village infrastructure projects | Browse the map or choose a category in the project directory. For a project with an offer, compare the issuer, type of investment, capital target, minimum subscription and offer status. |
 | 2. Assess an offer | Read how the project earns revenue, how capital will be used, which rights the shares carry, what could go wrong, and whether or when an investor can exit. |
 | 3. Subscribe and track ownership | Enter the approved investment provider’s flow to review disclosures and subscribe. Track the commitment, cancellation window where applicable, closing, and the shares actually allotted. |
 | 4. Follow the business | See the agreed milestones, reviewer decisions, operating reports and any distributions declared. Prototype one smart contract for the project agreement and another for authorized changes to the share register. |
@@ -34,11 +34,11 @@ From the repository root, start the local map with [uv](https://docs.astral.sh/u
 uv run --locked citizenshares map
 ```
 
-Open [the local village map](http://127.0.0.1:8000/) to explore ten fictional projects around Feldheim, Germany. The examples cover a community grocery store, a village café and bakery, a shared workshop, a heating network, shared bikes and cars, a community greenhouse, home energy renovations, a local farm, rooftop solar and rural broadband. Filter by sector or select a project to read how the business could earn income and what could put it at risk. [Use-case spec and tasks](docs/specs/10-project-use-cases.md)
+The **Village Infrastructure Projects** directory groups fictional projects around Feldheim, Germany, into seven categories. Choose a category to see its projects on the map. Select a site, route or service area to read how the project could earn income and what could put it at risk. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
 Use `--port 8001` if port 8000 is busy. Press Ctrl+C in the terminal to stop the server.
 
-The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online with attribution to OpenStreetMap contributors. The local demo needs no API key. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 ## Try the donation sandbox
 

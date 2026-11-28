@@ -1,7 +1,8 @@
 const shapeKinds = { Point: "site", LineString: "route", Polygon: "area" };
 let projects = [];
 
-const sector = document.querySelector("#sector");
+const categorySelect = document.querySelector("#category");
+const categorySections = new Map();
 const count = document.querySelector("#count");
 const directory = document.querySelector("#projects");
 const catalogStatus = document.querySelector("#catalog-status");
@@ -21,14 +22,14 @@ function makeNode(tag, className, text) {
   return element;
 }
 
-function createCard(project) {
+function createCard(project, list) {
   const item = makeNode("li", "project", "");
   const button = document.createElement("button");
   button.type = "button";
   const key = makeNode("span", "key key-" + shapeKinds[project.geometry.type], "");
   key.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");
-  label.append(makeNode("span", "project-name", project.name), makeNode("span", "project-type", project.sectorLabel + " · " + project.shape));
+  label.append(makeNode("span", "project-name", project.name), makeNode("span", "project-type", project.shape));
   button.append(key, label);
 
   const detail = makeNode("p", "project-detail", project.detail);
@@ -38,8 +39,30 @@ function createCard(project) {
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => selectProject(selectedId === project.id ? null : project.id));
   item.append(button, detail);
-  directory.append(item);
+  list.append(item);
   cards.set(project.id, { item, button, detail });
+}
+
+function createCategorySection(category) {
+  const section = makeNode("section", "project-group", "");
+  const heading = makeNode("h3", "", category.label);
+  heading.id = "category-" + category.id + "-title";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.dataset.category = category.id;
+  section.append(heading);
+
+  const members = projects.filter(project => project.category === category.id);
+  if (members.length) {
+    const list = document.createElement("ul");
+    list.setAttribute("role", "list");
+    for (const project of members) createCard(project, list);
+    section.append(list);
+  } else {
+    section.append(makeNode("p", "empty-category", "There are no project ideas in this category yet."));
+  }
+  directory.append(section);
+  categorySections.set(category.id, section);
+  categorySelect.add(new Option(category.label, category.id));
 }
 
 function fitVisible() {
@@ -70,13 +93,14 @@ function selectProject(id) {
   }
 }
 
-function showSector() {
+function showCategory() {
   directory.scrollTop = 0;
   group?.clearLayers();
-  const visible = projects.filter(project => sector.value === "all" || project.sector === sector.value);
-  for (const project of projects) {
-    cards.get(project.id).item.hidden = !visible.includes(project);
+  const selected = categorySelect.value;
+  for (const [id, section] of categorySections) {
+    section.hidden = selected !== "all" && id !== selected;
   }
+  const visible = projects.filter(project => selected === "all" || project.category === selected);
   for (const project of visible) {
     if (group) group.addLayer(layers.get(project.id));
   }
@@ -139,20 +163,41 @@ function initialiseMap() {
   resetView.addEventListener("click", () => selectProject(null));
 }
 
+async function readCatalogFile(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error("Catalog request failed");
+  return response.json();
+}
+
+function hasText(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 async function start() {
+  let categories;
   try {
-    const response = await fetch("./projects.json");
-    if (!response.ok) throw new Error("Catalog request failed");
-    const catalog = await response.json();
-    if (!Array.isArray(catalog) || !catalog.every(project =>
-      project && Object.hasOwn(shapeKinds, project.geometry?.type) &&
-      [project.id, project.name, project.sector, project.sectorLabel, project.shape, project.detail]
-        .every(value => typeof value === "string" && value.length > 0)
+    const [catalog, taxonomy] = await Promise.all([
+      readCatalogFile("./projects.json"),
+      readCatalogFile("./categories.json"),
+    ]);
+    if (!Array.isArray(taxonomy) || !taxonomy.every(category =>
+      category && hasText(category.id) && category.id !== "all" && hasText(category.label)
+    )) throw new Error("Invalid category catalog");
+
+    const categoryIds = new Set(taxonomy.map(category => category.id));
+    if (categoryIds.size !== taxonomy.length || !Array.isArray(catalog) || !catalog.every(project =>
+      project && categoryIds.has(project.category) && Object.hasOwn(shapeKinds, project.geometry?.type) &&
+      [project.id, project.name, project.shape, project.detail].every(hasText)
     )) throw new Error("Invalid project catalog");
+    if (new Set(catalog.map(project => project.id)).size !== catalog.length) {
+      throw new Error("Duplicate project ID");
+    }
+    categories = taxonomy;
     projects = catalog;
   } catch {
-    catalogStatus.textContent = "The project catalog could not be loaded. Reload the page to try again.";
+    catalogStatus.textContent = "The project directory could not be loaded. Reload the page to try again.";
     catalogStatus.hidden = false;
+    document.querySelector(".skip-link").href = "#directory-title";
     showStatus("Project locations are unavailable.");
     return;
   }
@@ -160,21 +205,20 @@ async function start() {
   if (projects.length === 0) {
     catalogStatus.textContent = "There are no projects to display.";
     catalogStatus.hidden = false;
+    document.querySelector(".skip-link").href = "#directory-title";
     count.textContent = "0 projects";
     return;
   }
 
-  const sectorNames = new Map(projects.map(project => [project.sector, project.sectorLabel]));
-  for (const [value, label] of sectorNames) sector.add(new Option(label, value));
-  projects.forEach(createCard);
+  categories.forEach(createCategorySection);
   if (window.L) {
     initialiseMap();
   } else {
     showStatus("The map is unavailable. Explore the projects in the directory.");
   }
-  sector.disabled = false;
-  sector.addEventListener("change", showSector);
-  showSector();
+  categorySelect.disabled = false;
+  categorySelect.addEventListener("change", showCategory);
+  showCategory();
 }
 
 start();

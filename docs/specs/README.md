@@ -10,7 +10,7 @@ Start with **OFFER-01**. Add one fictional share-offer record for `mill-roof` us
 
 | Spec | Deliverable | Starting dependency |
 | --- | --- | --- |
-| [01 · Project discovery](01-project-discovery.md) | Discover the same projects through the open-source map and accessible list. | Existing Feldheim demo. Offer filters and summaries also use 02. |
+| [01 · Project discovery](01-project-discovery.md) | Browse Village Infrastructure Projects by category on the open-source map and in the accessible directory. | Existing Feldheim map. Offer filters and summaries also use 02. |
 | [02 · Offer terms](02-offer-terms.md) | Read one fictional solar offer and retrieve the exact terms version. | Existing `mill-roof` project ID. |
 | [03 · Subscriptions and closing](03-subscriptions-and-closing.md) | Follow a simulated commitment through withdrawal, failed close or handoff for allotment. | Offer ID and terms version from 02. |
 | [04 · Share register](04-share-register.md) | Issue, transfer and reconcile fictional shares using a registrar-controlled smart contract. | Share class from 02. Use fixture instructions until the closing handoff in 03 exists. |
@@ -19,7 +19,7 @@ Start with **OFFER-01**. Add one fictional share-offer record for `mill-roof` us
 | [07 · Community participation](07-community-support.md) | Organize a meeting, fill a volunteer request and run an advisory poll. | Project ID from 01. |
 | [08 · Charitable donations](08-charitable-donations.md) | Take a test gift for a named appeal and reconcile its refund separately. | Existing Mollie test CLI. Project-page integration uses 07. |
 | [09 · Pilot rehearsal and launch decision](09-pilot-readiness.md) | Rehearse the investment journey, then document the outstanding decisions for a real offer. | Use 01–06 for the core rehearsal. Add 08 for the optional gift case. Live evidence gathering can start earlier. |
-| [10 · Village business use cases](10-project-use-cases.md) | Give each of eight village businesses a project-specific example of operating performance and downside. | All eight are on the demo map. Their read-only offers can reuse the format from 02. |
+| [10 · Village infrastructure use cases](10-project-use-cases.md) | Show how each mapped project could earn revenue and where it could fall short. | All seven categories are in the directory. Read-only offers can reuse the format from 02. |
 
 ## Build order for the investment pilot
 
