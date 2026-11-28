@@ -25,7 +25,7 @@ For a separate donation campaign, the proposed **Mollie Connect for Platforms** 
 
 ### Testing share payments on the platform
 
-Open the [project selector in test mode](https://citizenshares-production.up.railway.app/offers/compare?mollie_test=1), choose an offer, then select **Test share checkout**. Sign in to CitizenShares and choose a whole number of shares. The server checks the subscription period and calculates the EUR total from the published offer version. The checkout uses the website profile's `MOLLIE_TEST_API_KEY`.
+Select **Buy test shares** on a project with an open share offer. Choose a whole number of shares, sign in if prompted, then confirm the total to open Mollie test checkout. The server checks the subscription period and calculates the EUR total from the published offer version. The checkout uses the website profile's `MOLLIE_TEST_API_KEY`. [Village heat loop project](https://citizenshares-production.up.railway.app/projects/heat-loop)
 
 Choose a status on Mollie’s hosted test screen. When you return to the project, CitizenShares requests the payment from Mollie and verifies its details before displaying its status. Financing, allocation and legal ownership remain separate from this test. [Mollie testing](https://docs.mollie.com/reference/testing)
 

@@ -53,6 +53,8 @@
 }
 #purpose { max-width: 50ch; color: #e7f0e9; font-size: clamp(1.02rem, 1.45vw, 1.18rem); line-height: 1.55; }
 .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.65rem; }
+#project-share-price { flex-basis: 100%; color: #e7f0e9; line-height: 1.5; }
+#project-share-price strong { color: white; font-size: 1.2rem; }
 .project-actions a, .project-actions button {
   display: inline-flex;
   align-items: center;
@@ -68,7 +70,7 @@
   font-weight: 650;
   text-decoration: none;
 }
-.project-actions > .primary-action { border-color: var(--lime, #e9f27a); background: var(--lime, #e9f27a); color: var(--pine); }
+.project-actions > .primary-action:first-of-type { border-color: var(--lime, #e9f27a); background: var(--lime, #e9f27a); color: var(--pine); }
 .project-actions a:hover, .project-actions button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .project-actions :focus-visible { outline-color: white; }
 #save-status:not(:empty) { margin-top: 0.8rem; color: #e7f0e9; font-size: 0.9rem; }

@@ -20,7 +20,7 @@ from citizienshares.accounts import account_database, account_database_path, han
 from citizienshares.charity_web import handle_charity
 from citizienshares.donations import handle_test_checkout
 from citizienshares.guide import handle_guide
-from citizienshares.mollie_share_page import share_checkout_page
+from citizienshares.mollie_share_page import project_page, share_checkout_page
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
@@ -156,8 +156,10 @@ def create_app(
             project = repository.project_detail(project_id)
             if project is not None:
                 if detail[1] is None:
-                    return page_response(
+                    return project_page(
                         public_files["/project.html"],
+                        project,
+                        repository,
                         organizer_enabled=organizer_enabled,
                         portfolio=portfolios.get(project_id, ""),
                     )

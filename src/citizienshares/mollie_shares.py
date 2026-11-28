@@ -3,7 +3,9 @@
 import os
 import re
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import partial
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -56,6 +58,23 @@ def offer_is_open(offer: Record, now: int | None = None) -> bool:
     published: str = offer["published_on"]
     closes: str = offer["closes_on"]
     return offer["currency"] == "EUR" and published <= today <= closes
+
+
+def checkout_unavailable(
+    project: Record | None,
+    offer: Record | None,
+    is_closed: Callable[[str, int], bool],
+    now: int | None = None,
+) -> tuple[str, int] | None:
+    if project is None or project.get("source") == "public_reference" or offer is None:
+        return "This project has no published offer eligible for a test share payment.", 404
+    if not offer_is_open(offer, now):
+        return "This offer is outside its subscription period.", 409
+    if not test_checkout_configured():
+        return "Hosted test checkout is unavailable. The server needs a Mollie test API key.", 503
+    if is_closed(project["id"], offer["version"]):
+        return "This practice offer has already closed.", 409
+    return None
 
 
 def _return_origin(request: Request) -> str | None:
@@ -122,12 +141,13 @@ def _reserve(
         return row, None
     project = repository.project_detail(project_id)
     offer = repository.offer(project_id)
-    if project is None or project.get("source") == "public_reference" or offer is None:
-        return None, ({"error": "This project has no published share offer."}, 404)
+    issue = checkout_unavailable(project, offer, partial(practice_closing.is_closed, db), now)
+    if issue:
+        reason, status = issue
+        return None, ({"error": reason}, status)
+    assert offer is not None
     if offer["version"] != version or offer["offer_id"] != offer_id:
         return None, ({"error": "The offer has changed. Review the current terms."}, 409)
-    if not offer_is_open(offer, now) or practice_closing.is_closed(db, project_id, version):
-        return None, ({"error": "This offer is closed for test checkout."}, 409)
     minimum, maximum = share_quantity_range(offer)
     if not minimum <= units <= maximum:
         return None, (

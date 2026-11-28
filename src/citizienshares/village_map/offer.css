@@ -120,3 +120,29 @@
   .document-sheet .facts div, .document-sheet li { break-inside: avoid; }
   .document-sheet .offer-kind { padding: 0; background: transparent; }
 }
+
+#test-share .test-share-order {
+  display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .9rem 1.25rem;
+}
+#test-share .test-share-stepper {
+  display: inline-flex; align-items: stretch; margin: .4rem 0; overflow: hidden;
+  border: 1px solid #748c7b; border-radius: .55rem; color: var(--pine); background: white;
+}
+#test-share .test-share-stepper button {
+  min-width: 2.8rem; min-height: 2.8rem; padding: .2rem; border: 0;
+  background: #eff4e9; color: var(--pine); font: inherit; font-size: 1.35rem; font-weight: 650;
+}
+#test-share .test-share-stepper input {
+  appearance: textfield; width: 4.3rem; margin: 0; border: 0; border-radius: 0;
+  text-align: center; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+#test-share .test-share-stepper input::-webkit-inner-spin-button { appearance: none; }
+#test-share .test-share-stepper :focus-visible { outline-offset: -3px; }
+#test-share-actions button:disabled, #test-share .test-share-stepper button:disabled {
+  opacity: .5; cursor: default;
+}
+#test-share-register { background: transparent; color: var(--pine); text-decoration: underline; }
+#test-share-range, #test-share-notice { color: var(--muted); font-size: .9rem; }
+#test-share-error { color: var(--route); font-size: .9rem; }
+#test-share .test-share-total { min-width: 9rem; }
+#test-share-notice:not(:empty) { margin-top: .8rem; }

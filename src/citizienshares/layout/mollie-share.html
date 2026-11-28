@@ -32,14 +32,26 @@
         <div><dt>Price per share</dt><dd id="test-share-price"></dd></div>
       </dl>
       <form id="test-share-form" class="provider-form" method="post" $form_hidden>
-        <label for="test-share-units">Number of test shares</label>
-        <input id="test-share-units" type="number" min="$minimum" max="$maximum" value="$minimum" step="1" required aria-describedby="test-share-range">
-        <p id="test-share-range">Choose $minimum to $maximum shares.</p>
-        <div class="estimate-total">
-          <span id="test-share-total-label">Test payment total</span>
-          <output id="provider-cost" for="test-share-units" aria-labelledby="test-share-total-label" aria-live="polite"></output>
+        <div class="test-share-order">
+          <div>
+            <label for="test-share-units">Number of test shares</label>
+            <div class="test-share-stepper">
+              <button type="button" id="test-share-less" aria-label="Remove one share" disabled>−</button>
+              <input id="test-share-units" type="number" inputmode="numeric" min="$minimum" max="$maximum" value="$minimum" step="1" required aria-describedby="test-share-range test-share-error">
+              <button type="button" id="test-share-more" aria-label="Add one share" disabled>+</button>
+            </div>
+            <p id="test-share-range">Choose $minimum to $maximum shares.</p>
+            <p id="test-share-error" aria-live="polite"></p>
+          </div>
+          <div class="test-share-total">
+            <span id="test-share-total-label">Test payment total</span>
+            <output id="provider-cost" for="test-share-units" aria-labelledby="test-share-total-label" aria-live="polite"></output>
+          </div>
         </div>
-        <div class="document-actions"><button type="submit" id="test-share-submit" disabled>Continue to Mollie test checkout</button></div>
+        <div class="document-actions" id="test-share-actions">
+          <button type="submit" id="test-share-submit" disabled>Checking account…</button>
+          <button type="submit" id="test-share-register" hidden>Create an account</button>
+        </div>
       </form>
       <section id="test-share-result" aria-labelledby="test-share-result-title" hidden>
         <h2 id="test-share-result-title">Test payment status</h2>

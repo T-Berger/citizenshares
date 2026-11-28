@@ -117,7 +117,7 @@ To try investing, open a share offer, choose the number of shares and select **S
 
 ## Try the donation sandbox
 
-To test buying shares on Mollie, select a project and choose **Test share checkout**. CitizenShares uses the quantity and published offer price, and displays the status returned by Mollie. These test payments create no shareholdings. [Choose a project for a Mollie test purchase](https://citizenshares-production.up.railway.app/offers/compare?mollie_test=1)
+Open a project with an open share offer and select **Buy test shares**. Choose the quantity, sign in if needed, then continue to Mollie. CitizenShares shows the test payment status when you return. [Try Village heat loop](https://citizenshares-production.up.railway.app/projects/heat-loop)
 
 The Mill roof solar project links to the fictional Feldheim energy assistance fund. Try the local checkout and reopen the receipt after a simulated refund. [Appeal and charity statement](docs/specs/08-charitable-donations.md)
 

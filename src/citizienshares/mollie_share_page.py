@@ -1,16 +1,63 @@
 """Explicit test checkout and payment-status views for a single project."""
 
 import re
+import sqlite3
 from html import escape
+from pathlib import Path
 from string import Template
+from urllib.parse import quote, urlencode
 
 from werkzeug.exceptions import NotFound
 from werkzeug.wrappers import Request, Response
 
 from . import mollie_shares, practice_closing
-from .accounts import account_database
-from .offer_repository import OfferRepository, share_quantity_range
+from .accounts import account_database, account_database_path
+from .offer_repository import OfferRepository, Record, share_quantity_range
 from .responses import LAYOUT, page_response
+
+
+def _closing_record_exists(project_id: str, version: int) -> bool:
+    # Browsing a public project should not create a resident account database.
+    if not account_database_path().is_file():
+        return False
+    with account_database() as db:
+        return practice_closing.is_closed(db, project_id, version)
+
+
+def _unavailable_reason(project: Record, offer: Record | None) -> str:
+    try:
+        issue = mollie_shares.checkout_unavailable(project, offer, _closing_record_exists)
+    except (sqlite3.Error, OSError):
+        return "The test checkout is temporarily unavailable."
+    return issue[0] if issue else ""
+
+
+def project_page(
+    file: Path,
+    project: Record,
+    repository: OfferRepository,
+    *,
+    organizer_enabled: bool,
+    portfolio: str,
+) -> Response:
+    action = ""
+    if "offer_version" in project:
+        offer = repository.offer(project["id"])
+        if offer is not None and not _unavailable_reason(project, offer):
+            minimum, _ = share_quantity_range(offer)
+            euros, cents = divmod(offer["unit_price_minor"], 100)
+            query = urlencode({"mollie_test": 1, "version": offer["version"]})
+            href = f"/projects/{quote(project['id'], safe='')}/offer?{query}"
+            template = (LAYOUT / "project-share-checkout.html").read_text(encoding="utf-8")
+            action = Template(template).substitute(
+                href=escape(href),
+                unit_price=f"€{euros:,}.{cents:02d}",
+                minimum_label=f" · Minimum {minimum:,} shares" if minimum > 1 else "",
+            )
+    page = page_response(file, organizer_enabled=organizer_enabled, portfolio=portfolio)
+    page.set_data(page.get_data(as_text=True).replace("<!-- project-share-checkout -->", action))
+    page.cache_control.no_store = True
+    return page
 
 
 def share_checkout_page(request: Request, repository: OfferRepository, project_id: str) -> Response:
@@ -25,19 +72,17 @@ def share_checkout_page(request: Request, repository: OfferRepository, project_i
     if returning:
         if not re.fullmatch(r"MS-[0-9a-f]{32}", reference):
             reason = "This test payment reference is invalid."
-    elif not offer or project.get("source") == "public_reference":
-        reason = "This project has no published offer eligible for a test share payment."
-    elif request.args.getlist("version") not in ([], [str(offer["version"])]):
-        reason = "The selected terms have changed. Review the current offer before starting a test."
-    elif not mollie_shares.offer_is_open(offer):
-        reason = "This offer is outside its subscription period."
-    elif not mollie_shares.test_checkout_configured():
-        reason = "Hosted test checkout is unavailable. The server needs a Mollie test API key."
     else:
-        with account_database() as db:
-            available = not practice_closing.is_closed(db, project_id, offer["version"])
-        if not available:
-            reason = "This practice offer has already closed."
+        reason = _unavailable_reason(project, offer)
+        if (
+            not reason
+            and offer
+            and request.args.getlist("version") not in ([], [str(offer["version"])])
+        ):
+            reason = (
+                "The selected terms have changed. Review the current offer before starting a test."
+            )
+        available = not reason
 
     minimum, maximum = share_quantity_range(offer) if offer else (1, 0)
     terms = offer or {}

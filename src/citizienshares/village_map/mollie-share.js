@@ -9,7 +9,7 @@ const statuses = {
   canceled: "Canceled", expired: "Expired", failed: "Failed",
 };
 let reference = view.reference;
-let username = "";
+let username;
 let busy = false;
 let paymentUrl;
 let shownResult = false;
@@ -18,30 +18,44 @@ function notify(text) {
   el("notice").textContent = text;
 }
 
-function setLogin() {
+function accountUrl(register = false) {
   const query = new URLSearchParams({ next: "mollie-share", project_id: view.project });
   if (reference) query.set("mollie_share", reference);
   else {
     query.set("version", view.version);
-    if (units.validity.valid) query.set("units", units.value);
+    query.set("units", String(units.valueAsNumber));
   }
-  el("login").href = "/account?" + query;
+  if (register) query.set("mode", "register");
+  return "/account?" + query;
 }
 
 function updateTotal() {
   const quantity = units.valueAsNumber;
   const valid = units.validity.valid && Number.isSafeInteger(quantity);
-  document.getElementById("provider-cost").value = valid
-    ? formatEuros(BigInt(quantity) * BigInt(view.price)) : "—";
-  el("submit").disabled = busy || !username || !valid;
-  setLogin();
+  const amount = valid ? formatEuros(BigInt(quantity) * BigInt(view.price)) : "—";
+  document.getElementById("provider-cost").value = amount;
+  units.setAttribute("aria-invalid", String(!valid));
+  el("error").textContent = valid ? "" : "Enter a whole number from " + units.min + " to " + units.max + ".";
+  el("less").disabled = busy || (valid && quantity <= Number(units.min));
+  el("more").disabled = busy || (valid && quantity >= Number(units.max));
+  el("submit").disabled = busy || username === undefined || !valid;
+  el("register").disabled = !valid || busy;
+  if (username === undefined) return;
+  el("submit").textContent = username
+    ? (valid ? "Continue to Mollie test checkout · " + amount : "Continue to Mollie test checkout")
+    : "Sign in to continue";
 }
 
 function showSignIn() {
-  username = "";
+  username = null;
   el("result").hidden = el("refresh").hidden = el("resume").hidden = true;
-  el("login").hidden = false;
-  updateTotal();
+  if (reference) {
+    el("login").href = accountUrl();
+    el("login").hidden = false;
+  } else {
+    el("register").hidden = false;
+    updateTotal();
+  }
 }
 
 function safeUrl(value) {
@@ -68,7 +82,7 @@ function showFailure(error) {
   el("resume").hidden = true;
   if (error.status === 401) {
     showSignIn();
-    notify("Sign in to check this test payment.");
+    notify(reference ? "Sign in to check this test payment." : "Sign in again to continue with this quantity.");
   } else {
     // A refresh can fail after a previously verified response. Only display current verification.
     if (reference) el("result").hidden = true;
@@ -158,7 +172,11 @@ function clearRejectedAttempt(scope, key) {
 
 el("form").addEventListener("submit", async event => {
   event.preventDefault();
-  if (busy || !username || !el("form").reportValidity()) return;
+  if (busy || username === undefined || !el("form").reportValidity()) return;
+  if (!username) {
+    location.assign(accountUrl(event.submitter === el("register")));
+    return;
+  }
   const quantity = units.valueAsNumber;
   const scope = "citizenshares.mollie.share." + JSON.stringify([username, view.project, view.offer, view.version, quantity]);
   busy = true;
@@ -193,6 +211,15 @@ el("form").addEventListener("submit", async event => {
 
 el("refresh").addEventListener("click", refresh);
 units.addEventListener("input", updateTotal);
+for (const [name, change] of [["less", -1], ["more", 1]]) {
+  el(name).addEventListener("click", () => {
+    const current = units.valueAsNumber;
+    const next = change > 0 ? Math.floor(current) + 1 : Math.ceil(current) - 1;
+    units.value = Number.isFinite(next)
+      ? String(Math.max(Number(units.min), Math.min(Number(units.max), next))) : units.min;
+    updateTotal();
+  });
+}
 if (!el("terms").hidden) el("price").textContent = formatEuros(view.price);
 if (reference) {
   refresh();
@@ -205,7 +232,7 @@ if (reference) {
     const { user } = await jsonRequest("/api/v1/account");
     if (user?.username) {
       username = user.username;
-      notify("Starting checkout as " + username + ".");
+      notify("Signed in as " + username + ".");
       updateTotal();
     } else {
       showSignIn();
