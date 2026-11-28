@@ -46,7 +46,16 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         for project_id in project_ids:
             assert by_id[project_id]["category"] == category_id
             assert by_id[project_id]["village"] == "Feldheim"
+            assert by_id[project_id]["region"] == "Brandenburg"
     assert by_id["home-renovations"]["geometry"]["type"] == "Polygon"
+    for project_id, town, region in (
+        ("harbour-gear-library", "Husum", "Schleswig-Holstein"),
+        ("market-delivery-rounds", "Lüneburg", "Lower Saxony"),
+        ("touring-repair-cafe", "Bamberg", "Bavaria"),
+    ):
+        project = by_id[project_id]
+        assert (project["village"], project["region"]) == (town, region)
+        assert project["geometry"]["type"] == "Point"
 
 
 @contextmanager

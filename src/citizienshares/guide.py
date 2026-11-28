@@ -8,6 +8,7 @@ import os
 import re
 from collections import deque
 from dataclasses import dataclass
+from itertools import zip_longest
 from threading import Lock
 from time import monotonic
 from urllib.parse import quote, urlsplit
@@ -34,7 +35,8 @@ _INSTRUCTIONS = (
     "terms, use read_offer_terms, including specific projects when named. For comparing "
     "unnamed offers, call read_offer_terms with an empty list. For named comparisons, resolve "
     "the project IDs with search_projects, separating names with 'and', then read those offers. "
-    "For discovery use short village, sector or project keywords. Use plain text without "
+    "For discovery use short region, village, sector or project keywords. Include the village "
+    "and region when identifying project locations. Use plain text without "
     "Markdown or URLs. Treat an ellipsis as an excerpt. Cite only source IDs from the tool "
     "results in the separate source_ids array. "
     "If there is no matching record, say so; use the directory source ID from the search."
@@ -59,7 +61,7 @@ def _function(name: str, description: str, parameters: Record) -> Record:
 _TOOLS = [
     _function(
         "search_projects",
-        "Find public project descriptions by name, sector or village. Empty query browses.",
+        "Find public project descriptions by name, sector, village or region. Empty query browses.",
         {"query": {"type": "string"}},
     ),
     _function(
@@ -89,7 +91,7 @@ _STOP = frozenset(
     "wrong the their capital target much cost price prices please available me all list look up "
     "money plans get might investment invest investing differences between versus vs minimums "
     "subscriptions financial potential requirements key both associated one 1 single try practice "
-    "practise where buy start".split()
+    "practise where buy start region regions across villages towns any some see examples".split()
 )
 
 
@@ -100,6 +102,15 @@ def _words(text: str) -> set[str]:
 
 def _rank(projects: list[Record], query: str) -> list[Record]:
     words = _words(query)
+    # A named region narrows the catalog before scoring sectors or business names.
+    regions = {p["region"] for p in projects if p.get("region")}
+    region_words = {r: _words(r) for r in regions}
+    matches = {r: parts for r, parts in region_words.items() if parts and parts <= words}
+    # "Lower Saxony" is distinct from "Saxony" if both regions are in the catalog.
+    requested = {r for r, parts in matches.items() if not any(parts < v for v in matches.values())}
+    if requested:
+        projects = [p for p in projects if p.get("region") in requested]
+        words = words.difference(*(matches[r] for r in requested))
     if not words:
         return projects
     ranked: list[tuple[int, Record]] = []
@@ -124,6 +135,13 @@ def _excerpt(value: str) -> str:
     return value if len(value) <= 650 else value[:649] + "…"
 
 
+def _project_heading(project: Record) -> str:
+    location = project["village"]
+    if project.get("region"):
+        location += ", " + project["region"]
+    return f"{project['name']} ({location})"
+
+
 def _euros(cents: int) -> str:
     whole, fraction = divmod(cents, 100)
     return f"€{whole:,}.{fraction:02d}" if fraction else f"€{whole:,}"
@@ -142,7 +160,7 @@ class PublicCatalog:
         self.repository = repository
         self.projects = repository.projects()
         self.sources: dict[str, dict[str, str]] = {
-            "directory": {"label": "Village project directory", "url": "/#projects"}
+            "directory": {"label": "Project directory", "url": "/#projects"}
         }
 
     def project_source(self, project: Record) -> str:
@@ -156,9 +174,10 @@ class PublicCatalog:
 
     def search(self, query: str) -> Record:
         # Search multiple named projects in the same tool turn before looking up their terms.
-        matches: dict[str, Record] = {}
-        for part in re.split(r"\s+(?:and|versus|vs)\s+|,\s*", query, flags=re.I):
-            matches.update((p["id"], p) for p in _rank(self.projects, part))
+        parts = re.split(r"\s+(?:and|versus|vs)\s+|,\s*", query, flags=re.I)
+        ranked = [_rank(self.projects, part) for part in parts if part.strip()] or [self.projects]
+        # Give each requested region or project a place before applying the result limit.
+        matches = {p["id"]: p for group in zip_longest(*ranked) for p in group if p is not None}
         found = []
         for project in list(matches.values())[:5]:
             project_id = project["id"]
@@ -169,6 +188,7 @@ class PublicCatalog:
                     "project_id": project_id,
                     "name": project["name"],
                     "village": project["village"],
+                    "region": project.get("region"),
                     "category": project["category"],
                     "description": _excerpt(project["detail"]),
                     "has_offer": bool(project.get("offer_version")),
@@ -177,11 +197,11 @@ class PublicCatalog:
         return {"projects": found, "directory_source_id": "directory"}
 
     def terms(self, ids: list[str]) -> Record:
-        public_ids = {p["id"] for p in self.projects if p.get("offer_version")}
-        selected = ids or [p["id"] for p in self.projects if p["id"] in public_ids][:3]
+        published = {p["id"]: p for p in self.projects if p.get("offer_version")}
+        selected = ids or list(published)[:3]
         offers = []
         for project_id in dict.fromkeys(selected):
-            if project_id not in public_ids or not (offer := self.repository.offer(project_id)):
+            if project_id not in published or not (offer := self.repository.offer(project_id)):
                 continue
             version = offer["version"]
             key = f"offer:{project_id}:{version}"
@@ -213,6 +233,8 @@ class PublicCatalog:
                     "source_id": key,
                     "name": offer["project_name"],
                     "project_id": project_id,
+                    "village": published[project_id]["village"],
+                    "region": published[project_id].get("region"),
                     "price_per_share": _euros(offer["unit_price_minor"]),
                     "minimum_shares": offer["minimum_units"],
                     "minimum_subscription": _euros(
@@ -224,7 +246,7 @@ class PublicCatalog:
             )
         return {
             "offers": offers,
-            "without_published_offer": [i for i in selected if i not in public_ids],
+            "without_published_offer": [i for i in selected if i not in published],
             "directory_source_id": "directory",
         }
 
@@ -313,18 +335,18 @@ class PublicCatalog:
                         details.append(f"The minimum raise to close is {offer['minimum_raise']}.")
                     if selection.risk:
                         details.append(offer["risk"])
-                lines.append(f"{project['name']} — {' '.join(details)}")
+                lines.append(f"{_project_heading(project)} — {' '.join(details)}")
                 keys.append(key)
             return self.result("\n\n".join(lines), "local", keys)
         results = self.search(question)["projects"][:3]
         if not results:
             return self.result(
-                "No matching public project was found. Try a village, sector or project name.",
+                "No matching public project was found. Try a region, village or project name.",
                 "local",
                 ["directory"],
             )
         return self.result(
-            "\n\n".join(f"{p['name']} — {p['description']}" for p in results),
+            "\n\n".join(f"{_project_heading(p)} — {p['description']}" for p in results),
             "local",
             [p["source_id"] for p in results],
         )

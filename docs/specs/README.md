@@ -10,7 +10,7 @@ Start with **SUB-03**. Residents can confirm a fictional subscription and reopen
 
 | Spec | Deliverable | Starting dependency |
 | --- | --- | --- |
-| [01 · Project discovery](01-project-discovery.md) | Browse Village Infrastructure Projects by category on the open-source map and in the accessible directory. | Existing Feldheim map. Offer filters and summaries also use 02. |
+| [01 · Project discovery](01-project-discovery.md) | Browse community projects by region and category on the open-source map and in the accessible directory. | Regional project catalog. Offer filters and summaries also use 02. |
 | [02 · Offer terms](02-offer-terms.md) | Read one fictional solar offer and retrieve the exact terms version. | Existing `mill-roof` project ID. |
 | [03 · Subscriptions and closing](03-subscriptions-and-closing.md) | Follow a simulated commitment through withdrawal, failed close or handoff for allotment. | Offer ID and terms version from 02. |
 | [04 · Share register](04-share-register.md) | Issue, transfer and reconcile fictional shares using a registrar-controlled smart contract. | Share class from 02. Use fixture instructions until the closing handoff in 03 exists. |

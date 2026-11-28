@@ -2,13 +2,13 @@ const $ = id => document.getElementById(id);
 const form = $("project-form");
 const namesByStep = [
   ["name", "category", "purpose"],
-  ["village", "latitude", "longitude"],
+  ["village", "region", "latitude", "longitude"],
   ["operations", "benefit", "risk", "participation", "metric", "milestone1", "milestone2", "milestone3"],
 ];
 const fields = namesByStep.flat();
 const steps = Array.from(form.querySelectorAll(".step"));
 const limits = {
-  name: [3, 100], purpose: [10, 500], village: [2, 80], operations: [10, 700],
+  name: [3, 100], purpose: [10, 500], village: [2, 80], region: [0, 80], operations: [10, 700],
   benefit: [10, 700], risk: [0, 700], participation: [0, 700], metric: [0, 700],
   milestone1: [0, 180], milestone2: [0, 180], milestone3: [0, 180],
 };
@@ -111,7 +111,8 @@ function openMap() {
     placeMarker(true);
     return;
   }
-  map = L.map("site-map", { scrollWheelZoom: false, minZoom: 2, maxZoom: 19 }).setView([52.012, 12.821], 14);
+  map = L.map("site-map", { scrollWheelZoom: false, minZoom: 2, maxZoom: 19 });
+  map.fitBounds([[47.27, 5.87], [55.06, 15.04]]);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
@@ -185,6 +186,8 @@ function checkStep(index) {
 function payload() {
   const data = Object.fromEntries(fields.map(name => [name, input(name).value.trim().normalize("NFC")]));
   const { milestone1, milestone2, milestone3, ...project } = data;
+  // Match a pending older draft's fingerprint when the optional region is blank.
+  if (!project.region) delete project.region;
   return {
     ...project,
     latitude: coordinate("latitude"),
@@ -197,10 +200,10 @@ function renderReview() {
   const p = payload();
   const target = $("review-fields");
   target.replaceChildren();
-  say("public-disclosure", "Publishing adds this proposal, its map point and the details below to the public village directory under your username, " + username + ".");
+  say("public-disclosure", "Publishing adds this proposal, its map point and the details below to the public project directory under your username, " + username + ".");
   const groups = [
     ["Basics", [["Project name", p.name], ["Category", categories.get(p.category)], ["Purpose", p.purpose]]],
-    ["Location", [["Village or town", p.village], ["Latitude", String(p.latitude)], ["Longitude", String(p.longitude)]]],
+    ["Location", [["Village or town", p.village], ["Region or state", p.region || ""], ["Latitude", String(p.latitude)], ["Longitude", String(p.longitude)]]],
     ["Plan", [["Operations", p.operations], ["Community benefit", p.benefit], ["Main risk", p.risk],
       ["Resident participation", p.participation], ["Progress measure", p.metric], ["Milestones", p.milestones]]],
   ];
@@ -371,7 +374,7 @@ async function publish() {
     const path = "/projects/" + encodeURIComponent(result.id);
     if (!result.id || typeof result.name !== "string" || result.project_url !== path) throw new Error();
     $("public-project").href = path;
-    say("result-name", result.name + " is now listed on the village map.");
+    say("result-name", result.name + " is now listed on the project map.");
     try {
       localStorage.removeItem(storageKey);
       say("page-status", "");
@@ -436,6 +439,9 @@ $("confirm-discard").addEventListener("click", () => {
   submission = null;
   editingReview = false;
   form.reset();
+  map?.remove();
+  map = null;
+  marker = null;
   $("optional-plan").open = false;
   fields.forEach(clearError);
   $("discard-confirm").hidden = true;

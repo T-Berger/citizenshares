@@ -2,7 +2,7 @@
 
 <img src="brand/mark.svg" alt="Two village roofs sharing a doorway" width="72" height="72">
 
-Imagine neighbors putting solar panels on the village hall. Who would own the panels, what would electricity sales pay for, and who would have a vote? CitizenShares is a proposed investment platform where neighbors could find a local business on a map, read its plans and risks, and decide whether to buy shares. After the shares are issued, shareholders could follow the accounts and see what their investment helped build.
+Imagine neighbors putting solar panels on the village hall. Who would own the panels, what would electricity sales pay for, and who would have a vote? CitizenShares is a proposed investment platform where people could find a community business in their own region or elsewhere, read its plans and risks, and decide whether to buy shares. After the shares are issued, shareholders could follow the accounts and see what their investment helped build.
 
 There’s also a place for **community supporters**. A neighbor might help at a village meeting or donate to a local association that helps households with energy bills. Each charitable appeal has its own recipient and goal. Gifts and volunteer work confer no shares.
 
@@ -23,7 +23,7 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 ## Three-minute hackathon demo
 
-1. Search for **Feldheim**, choose **Map**, then pan or zoom and select **Search this area**. Open a project on the map or switch to **List** to see the same results. Choose **Clear map area**, then **Up to €20** to find the village grocery’s one-share offer.
+1. Choose **Bavaria** under **Region** to see the touring repair café in Bamberg. Switch to **Brandenburg** and choose **Map**. Pan or zoom and select **Search this area**, then switch to **List** to see the same projects. Choose **Clear map area** and **Up to €20** to find the village grocery’s one-share offer.
 2. Open **Ask the project guide** and select **Compare Mill roof solar and Village grocery**. The current minimums are one €25 solar share and one €20 grocery share. Follow a source below the answer to read the dated terms. With OpenAI enabled, the guide can choose catalog tools to answer questions. Without a key, the same examples work from the local catalog. [Project guide](http://127.0.0.1:8000/guide)
 3. On the solar offer, open **Risk disclosure** and see what roof repairs could do to income. Return to the offer and choose **Buy one practice share · €25.00**. Sign in, check the one-share total and choose **Confirm practice investment**. Open **My account → Practice receipts** to find the reference and the terms you accepted. The simulator uses fictional euros and creates no financial commitment. [Solar offer](http://127.0.0.1:8000/projects/mill-roof/offer)
 
@@ -31,7 +31,7 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
 2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The app initializes its SQLite catalog with the packaged projects and offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
-3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. The project directory opens at `/`, the village map at `/#map` and the fictional solar offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
+3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. The project directory opens at `/`, the project map at `/#map` and the fictional solar offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
 
 To retain resident accounts and published projects across Railway deployments, attach a volume to the service. The app uses its mount path automatically. [Railway volumes](https://docs.railway.com/volumes)
 
@@ -53,25 +53,25 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive village map, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Signed-in residents can confirm a simulated subscription and revisit its private receipt. Withdrawals, live subscriptions, volunteer bookings and smart contracts are planned.
+**Available today.** Browse the interactive project map by region, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Signed-in residents can confirm a simulated subscription and revisit its private receipt. Withdrawals, live subscriptions, volunteer bookings and smart contracts are planned.
 
-## Explore the village map
+## Explore the project map
 
 [Open the live project map](https://citizenshares-production.up.railway.app/#map).
 
-The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village or project name to filter both the map and list. **Clear search** removes the search and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The directory includes 19 fictional projects across four German states, alongside proposals published by residents. Explore solar and grocery projects in Feldheim, a harbour gear library in Husum, market delivery rounds in Lüneburg or a touring repair café in Bamberg. Choose a region to filter the map and list together, then narrow the results by category or project name. [Open the local project map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
-Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by village or project name filters the directory and refits the map to matching projects without opening a popup.
+Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map. Searching by town, region or project name filters the directory and refits the map to matching projects without opening a popup.
 
 To browse by location, choose **Map**, pan or zoom, then select **Search this area**. The area works alongside the project type, offer stage and budget filters. Use **Clear map area** to return to all locations matching those filters.
 
 ## Explore a proposal and save it
 
-Open **View project details** from any directory entry or map pin. Each of the 16 profiles describes the business, its proposed site or service area, the local benefit, its main risk, three milestones and how residents could help. For example, the greenhouse profile explains what local kitchens could buy and what the growers would need to check before planting. [Community greenhouse](http://127.0.0.1:8000/projects/community-greenhouse)
+Open **View project details** from any directory entry or map pin. Each example profile describes the business, its proposed site or service area, the local benefit, its main risk, three milestones and how residents could help. For example, the greenhouse profile explains what local kitchens could buy and what the growers would need to check before planting. [Community greenhouse](http://127.0.0.1:8000/projects/community-greenhouse)
 
 Choose **Sign in to save project** and create an account with a username and password. You return to the project with it already saved. Open **My account** to revisit or remove saved projects, change your password or sign out. Project pages can also be read without signing in. [My account](http://127.0.0.1:8000/account) · [Account storage and settings](docs/running-locally.md#resident-accounts)
 
@@ -79,7 +79,7 @@ Choose **Sign in to save project** and create an account with a username and pas
 
 Everyone can read **Village ideas**. Create your own resident login to post a title and description. Each post shows the username you chose, and you can remove your own posts. [Create an account](http://127.0.0.1:8000/account?mode=register) · [Village ideas](http://127.0.0.1:8000/ideas)
 
-Choose **Add a project** to propose something for your village, or **Develop into a project** on one of your own ideas. Pick a category, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
+Choose **Add a project** to propose something for your community, or **Develop into a project** on one of your own ideas. Pick a category, enter the town and optional region, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
 To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and a simulated withdrawal deadline four days after confirmation. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 

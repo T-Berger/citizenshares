@@ -2,6 +2,7 @@
   {
     "id": "mill-roof",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "energy",
     "offer_version": 2,
     "name": "Mill roof solar",
@@ -12,6 +13,7 @@
   {
     "id": "heat-loop",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "energy",
     "name": "Village heat loop",
     "shape": "Proposed pipe route",
@@ -27,6 +29,7 @@
   {
     "id": "fieldlink",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "social-events",
     "name": "Fieldlink broadband",
     "shape": "Proposed service area",
@@ -42,6 +45,7 @@
   {
     "id": "village-grocery",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "retail",
     "offer_version": 2,
     "name": "Village grocery",
@@ -52,6 +56,7 @@
   {
     "id": "cafe-bakery",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "retail",
     "name": "Village café & bakery",
     "shape": "Proposed café site",
@@ -61,6 +66,7 @@
   {
     "id": "shared-workshop",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "social-events",
     "name": "Shared village workshop",
     "shape": "Proposed workshop site",
@@ -70,6 +76,7 @@
   {
     "id": "shared-mobility",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "logistics",
     "name": "Shared bikes & cars",
     "shape": "Proposed pickup hub",
@@ -79,6 +86,7 @@
   {
     "id": "community-greenhouse",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "agriculture",
     "name": "Community greenhouse",
     "shape": "Proposed growing site",
@@ -88,6 +96,7 @@
   {
     "id": "home-renovations",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "energy",
     "name": "Home energy renovations",
     "shape": "Proposed service area",
@@ -103,6 +112,7 @@
   {
     "id": "local-farm",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "agriculture",
     "name": "Local produce farm",
     "shape": "Proposed growing area",
@@ -118,6 +128,7 @@
   {
     "id": "solar-farm",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "energy",
     "name": "Community solar farm",
     "shape": "Proposed array footprint",
@@ -133,6 +144,7 @@
   {
     "id": "shop-to-let",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "retail",
     "name": "Shopfront to let",
     "shape": "Proposed shop renovation",
@@ -142,6 +154,7 @@
   {
     "id": "boat-workshop",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "maritime",
     "name": "Inland boat workshop",
     "shape": "Proposed boat shed",
@@ -151,6 +164,7 @@
   {
     "id": "village-warehouse",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "logistics",
     "name": "Village warehouse",
     "shape": "Proposed depot site",
@@ -160,6 +174,7 @@
   {
     "id": "fee-parking",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "parking",
     "name": "Village day parking",
     "shape": "Proposed car park",
@@ -169,10 +184,41 @@
   {
     "id": "events-hall",
     "village": "Feldheim",
+    "region": "Brandenburg",
     "category": "social-events",
     "name": "Community events hall",
     "shape": "Proposed hall site",
     "detail": "A resident-owned venue would hire out its hall to clubs, families and performers. A busy summer might still leave too little income to heat and staff the hall through winter.",
     "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
+  },
+  {
+    "id": "harbour-gear-library",
+    "village": "Husum",
+    "region": "Schleswig-Holstein",
+    "category": "maritime",
+    "name": "Harbour gear library",
+    "shape": "Illustrative harbour pickup point",
+    "detail": "Boat clubs along the North Sea coast could share a sailmaker's sewing machine and rigging tools. Hire fees would pay for upkeep and deliveries between harbours. A late return could cost the next club a repair day.",
+    "geometry": { "type": "Point", "coordinates": [9.0497, 54.4751] }
+  },
+  {
+    "id": "market-delivery-rounds",
+    "village": "Lüneburg",
+    "region": "Lower Saxony",
+    "category": "logistics",
+    "name": "Market delivery rounds",
+    "shape": "Illustrative market pickup point",
+    "detail": "Market traders could send prepaid orders to village pickup points on one delivery round from Lüneburg. Traders would pay per crate. A lightly loaded van could cost more to run than the round earns.",
+    "geometry": { "type": "Point", "coordinates": [10.4083, 53.2503] }
+  },
+  {
+    "id": "touring-repair-cafe",
+    "village": "Bamberg",
+    "region": "Bavaria",
+    "category": "social-events",
+    "name": "Touring repair café",
+    "shape": "Illustrative town-square stop",
+    "detail": "A mobile repair café would take tools and instructors from Bamberg to nearby community halls. Hosts would book sessions for residents to mend clothes and household items. Gaps in the calendar could leave the van idle between paid visits.",
+    "geometry": { "type": "Point", "coordinates": [10.8893, 49.8946] }
   }
 ]

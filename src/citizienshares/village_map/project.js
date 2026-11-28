@@ -11,8 +11,9 @@ function locationStatus(message) {
 
 function drawProject(project) {
   get("geometry-label").textContent = project.shape;
-  get("project-village").textContent = project.village;
-  get("project-map").setAttribute("aria-label", "Project location in " + project.village +
+  const location = [project.village, project.region].filter(Boolean).join(", ");
+  get("project-village").textContent = location;
+  get("project-map").setAttribute("aria-label", "Project location in " + location +
     ". Use arrow keys to pan and plus or minus to zoom.");
   get("location").hidden = false;
   if (!window.L) {
@@ -158,7 +159,7 @@ async function loadProject() {
     showProject(await response.json());
     status.textContent = "";
   } catch {
-    status.textContent = "The project could not be loaded. Return to the village map to choose a project.";
+    status.textContent = "The project could not be loaded. Return to the project map to choose a project.";
     return;
   }
 

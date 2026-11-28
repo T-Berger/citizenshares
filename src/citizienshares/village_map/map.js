@@ -1,6 +1,7 @@
 const shapeKinds = { Point: "site", LineString: "route", Polygon: "area" };
 let projects = [];
 
+const regionSelect = document.querySelector("#region");
 const categorySelect = document.querySelector("#category");
 const categoryPills = document.querySelector("#category-pills");
 const instrumentSelect = document.querySelector("#instrument");
@@ -37,6 +38,14 @@ function makeNode(tag, className, text) {
   return element;
 }
 
+function locationLabel(project) {
+  return [project.village, project.region].filter(Boolean).join(", ");
+}
+
+function searchNames(project) {
+  return [project.name, project.village, project.region].filter(Boolean);
+}
+
 function createFundingPanel(project) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
@@ -50,6 +59,7 @@ function createFundingPanel(project) {
   popup.append(
     makeNode("span", "popup-eyebrow", project.offer_version ? "Fictional share offer" : "Project proposal"),
     makeNode("h3", "popup-title", project.name),
+    makeNode("p", "card-village", locationLabel(project)),
     makeNode("p", "popup-summary", project.detail)
   );
 
@@ -209,7 +219,7 @@ function createCard(project, category) {
   topline.append(makeNode("span", "card-category", category.label), stage, bookmark);
 
   const body = makeNode("div", "card-body", "");
-  const village = makeNode("p", "card-village", project.village);
+  const village = makeNode("p", "card-village", locationLabel(project));
   village.prepend(icon("pin"));
   const heading = makeNode("h3", "card-heading", "");
   const button = makeNode("button", "project-name", project.name);
@@ -223,9 +233,9 @@ function createCard(project, category) {
   detail.id = project.id + "-detail";
   detail.hidden = true;
   if (sentenceEnd) detail.append(makeNode("p", "", project.detail.slice(sentenceEnd).trim()));
-  const mapLink = makeNode("a", "card-map-link", "Show on village map");
+  const mapLink = makeNode("a", "card-map-link", "Show on project map");
   mapLink.href = "#map";
-  mapLink.setAttribute("aria-label", "Show " + project.name + " on the village map");
+  mapLink.setAttribute("aria-label", "Show " + project.name + " on the project map");
   mapLink.addEventListener("click", () => {
     setView("map");
     requestAnimationFrame(() => selectProject(project.id));
@@ -391,10 +401,11 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
     const stage = project.offer_version ? offer?.stage : "proposal";
     const visible = (!areaIds || areaIds.has(project.id)) &&
       (category === "all" || project.category === category) &&
+      (!regionSelect.value || project.region?.toLocaleLowerCase() === regionSelect.value) &&
       (!instrumentSelect.value || offer?.instrument === instrumentSelect.value) &&
       (!stageSelect.value || stage === stageSelect.value) &&
       (budget === null || (offer && offer.minimum <= budget)) &&
-      (!searchText || [project.name, project.village].some(value => value.toLocaleLowerCase().includes(searchText)));
+      (!searchText || searchNames(project).some(value => value.toLocaleLowerCase().includes(searchText)));
     const { item } = cards.get(project.id);
     item.hidden = !visible;
     directory.append(item);
@@ -407,7 +418,7 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
   clearArea.hidden = !areaIds;
   catalogStatus.hidden = total > 0;
   const emptyMessage = searchText
-    ? `No projects match "${searchText}". Try a village or project name, or clear the search.`
+    ? `No projects match "${searchText}". Try a town, region or project name, or clear the search.`
     : "No projects match these filters.";
   catalogStatus.textContent = total ? "" : areaIds ? "No matching projects in this map area. Move the map and search again, or clear the map area." : emptyMessage;
   const selected = cards.get(selectedId);
@@ -417,7 +428,7 @@ function showProjects({ clearSelection = false, refit = true } = {}) {
 function initialiseSearch() {
   const control = document.querySelector("#village-control");
   const clear = document.querySelector("#clear-village");
-  const names = [...new Set(projects.flatMap(project => [project.village, project.name]))].sort();
+  const names = [...new Set(projects.flatMap(searchNames))].sort();
   function apply(value) {
     searchText = (value || "").trim().toLocaleLowerCase();
     clear.hidden = !searchText;
@@ -433,7 +444,7 @@ function initialiseSearch() {
     });
   }
   const input = control.querySelector("#village");
-  input.placeholder = "Village or project name";
+  input.placeholder = "Town, region or project";
   input.addEventListener("input", () => apply(input.value));
   const clearSearch = () => {
     input.value = "";
@@ -450,7 +461,7 @@ function initialiseSearch() {
   document.querySelector("#reset-filters").addEventListener("click", () => {
     areaIds = null;
     categorySelect.value = "all";
-    instrumentSelect.value = stageSelect.value = budgetSelect.value = "";
+    regionSelect.value = instrumentSelect.value = stageSelect.value = budgetSelect.value = "";
     sortSelect.value = "recommended";
     selectedId = null;
     clearSearch();
@@ -654,10 +665,20 @@ async function start() {
     return;
   }
 
-  const villages = new Set(projects.map(project => project.village));
+  const firstByRegion = new Map();
+  for (const project of projects) {
+    if (!project.region) continue;
+    const key = project.region.toLocaleLowerCase();
+    if (!firstByRegion.has(key)) firstByRegion.set(key, project);
+  }
+  for (const key of [...firstByRegion.keys()].sort((a, b) => a.localeCompare(b))) {
+    regionSelect.add(new Option(firstByRegion.get(key).region, key));
+  }
+  regionSelect.disabled = !firstByRegion.size;
+  const regions = firstByRegion.size;
   document.getElementById("community-count").textContent = projects.length +
-    (projects.length === 1 ? " project across " : " projects across ") + villages.size +
-    (villages.size === 1 ? " village" : " villages");
+    (projects.length === 1 ? " project" : " projects") +
+    (regions ? " · " + regions + (regions === 1 ? " region" : " regions") : "");
   setupViews();
   if (projects.length === 0) {
     catalogStatus.textContent = "There are no projects to display.";
@@ -668,9 +689,9 @@ async function start() {
 
   setUpCategories(categories);
   const categoryById = new Map(categories.map(category => [category.id, category]));
-  // Begin with one project per sector so the first row shows the range of village proposals.
+  // Introduce each region before showing the rest of the sectors and projects.
   const firstInCategory = categories.map(category => projects.find(project => project.category === category.id)).filter(Boolean);
-  recommended = [...new Set([...firstInCategory, ...projects])];
+  recommended = [...new Set([...firstByRegion.values(), ...firstInCategory, ...projects])];
   for (const project of recommended) createCard(project, categoryById.get(project.category));
   if (window.L) {
     initialiseMap();
@@ -680,7 +701,7 @@ async function start() {
   categorySelect.disabled = false;
   stageSelect.disabled = false;
   sortSelect.disabled = false;
-  for (const control of [categorySelect, instrumentSelect, stageSelect, budgetSelect, sortSelect]) {
+  for (const control of [regionSelect, categorySelect, instrumentSelect, stageSelect, budgetSelect, sortSelect]) {
     control.addEventListener("change", showProjects);
   }
   initialiseSearch();

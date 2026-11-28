@@ -206,5 +206,44 @@
       "Cost the refit and test a draft hire calendar against winter running costs.",
       "Report booked days and actual running costs after the first season."
     ]
+  },
+  "harbour-gear-library": {
+    "purpose": "Let boat clubs around Husum borrow specialist tools for occasional repairs.",
+    "operations": "Clubs would reserve a sailmaker's sewing machine or a set of rigging tools by the day. A coordinator would check each kit between hires and arrange deliveries to the next harbour.",
+    "benefit": "A small club could mend its sails during the off-season without buying a machine it uses twice a year.",
+    "risk": "If a tool comes back damaged, the next club could lose its booking while the library pays for repairs.",
+    "metric": "Track hire days, missed bookings and repair costs for each kit alongside the cost of moving it between harbours.",
+    "participation": "Clubs could list the tools they need, the weeks they expect to use them and which deliveries they could share.",
+    "milestones": [
+      "Collect a season of requested hire dates from clubs at different harbours.",
+      "Price the first kits and publish the hire and handover terms.",
+      "Report completed hires and missed bookings after the first round of deliveries."
+    ]
+  },
+  "market-delivery-rounds": {
+    "purpose": "Bring orders from several Lüneburg market stalls to a pickup point closer to the customer.",
+    "operations": "Traders would pack prepaid orders in labelled crates. A driver would collect them at the market and deliver them to village pickup hosts on a weekly round, charging traders per crate.",
+    "benefit": "A household could collect orders from several stalls in one stop. Each stall could offer delivery without sending its own van.",
+    "risk": "A stop with few orders still takes driver time and fuel. Adding distant stops too early could make the round lose money.",
+    "metric": "Compare crate fees with driver time and vehicle costs for each round and record how many orders customers collect on time.",
+    "participation": "Pickup hosts could propose opening hours and traders could count orders for each stop before the first route is drawn.",
+    "milestones": [
+      "Map the pickup points that have both a host and interested customers.",
+      "Time a trial round and publish the crate volume needed to cover its costs.",
+      "Compare paid deliveries and actual costs over four market days."
+    ]
+  },
+  "touring-repair-cafe": {
+    "purpose": "Run hands-on repair sessions in a different community each week, starting in Bamberg.",
+    "operations": "A team would carry tools and worktables in a van. Local hosts would pay a session fee and provide space for instructors to help residents patch clothes and mend everyday items.",
+    "benefit": "People could bring a torn coat or a wobbly stool to a nearby hall and learn a repair they can repeat at home.",
+    "risk": "If a host cancels, the team could lose the session fee after paying for travel and the instructors' time.",
+    "metric": "Record attendance and items repaired at each stop, then compare host fees with travel and instructor costs for the tour.",
+    "participation": "Community halls could suggest dates and residents could describe the items they want to bring so the team packs suitable tools.",
+    "milestones": [
+      "Collect proposed dates and repair requests from hosts across the area.",
+      "Publish a trial timetable and the session fee for each host.",
+      "Report attendance, completed repairs and costs after the first tour."
+    ]
   }
 }

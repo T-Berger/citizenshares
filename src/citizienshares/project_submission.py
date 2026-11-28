@@ -40,7 +40,15 @@ def _coordinate(value: object, field: str, limit: int) -> float:
 def normalize_submission(
     payload: dict[str, object], category_ids: frozenset[str]
 ) -> dict[str, object]:
-    allowed = {"request_id", "category", "latitude", "longitude", "milestones", *TEXT_LIMITS}
+    allowed = {
+        "request_id",
+        "category",
+        "latitude",
+        "longitude",
+        "milestones",
+        "region",
+        *TEXT_LIMITS,
+    }
     if payload.keys() - allowed:
         raise ValueError("The proposal includes fields residents cannot set.")
     request_id = payload.get("request_id")
@@ -63,6 +71,10 @@ def normalize_submission(
     }
     for field, (minimum, maximum) in TEXT_LIMITS.items():
         fields[field] = _text(payload.get(field, ""), field, minimum, maximum)
+    region = _text(payload.get("region", ""), "region", 0, 80)
+    # Omitting an empty region preserves the request digest of pre-region submissions.
+    if region:
+        fields["region"] = region
     milestones = payload.get("milestones", [])
     if not isinstance(milestones, list) or len(milestones) > 3:
         raise ValueError("Enter up to three milestones.")
