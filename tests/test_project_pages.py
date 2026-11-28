@@ -59,10 +59,12 @@ def test_navigation_connects_the_public_pages_and_organizer(
     demo_paths = re.findall(r'(?:href|src|srcset)="(feature-gifs/[^"]+\.gif)"', deck.text)
     funding_slide = deck.text.partition('id="project-funding"')[2].partition("</section>")[0]
     assert re.search(r'<img\b[^>]*\bsrc="feature-gifs/project-to-mollie\.gif"', funding_slide)
+    for mobile_asset in ("project-to-mollie-mobile.gif", "project-to-mollie-mobile-still.gif"):
+        assert f'srcset="feature-gifs/{mobile_asset}"' in funding_slide
     for path in demo_paths:
         recording = client.get("/" + path)
         assert recording.status_code == 200 and recording.mimetype == "image/gif"
-        assert recording.data.startswith(b"GIF89a")
+        assert recording.data.startswith((b"GIF87a", b"GIF89a"))
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
