@@ -59,6 +59,8 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Available in the sandbox.** Residents can compare dated offers, confirm or withdraw a practice subscription, and see payments and holdings in My account. Organizers can reconcile fictional euros, review exceptions and close an offer. The registrar issues eligible shares on a local test chain. Public project pages show funding, reviewed milestones and operating reports. Residents can also attend meetings, volunteer, vote in advisory polls and try a separate €5 charity gift. [Payment desk](docs/practice-payments.md) · [Registrar and shareholder records](docs/practice-register.md) · [Community activities](docs/specs/07-community-support.md)
 
+The project guide can answer by text or English voice.
+
 To run the complete pilot with fresh fictional accounts and temporary databases, install Node.js 22 alongside Python and uv, then run:
 
 ```sh
