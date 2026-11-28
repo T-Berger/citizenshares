@@ -19,6 +19,7 @@ from werkzeug.wrappers import Request, Response
 
 from .guide_model import TIMEOUT, answer_text, log_fallback, request_output
 from .legal_guide import legal_plan
+from .legal_jurisdictions import JURISDICTIONS
 from .offer_repository import OfferRepository, Record
 from .responses import json_response
 
@@ -99,6 +100,12 @@ _STOP = frozenset(
 )
 
 
+def _fold(text: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c)
+    )
+
+
 def _words(text: str) -> set[str]:
     aliases = {
         "agricultural": "agriculture",
@@ -106,10 +113,7 @@ def _words(text: str) -> set[str]:
         "french": "france",
         "german": "germany",
     }
-    folded = "".join(
-        c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c)
-    )
-    return {aliases.get(w, w) for w in re.findall(r"[^\W_]+", folded)} - _STOP
+    return {aliases.get(w, w) for w in re.findall(r"[^\W_]+", _fold(text))} - _STOP
 
 
 def _location_scope(projects: list[Record], query: str) -> tuple[list[Record], set[str]]:
@@ -162,14 +166,45 @@ def _rank(projects: list[Record], words: set[str]) -> list[Record]:
     return _regional_examples([project for score, project in ranked if score == ranked[0][0]])
 
 
+def _query_parts(projects: list[Record], query: str, separator: str) -> list[tuple[str, set[str]]]:
+    # Match a title before treating its words as a town or splitting it at "and".
+    folded = _fold(query)
+    names: dict[str, set[str]] = {}
+    for project in projects:
+        for name in (project["name"], project["id"], project["id"].replace("-", " ")):
+            label = _fold(name)
+            if label in folded:
+                names.setdefault(label, set()).add(project["id"])
+    titles = "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    pattern = rf"(?<!\w)(?:{titles})(?!\w)|(?:{separator})" if titles else separator
+    parts: list[tuple[str, set[str]]] = [("", set())]
+    start = 0
+    for match in re.finditer(pattern, folded):
+        text, ids = parts[-1]
+        parts[-1] = (text + " " + folded[start : match.start()], ids)
+        if match.group() in names:
+            ids.update(names[match.group()])
+        else:
+            parts.append(("", set()))
+        start = match.end()
+    text, ids = parts[-1]
+    parts[-1] = (text + " " + folded[start:], ids)
+    return parts
+
+
 def _search_groups(projects: list[Record], query: str, separator: str) -> list[list[Record]]:
-    parts = [part for part in re.split(separator, query, flags=re.I) if _words(part)]
-    scopes = [_location_scope(projects, part) for part in parts]
-    if not scopes or (len(scopes) > 1 and any(not words for _, words in scopes)):
+    parts = _query_parts(projects, query, separator)
+    scopes = [(*_location_scope(projects, text), ids) for text, ids in parts if ids or _words(text)]
+    if not scopes or (len(scopes) > 1 and any(not (words or ids) for _, words, ids in scopes)):
         # Apply a shared sector to "agriculture in France and Germany", and keep the
         # qualifiers together in addresses such as "Figeac, Occitanie, France".
-        scopes = [_location_scope(projects, query)]
-    return [_rank(candidates, words) for candidates, words in scopes]
+        text = " ".join(text for text, _ in parts)
+        named = {project_id for _, ids in parts for project_id in ids}
+        scopes = [(*_location_scope(projects, text), named)]
+    return [
+        [p for p in candidates if p["id"] in ids] if ids else _rank(candidates, words)
+        for candidates, words, ids in scopes
+    ]
 
 
 def _interleave(groups: list[list[Record]]) -> list[Record]:
@@ -568,8 +603,10 @@ def handle_guide(
         return _error("Question payload is too large.", 413)
     except RecursionError:
         return _error("Send a single JSON object containing the question.", 400)
-    fields = {"question", "role"} if legal else {"question"}
-    if not isinstance(body, dict) or set(body) != fields:
+    allowed_fields = (
+        ({"question", "role"}, {"question", "role", "jurisdiction"}) if legal else ({"question"},)
+    )
+    if not isinstance(body, dict) or set(body) not in allowed_fields:
         return _error("Supply the required question fields.", 400)
     question = body["question"]
     if (
@@ -580,9 +617,12 @@ def handle_guide(
         return _error(f"Enter a question of 1 to {MAX_QUESTION} characters.", 400)
     question = question.strip()
     role = body.get("role", "")
+    jurisdiction = body.get("jurisdiction", "undecided")
     if legal:
         if role not in ("organizer", "founder"):
             return _error("Choose the village project organizer or founding team role.", 400)
+        if not isinstance(jurisdiction, str) or jurisdiction not in JURISDICTIONS:
+            return _error("Choose a listed jurisdiction, another country, or undecided.", 400)
         if re.search(r"\bsk-[\w-]{20,}", question):
             return _error("Remove the API key and use a fictional example in your question.", 400)
     key = os.environ.get("OPENAI_API_KEY")
@@ -595,7 +635,7 @@ def handle_guide(
     if not (key and allow_live and _reserve_question(hosted=not local)):
         key = None
     if legal:
-        return json_response(legal_plan(role, question, key))
+        return json_response(legal_plan(role, question, key, jurisdiction=jurisdiction))
     catalog = PublicCatalog(repository)
     selection = catalog.offer_question(question)
     if key:

@@ -135,7 +135,7 @@ def test_guide_scopes_towns_regions_and_sectors_to_the_requested_countries(api: 
     farms = ask(api, "Find agriculture projects in France and Germany")
     assert {source["url"] for source in farms["sources"]} == {
         "/projects/travelling-fruit-press",
-        "/projects/local-farm",
+        "/projects/montbizot-agrimontbigaz",
         "/projects/community-greenhouse",
     }
     assert "Figeac, Occitanie, France" in farms["answer"]
@@ -147,6 +147,19 @@ def test_guide_scopes_towns_regions_and_sectors_to_the_requested_countries(api: 
     assert "Sélestat, Grand Est, France" in retail["answer"]
     missing = ask(api, "Find projects in Occitanie, Germany")
     assert "No matching" in missing["answer"]
+
+
+def test_project_titles_can_contain_places_and_comparison_words(api: Client) -> None:
+    comparison = ask(api, "Compare Village grocery and La Base village bakery and grocery")
+    assert [source["url"] for source in comparison["sources"]] == [
+        "/projects/village-grocery/offer?version=2",
+        "/projects/la-base-puymeras",
+    ]
+    nearby = ask(api, "Find Figeac EnR in France")
+    assert [source["url"] for source in nearby["sources"]] == ["/projects/figeac-enr"]
+    assert "Béduer" in nearby["answer"]
+    outside = ask(api, "Find Figeac EnR in Germany")
+    assert "No matching" in outside["answer"]
 
 
 def test_responses_api_replays_calls_without_storage_and_returns_verified_sources(

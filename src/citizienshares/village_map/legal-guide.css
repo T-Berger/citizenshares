@@ -1,4 +1,4 @@
-#role {
+#role, #jurisdiction {
   display: block;
   width: 100%;
   min-height: 2.8rem;
@@ -12,9 +12,14 @@
 #meeting-prep { padding: 1rem; border-radius: .65rem; background: #edf3e9; }
 #meeting-title { color: var(--pine); }
 #intake-question { margin-top: .35rem; max-width: 75ch; line-height: 1.5; overflow-wrap: anywhere; }
+#jurisdiction-result { margin: 1rem 0; border-inline-start: .25rem solid var(--pine); padding-inline-start: 1rem; overflow-wrap: anywhere; }
+#jurisdiction-title { color: var(--pine); }
+#jurisdiction-result ul { padding-inline-start: 1.25rem; }
+#jurisdiction-result li { margin: .35rem 0; }
 #legal-topics { padding-inline-start: 1.6rem; overflow-wrap: anywhere; }
 #legal-topics li { padding: 1rem 0; border-top: 1px solid var(--border); }
 #legal-topics li::marker, #legal-topics h3 { color: var(--pine); }
-#legal-topics dl { max-width: 75ch; margin: .75rem 0; line-height: 1.5; }
-#legal-topics dt { margin-top: .6rem; font-weight: 650; }
-#legal-topics dd { margin: .15rem 0 0; }
+#guide-result dl { max-width: 75ch; margin: .75rem 0; line-height: 1.5; }
+#guide-result dt { margin-top: .6rem; font-weight: 650; }
+#guide-result dd { margin: .15rem 0 0; }
+.project-return { margin-top: 1.4rem; }

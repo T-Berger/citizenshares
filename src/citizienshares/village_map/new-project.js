@@ -20,6 +20,12 @@ const countryBounds = new Map([
   ["ireland", [[51.42, -10.68], [55.44, -5.99]]],
   ["united kingdom", [[49.86, -8.65], [60.87, 1.77]]],
 ]);
+const guideCountries = new Map([
+  ["france", "france"], ["fr", "france"], ["germany", "germany"], ["deutschland", "germany"],
+  ["de", "germany"], ["ireland", "ireland"], ["éire", "ireland"], ["ie", "ireland"],
+  ["united kingdom", "uk"], ["uk", "uk"], ["gb", "uk"], ["great britain", "uk"],
+  ["england", "uk"], ["scotland", "uk"], ["wales", "uk"], ["northern ireland", "uk"],
+]);
 const ideaParam = new URLSearchParams(location.search).get("idea");
 const ideaId = /^[1-9]\d{0,18}$/.test(ideaParam ?? "") ? ideaParam : null;
 $("sign-in").href = "/account?next=project-new" + (ideaId ? "&idea=" + ideaId : "");
@@ -40,6 +46,12 @@ function say(id, message) {
 
 function values() {
   return Object.fromEntries(fields.map(name => [name, input(name).value]));
+}
+
+function updateLegalGuideLink() {
+  const country = input("country").value.trim().toLowerCase();
+  const jurisdiction = guideCountries.get(country) || "other";
+  $("draft-legal-guide").href = country ? "/legal-guide?jurisdiction=" + jurisdiction : "/legal-guide";
 }
 
 function saveDraft() {
@@ -318,6 +330,7 @@ function askToSignIn(message) {
   say("page-status", message);
   $("wizard").hidden = true;
   $("guest").hidden = false;
+  $("legal-guide-intro").hidden = false;
 }
 
 async function load() {
@@ -340,6 +353,8 @@ async function load() {
     say("page-status", "");
     say("draft-status", "Drafts are kept in this browser for " + username + ".");
     if (!restoreDraft()) await prefillIdea();
+    updateLegalGuideLink();
+    $("legal-guide-intro").hidden = true;
     $("wizard").hidden = false;
     if (step > 0 && !validateThrough(step - 1)) return;
     showStep(step, false);
@@ -412,6 +427,7 @@ form.addEventListener("input", event => {
   if (busy || !fields.includes(name)) return;
   draftStarted = true;
   clearError(name);
+  if (name === "country") updateLegalGuideLink();
   if (name === "latitude" || name === "longitude") placeMarker(false);
   saveDraft();
 });
@@ -456,6 +472,7 @@ $("confirm-discard").addEventListener("click", () => {
   submission = null;
   editingReview = false;
   form.reset();
+  updateLegalGuideLink();
   map?.remove();
   map = null;
   marker = null;

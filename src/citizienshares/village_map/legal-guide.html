@@ -17,7 +17,7 @@
   <main class="guide-page">
     <header class="guide-heading">
       <h1>Legal startup guide</h1>
-      <p>Preparing a village project or launching the CitizenShares platform? Use this guide to the EU pilot to gather documents, find official sources and plan what to ask your lawyer.</p>
+      <p>Thinking about starting a village project? Choose where you plan to work to find official sources and prepare questions for a local lawyer. The CitizenShares founding team can also use the guide to plan a platform launch.</p>
     </header>
     <div class="guide-workspace">
       <section class="guide-question" aria-labelledby="ask-title">
@@ -25,12 +25,21 @@
         <form id="legal-guide-form" autocomplete="off" method="post">
           <label for="role">Your role</label>
           <select id="role" name="role">
-            <option value="organizer">Village project organizer</option>
+            <option value="organizer">I'm exploring or organizing a village project</option>
             <option value="founder">CitizenShares founding team</option>
+          </select>
+          <label for="jurisdiction">Where do you plan to launch?</label>
+          <select id="jurisdiction" name="jurisdiction">
+            <option value="undecided">Still deciding</option>
+            <option value="france">France</option>
+            <option value="germany">Germany</option>
+            <option value="ireland">Ireland</option>
+            <option value="uk">United Kingdom</option>
+            <option value="other">Another country</option>
           </select>
           <label for="question">Your question</label>
           <textarea id="question" rows="3" maxlength="800" required aria-describedby="question-hint"></textarea>
-          <p id="question-hint">Use fictional or public details. Leave out names, contact details and confidential information. When AI is enabled, OpenAI may receive your role and question. It selects topics from our checklist of official sources and may draft a question about your plans.</p>
+          <p id="question-hint">Use fictional or public details. Leave out names, contact details and confidential information. When AI is enabled, OpenAI may receive your role, country selection and question. It selects topics from the guide and may draft a question about your plans.</p>
           <button id="ask" type="submit">Prepare my checklist <span aria-hidden="true">→</span></button>
         </form>
         <p id="guide-status" role="status"></p>
@@ -38,10 +47,11 @@
       </section>
       <aside class="guide-examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Try a question</h2>
+        <button type="button" data-role="organizer">I'd like to start a village project from scratch. What should I put in a first project brief?</button>
         <button type="button" data-role="organizer">Our village wants to reopen a shop. What should we prepare before offering shares to neighbors?</button>
         <button type="button" data-role="organizer">Our village hall needs a new roof. What should we ask before collecting donations?</button>
         <button type="button" data-role="founder" hidden>Before CitizenShares lists its first share offer, which responsibilities should we discuss with a crowdfunding partner?</button>
-        <button type="button" data-role="founder" hidden>What should the founding team ask about handling investor data before launching in France?</button>
+        <button type="button" data-role="founder" hidden>What should the founding team ask about handling investor data before our first launch?</button>
         <p class="counsel-note">Use the checklist to prepare for a conversation. A qualified lawyer in the relevant country can advise on your circumstances.</p>
       </aside>
     </div>
@@ -55,9 +65,11 @@
         <h3 id="meeting-title">Before your meeting</h3>
         <p id="intake-question"></p>
       </section>
+      <section id="jurisdiction-result" aria-labelledby="jurisdiction-title" hidden></section>
       <ol id="legal-topics"></ol>
       <a href="#question">Ask another question</a>
     </section>
+    <p class="project-return"><a href="/projects/new">Start or continue a project</a></p>
   </main>
   <!-- site-footer -->
 </body>

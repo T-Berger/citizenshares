@@ -71,6 +71,30 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         assert project["geometry"]["type"] == "Point"
 
 
+def test_original_documented_projects_show_historical_funding_and_sources(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    client = Client(map_server.create_app())
+    catalog = {p["id"]: p for p in client.get("/projects.json").get_json()}
+    for project_id, amount in (
+        ("cloughjordan-community-farm", "€15,000"),
+        ("farchant-village-shop", "€200"),
+        ("barlissen-village-heat", "€10,000"),
+        ("exelby-green-dragon", "£300,000"),
+        ("lesbury-community-shop", "£44,300"),
+    ):
+        entry = catalog[project_id]
+        assert entry["source"] == "public_reference"
+        assert amount in entry["detail"]
+        note = client.get(f"/api/v1/projects/{project_id}").get_json()["source_note"]
+        assert entry["source_note"] == note
+        assert amount in note["fact"]
+        assert note["additional_title"].strip()
+        assert note["additional_url"].startswith("https://")
+        assert note["additional_url"] != note["url"]
+
+
 def test_french_proposals_use_town_hall_reference_coordinates() -> None:
     catalog = files("citizienshares").joinpath("village_map/projects.json")
     projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}
@@ -84,6 +108,77 @@ def test_french_proposals_use_town_hall_reference_coordinates() -> None:
         assert project["location_precision"] == "town"
         assert project["geometry"] == {"type": "Point", "coordinates": coordinates}
         assert "offer_version" not in project
+
+
+@pytest.mark.parametrize(
+    ("project_id", "town", "coordinates", "source_host", "funding_facts"),
+    [
+        (
+            "selestat-centrales-villageoises",
+            "Sélestat",
+            [7.4541, 48.2592],
+            "www.centralsace.centralesvillageoises.fr",
+            ("€50", "€60,000", "€100,000", "€327,000"),
+        ),
+        ("figeac-enr", "Béduer", [1.9487, 44.5813], "energie-partagee.org", ("€15,802", "€79,109")),
+        (
+            "beganne-begawatts",
+            "Béganne",
+            [-2.2394, 47.5957],
+            "energie-partagee.org",
+            ("€1.4 million", "€11,275,926"),
+        ),
+        (
+            "grand-gueret-solar",
+            "Guéret",
+            [1.8715, 46.1694],
+            "lendosphere.com",
+            ("€200,000", "5.5%"),
+        ),
+        (
+            "hennebont-ping-center-solar",
+            "Hennebont",
+            [-3.2752, 47.806],
+            "lendosphere.com",
+            ("€75,000", "6.5%", "€7,450", "10 lenders", "28 November 2026"),
+        ),
+        (
+            "montbizot-agrimontbigaz",
+            "Montbizot",
+            [0.1829, 48.1454],
+            "lendosphere.com",
+            ("€400,000", "7.5%"),
+        ),
+        (
+            "les-pressoirs-de-la-tille",
+            "Til-Châtel",
+            [5.1752, 47.5156],
+            "miimosa.com",
+            ("€2,300", "€3,000", "€8,000"),
+        ),
+        ("comme-trois-pommes", "Nouvoitou", [-1.5462, 48.042], "miimosa.com", ("€4,747", "€5,000")),
+        ("la-base-puymeras", "Puyméras", [5.1282, 44.2707], "miimosa.com", ("€6,625", "€6,500")),
+    ],
+)
+def test_french_documented_projects_cite_funding_and_use_town_hall_pins(
+    project_id: str,
+    town: str,
+    coordinates: list[float],
+    source_host: str,
+    funding_facts: tuple[str, ...],
+) -> None:
+    catalog = files("citizienshares").joinpath("village_map/projects.json")
+    projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}
+    project = projects[project_id]
+    assert project["source"] == "public_reference" and "offer_version" not in project
+    assert (project["village"], project["country"]) == (town, "France")
+    assert project["location_precision"] == "town"
+    assert project["geometry"] == {"type": "Point", "coordinates": coordinates}
+    source = project["source_note"]
+    assert town in source["location_note"]
+    assert urlsplit(source["url"]).hostname == source_host
+    for fact in funding_facts:
+        assert fact in source["fact"]
 
 
 @contextmanager

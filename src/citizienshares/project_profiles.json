@@ -248,7 +248,7 @@
   },
   "cloughjordan-community-farm": {
     "purpose": "Pool household contributions to pay for a shared harvest in County Tipperary.",
-    "operations": "The growers deliver vegetables and herbs to a single collection point. Members collect what their households need.",
+    "operations": "The growers deliver vegetables and herbs to a collection point in Cloughjordan Ecovillage twice a week. Members collect what their households need.",
     "benefit": "A shared collection point gives members regular access to produce grown nearby.",
     "risk": "For a village studying this model, a useful question is how members would divide a smaller harvest after poor growing weather.",
     "participation": "The farm lists optional ways for members to help with growing, farm coordination and community events.",
@@ -287,7 +287,7 @@
   },
   "exelby-green-dragon": {
     "purpose": "The society’s 2018 plan paired community ownership of the building with a tenancy to run the pub.",
-    "operations": "The prospectus set out separate budgets for buying and improving the building. It proposed using member shares, grants and borrowing to cover them.",
+    "operations": "The society agreed a £200,000 purchase price for the pub and budgeted about £190,000 for refurbishment. A tenant would run the pub and pay rent to the society.",
     "benefit": "The society wanted a place where villagers could meet as well as a pub that could attract visitors from further afield.",
     "risk": "For a similar village, how much repair work could its budget absorb before the doors opened?",
     "metric": "Compare the purchase and refurbishment budgets, then calculate how much of each would depend on grants or loans.",
@@ -300,7 +300,7 @@
   },
   "lesbury-community-shop": {
     "purpose": "Residents used a community share offer to reopen their village shop.",
-    "operations": "The shop’s archive brings together its original prospectus, frequently asked questions and society rules, alongside the final share count.",
+    "operations": "The society planned a volunteer-run shop selling groceries, newspapers and local produce. Its March 2023 prospectus set a minimum purchase of 25 shares at £1 each.",
     "benefit": "Residents gained a way to support reopening a shop in their own village.",
     "risk": "For a similar shop, which weekly costs would continue even if few customers came in?",
     "metric": "Compare the number of shareholders with the number of shares purchased. These figures answer different questions about community participation.",
@@ -374,6 +374,123 @@
       "Compare a sample of recovered boards with the sizes local workshops request.",
       "Publish the intake criteria, rack capacity and proposed commission.",
       "Report sales and the age of unsold stock after the first quarter."
+    ]
+  },
+  "selestat-centrales-villageoises": {
+    "purpose": "Generate renewable electricity on rooftops in and around Sélestat through a locally owned company.",
+    "operations": "The company installs and operates solar panels on roofs made available by building owners.",
+    "benefit": "Residents can participate in decisions about local electricity generation even if they have no suitable roof of their own.",
+    "risk": "The original financing plan depended on securing grants and borrowing alongside the share subscriptions.",
+    "participation": "The brochure gave each shareholder one vote at the general meeting, regardless of how many €50 shares they held.",
+    "metric": "The operator reports two operating solar installations with a combined peak capacity of 107 kW.",
+    "milestones": [
+      "Residents formed a local company to develop renewable power.",
+      "The initial investment brochure set out a plan for 11 rooftop installations.",
+      "The operator subsequently reported that two installations were producing electricity."
+    ]
+  },
+  "figeac-enr": {
+    "purpose": "Use an existing riding arena roof to generate solar electricity in Béduer.",
+    "operations": "Figeac EnR developed the installation at the La Cormière equestrian centre. The panels began operating in June 2020.",
+    "benefit": "Local contributors helped pay for a generating installation on an existing building.",
+    "risk": "Figeacteurs’ 2020 report also records a change in governance, with the Fermes de Figeac cooperative taking operational responsibility.",
+    "participation": "Local crowdfunding provided €15,802 of the €79,109 project investment, according to Figeacteurs.",
+    "metric": "Énergie Partagée lists annual electricity production of 117 MWh.",
+    "milestones": [
+      "Figeacteurs, Fermes de Figeac and Grand Figeac formed the project company in March 2018.",
+      "The project raised part of its installation budget through local crowdfunding.",
+      "The La Cormière solar roof entered service on 8 June 2020."
+    ]
+  },
+  "beganne-begawatts": {
+    "purpose": "Build a wind farm in Béganne and give citizens control of its operating company.",
+    "operations": "Bégawatts was formed to run the wind farm. Four turbines entered operation in 2014.",
+    "benefit": "Local investors retained voting control and participated in decisions about the wind farm.",
+    "risk": "The project history records that landscape concerns and planning restrictions ruled out several sites during development.",
+    "participation": "Residents formed investment clubs. Each club appointed a representative to vote at shareholder meetings.",
+    "metric": "Énergie Partagée reports more than 18,000 MWh of electricity generated in 2015.",
+    "milestones": [
+      "The prefect granted planning permission for the Béganne wind farm in July 2009.",
+      "The founders created the Bégawatts operating company in December 2010.",
+      "The wind farm was inaugurated on 14 June 2014."
+    ]
+  },
+  "grand-gueret-solar": {
+    "purpose": "Help finance construction of a ground-mounted solar park across two communes in Creuse.",
+    "operations": "EDF Renouvelables developed the project. The local authority leased the land to the project company, and EDF Renouvelables Services was named to operate and maintain the plant.",
+    "benefit": "The plan paired electricity generation with rental income for the local authority.",
+    "risk": "Lenders depended on the project company making its scheduled payments. The campaign disclosed the risk of unpaid interest and loss of capital.",
+    "participation": "The campaign gave Creuse residents first access and then extended eligibility to six neighbouring departments.",
+    "metric": "Compare annual metered generation with the campaign forecast of 16.2 GWh.",
+    "milestones": [
+      "The local authority called for proposals in 2017.",
+      "The developer obtained planning permission in August 2018.",
+      "Earthworks and access-road construction began in January 2020."
+    ]
+  },
+  "hennebont-ping-center-solar": {
+    "purpose": "Supply on-site electricity to Hennebont’s table tennis training and competition centre.",
+    "operations": "The plan called for the commune to lease the solar installation for ten years and buy it at the end of the lease.",
+    "benefit": "The sports centre would use the power first. Other public buildings could share surplus generation.",
+    "risk": "The campaign disclosed the possibility of unpaid interest or loss of capital. Its production figures were estimates.",
+    "participation": "The published bond terms limited participation to Lorient Agglomération residents, with a maximum of €3,000 per lender.",
+    "metric": "Compare metered annual output with the 242 MWh forecast and track how much the sports centre uses.",
+    "milestones": [
+      "Construction began in late July 2026.",
+      "Local bond subscriptions opened on 29 October 2026.",
+      "The campaign scheduled commissioning for December 2026."
+    ]
+  },
+  "montbizot-agrimontbigaz": {
+    "purpose": "Give neighbouring farms a shared way to process livestock manure and crop material.",
+    "operations": "The plan called for the plant to purify biogas for the local gas network and return the remaining digestate to farmland as fertiliser.",
+    "benefit": "Participating farms could manage manure together and use recycled nutrients on their fields.",
+    "risk": "Construction costs had risen when the company sought funding. Bondholders depended on the company’s ability to pay interest and repay principal at maturity.",
+    "participation": "The campaign accepted subscriptions from the public. Sixteen partners from seven farms had founded the project company in 2021.",
+    "metric": "Compare tonnes of material received with the campaign’s projected annual throughput of 25,365 tonnes.",
+    "milestones": [
+      "AgriMontbiGaz was formed in June 2021.",
+      "Earthworks started in May 2023.",
+      "The campaign timetable targeted June 2024 for the first gas injection."
+    ]
+  },
+  "les-pressoirs-de-la-tille": {
+    "purpose": "Help local growers share the equipment needed to turn their orchard fruit into cider.",
+    "operations": "The growers planned to make cider together and send juice to an outside provider for pasteurisation.",
+    "benefit": "Sharing equipment would let growers process small harvests from local orchards.",
+    "risk": "The association said the reduced budget would cover cider-making equipment. Producing pasteurised juice would depend on an outside provider.",
+    "participation": "The €15 reward offered a bottle of apple juice and a jar of local fruit or vegetables.",
+    "metric": "MiiMOSA recorded 35 contributions totalling €2,300 against the revised €3,000 target.",
+    "milestones": [
+      "The group made a trial batch of 400 bottles of cider with borrowed equipment.",
+      "The group initially sought €8,000 for fruit-processing equipment.",
+      "After the group reduced its target to €3,000, MiiMOSA marked the campaign funded on 5 February 2021."
+    ]
+  },
+  "comme-trois-pommes": {
+    "purpose": "Grow apples and pears for juice and offer pressing services in Nouvoitou.",
+    "operations": "The growers say they opened their pressing service in 2024 so households and professionals could bring their own fruit.",
+    "benefit": "People with their own harvest can use the farm’s processing equipment.",
+    "risk": "The growers budgeted for individual guards to protect young trees from rabbits.",
+    "participation": "A €25 contribution offered three bottles of juice a year for three years.",
+    "metric": "The growers set aside €3,500 for trees and planting and €1,500 for protecting the orchard.",
+    "milestones": [
+      "The growers acquired a 20-hectare farm in Nouvoitou.",
+      "They reported planting 510 apple trees and 290 pear trees.",
+      "They planned a further round of grafting and planting for 1,200 apple trees."
+    ]
+  },
+  "la-base-puymeras": {
+    "purpose": "Keep a bakery in Puyméras and add a small grocery selling local produce.",
+    "operations": "The baker planned to use organic flour and natural sourdough. A joiner in nearby Malaucène was asked to make the shop sign and a solid beech worktable.",
+    "benefit": "Residents would be able to buy bread and other staples in the same village shop.",
+    "risk": "The campaign made the planned opening date dependent on the renovation schedule.",
+    "participation": "The €20 reward included a sourdough country loaf for collection at the bakery.",
+    "metric": "The campaign budget used three cumulative spending targets, from €2,000 to €6,500.",
+    "milestones": [
+      "At €2,000 the baker budgeted for a locally made wooden shop sign.",
+      "At €4,500 the budget included a baker’s worktable.",
+      "The €6,500 target added paint and plumbing for water filtration."
     ]
   }
 }
