@@ -352,6 +352,8 @@ function createCard(project, category) {
   const item = makeNode("li", "project", "");
   item.dataset.category = category.id;
   const header = makeNode("header", "card-header", "");
+  const symbol = icon(document.getElementById("icon-" + category.id) ? category.id : "pin");
+  symbol.classList.add("card-symbol");
   const topline = makeNode("p", "card-topline", "");
   const stage = makeNode("span", "card-stage", projectStatus(project));
   const bookmark = makeNode("button", "card-save", "");
@@ -395,7 +397,7 @@ function createCard(project, category) {
   offerTerms.hidden = true;
   const links = makeNode("div", "card-links", "");
   addProjectLinks(links, project, offerTerms);
-  header.append(topline, heading, village, bookmark);
+  header.append(symbol, topline, heading, village, bookmark);
   const copy = makeNode("div", "card-copy", "");
   copy.append(header, summary, offerTerms, detail, links, saveStatus);
   const photo = reference && directoryPhotos.get(project.id);

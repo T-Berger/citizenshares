@@ -2,9 +2,9 @@
 
 ## Homepage and project directory
 
-The homepage features the Green Dragon in Exelby. Its local profile links to the community pub society’s original prospectus and account of the purchase. The directory also includes a photograph from a guided walk at Cloughjordan Community Farm. [Directory photograph credits](directory-photograph.md)
+The homepage uses the existing pine banner, sans-serif headline and rounded search bar. A compact story beside the introduction features the Green Dragon in Exelby. Its local profile links to the community pub society’s original prospectus and account of the purchase. The directory also includes a photograph from a guided walk at Cloughjordan Community Farm. [Directory photograph credits](directory-photograph.md)
 
-Each listing gives the project name and place. Practice offers show their minimum subscription and capital target. Documented projects identify their source. On smaller screens, secondary filters sit behind a single control that reports how many are active.
+The rounded white cards pair each project name and place with its category icon. Practice offers show their minimum subscription and capital target. Documented projects identify their source. On smaller screens, secondary filters sit behind a single control that reports how many are active.
 
 ## Plan a village proposal
 
