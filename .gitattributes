@@ -1,2 +1,6 @@
 # Keep the bundled Leaflet release byte-for-byte as distributed upstream.
 src/citizienshares/village_map/vendor/** -text whitespace=trailing-space,cr-at-eol linguist-vendored
+src/citizienshares/village_map/solar-chain/chain.js linguist-generated whitespace=-trailing-space
+src/citizienshares/village_map/solar-chain/contracts.json linguist-generated
+src/citizienshares/village_map/solar-chain/licenses.txt linguist-generated whitespace=-trailing-space
+contracts/licenses/** linguist-vendored whitespace=-trailing-space

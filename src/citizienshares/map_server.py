@@ -65,6 +65,7 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
     public_files["/account"] = public_files["/account.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
+    public_files["/projects/mill-roof/contracts"] = public_files["/solar-chain/index.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
     public_files["/guide"] = public_files["/guide.html"]
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))

@@ -136,6 +136,8 @@ def test_persistent_database_is_private_across_app_restarts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "index.html").write_text("Village directory")
+    (tmp_path / "solar-chain").mkdir()
+    (tmp_path / "solar-chain" / "index.html").write_text("Mill roof solar contracts")
     (tmp_path / "compare.html").write_text("Compare offers")
     (tmp_path / "guide.html").write_text("Project guide")
     (tmp_path / "account.html").write_text("Resident account")
