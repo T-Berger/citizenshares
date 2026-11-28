@@ -1,6 +1,7 @@
 [
   {
     "id": "mill-roof",
+    "village": "Feldheim",
     "category": "energy",
     "offer_version": 1,
     "name": "Mill roof solar",
@@ -10,6 +11,7 @@
   },
   {
     "id": "heat-loop",
+    "village": "Feldheim",
     "category": "energy",
     "name": "Village heat loop",
     "shape": "Proposed pipe route",
@@ -24,6 +26,7 @@
   },
   {
     "id": "fieldlink",
+    "village": "Feldheim",
     "category": "social-events",
     "name": "Fieldlink broadband",
     "shape": "Proposed service area",
@@ -38,6 +41,7 @@
   },
   {
     "id": "village-grocery",
+    "village": "Feldheim",
     "category": "retail",
     "offer_version": 1,
     "name": "Village grocery",
@@ -47,6 +51,7 @@
   },
   {
     "id": "cafe-bakery",
+    "village": "Feldheim",
     "category": "retail",
     "name": "Village café & bakery",
     "shape": "Proposed café site",
@@ -55,6 +60,7 @@
   },
   {
     "id": "shared-workshop",
+    "village": "Feldheim",
     "category": "social-events",
     "name": "Shared village workshop",
     "shape": "Proposed workshop site",
@@ -63,6 +69,7 @@
   },
   {
     "id": "shared-mobility",
+    "village": "Feldheim",
     "category": "logistics",
     "name": "Shared bikes & cars",
     "shape": "Proposed pickup hub",
@@ -71,6 +78,7 @@
   },
   {
     "id": "community-greenhouse",
+    "village": "Feldheim",
     "category": "agriculture",
     "name": "Community greenhouse",
     "shape": "Proposed growing site",
@@ -79,6 +87,7 @@
   },
   {
     "id": "home-renovations",
+    "village": "Feldheim",
     "category": "energy",
     "name": "Home energy renovations",
     "shape": "Proposed service area",
@@ -93,6 +102,7 @@
   },
   {
     "id": "local-farm",
+    "village": "Feldheim",
     "category": "agriculture",
     "name": "Local produce farm",
     "shape": "Proposed growing area",
@@ -107,6 +117,7 @@
   },
   {
     "id": "solar-farm",
+    "village": "Feldheim",
     "category": "energy",
     "name": "Community solar farm",
     "shape": "Proposed array footprint",
@@ -121,6 +132,7 @@
   },
   {
     "id": "shop-to-let",
+    "village": "Feldheim",
     "category": "retail",
     "name": "Shopfront to let",
     "shape": "Proposed shop renovation",
@@ -129,6 +141,7 @@
   },
   {
     "id": "boat-workshop",
+    "village": "Feldheim",
     "category": "maritime",
     "name": "Inland boat workshop",
     "shape": "Proposed boat shed",
@@ -137,6 +150,7 @@
   },
   {
     "id": "village-warehouse",
+    "village": "Feldheim",
     "category": "logistics",
     "name": "Village warehouse",
     "shape": "Proposed depot site",
@@ -145,6 +159,7 @@
   },
   {
     "id": "fee-parking",
+    "village": "Feldheim",
     "category": "parking",
     "name": "Village day parking",
     "shape": "Proposed car park",
@@ -153,6 +168,7 @@
   },
   {
     "id": "events-hall",
+    "village": "Feldheim",
     "category": "social-events",
     "name": "Community events hall",
     "shape": "Proposed hall site",

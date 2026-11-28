@@ -47,7 +47,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 ## Explore the village map
 
-The **Village Infrastructure Projects** directory groups fictional projects around Feldheim, Germany, into seven categories. Choose a category to see its projects on the map. Select a site, route or service area to read how the project could earn income and what could put it at risk. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The **Village Infrastructure Projects** directory groups fictional projects around Feldheim, Germany, into seven categories. Type **Feldheim** in **Search by village** and choose a category to filter both the map and the list. **Clear search** removes the village filter and keeps your category. Select a site, route or service area to read how the project could earn income and what could put it at risk. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 

@@ -45,6 +45,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
     }.items():
         for project_id in project_ids:
             assert by_id[project_id]["category"] == category_id
+            assert by_id[project_id]["village"] == "Feldheim"
     assert by_id["home-renovations"]["geometry"]["type"] == "Polygon"
 
 
@@ -80,6 +81,9 @@ def test_map_serves_packaged_assets_from_another_directory(tmp_path: Path) -> No
             "projects.json",
             "vendor/leaflet.js",
             "vendor/leaflet.css",
+            "vendor/accessible-autocomplete/accessible-autocomplete.min.js",
+            "vendor/accessible-autocomplete/accessible-autocomplete.min.css",
+            "vendor/accessible-autocomplete/LICENSE.txt",
             "offer.js",
             "offer.css",
             "offer-format.js",

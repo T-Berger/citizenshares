@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
-button, select { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
@@ -137,6 +137,54 @@ h2 {
   color: var(--muted);
   font-size: 0.83rem;
   font-weight: 650;
+}
+
+.search-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 1rem 0 0.35rem;
+}
+
+.search-heading label { margin: 0; }
+
+#clear-village {
+  padding: 0 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--pine);
+  font-size: 0.83rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+#village {
+  width: 100%;
+  height: 2.8rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #82978b;
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+#village:focus {
+  outline: 3px solid var(--route);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+#village-control .autocomplete__menu {
+  width: 100%;
+  border: 1px solid #82978b;
+  border-radius: 0.45rem;
+  background: var(--surface);
+}
+
+#village-control .autocomplete__option {
+  padding: 0.55rem 0.8rem;
+  font: inherit;
 }
 
 #category {
@@ -406,7 +454,7 @@ noscript p {
   .region { max-width: 13rem; font-size: 0.76rem; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .directory { grid-row: 2; height: auto; padding: 1rem; }
-  .directory label { margin-top: 0.85rem; }
+  .directory > label, .search-heading { margin-top: 0.85rem; }
   #projects { max-height: clamp(13rem, 42svh, 22rem); margin-top: 0.85rem; }
   .project button { padding-block: 0.65rem; }
   .map-panel { grid-column: 1; min-height: clamp(17rem, 42svh, 25rem); }

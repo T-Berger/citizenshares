@@ -6,12 +6,14 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Village Infrastructure Projects in Feldheim · CitizenShares</title>
   <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./vendor/accessible-autocomplete/accessible-autocomplete.min.css">
   <link rel="stylesheet" href="./map.css">
   <script src="./vendor/leaflet.js" defer></script>
+  <script src="./vendor/accessible-autocomplete/accessible-autocomplete.min.js" defer></script>
   <script src="./map.js" defer></script>
 </head>
 <body>
-  <a href="#category" class="skip-link">Skip to project list</a>
+  <a href="#directory-title" class="skip-link">Skip to project list</a>
   <header class="masthead">
     <div class="masthead-inner">
       <div class="site-name">
@@ -38,6 +40,13 @@
           <span id="count" role="status"></span>
         </div>
         <a href="/offers/compare" class="compare-link">Compare offers</a>
+        <div id="village-search" hidden>
+          <div class="search-heading">
+            <label for="village">Search by village</label>
+            <button type="button" id="clear-village" hidden>Clear search</button>
+          </div>
+          <div id="village-control"><input type="text" id="village" autocomplete="off"></div>
+        </div>
         <label for="category">Category</label>
         <select id="category" disabled>
           <option value="all">All categories</option>

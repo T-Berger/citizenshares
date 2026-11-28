@@ -51,7 +51,7 @@ Unknown projects and unpublished versions return HTTP 404 from the offer API. Th
 
 ## Add an offer
 
-1. Find the project ID in the map catalog. For a new project, add its name, category, description and geometry there first. [Project catalog](../src/citizienshares/village_map/projects.json)
+1. Find the project ID in the map catalog. For a new project, add its name, village, category, description and geometry there first. The village name also supplies the search suggestion. [Project catalog](../src/citizienshares/village_map/projects.json)
 2. Add `src/citizienshares/offers/<project-id>/1.json` using the grocery record as the example. Set the project ID, offer ID, version, fictional issuer and terms. Give the business a specific source of revenue, a downside and a milestone that neighbors could check. [Grocery offer record](../src/citizienshares/offers/village-grocery/1.json)
 3. Set the project's `offer_version` to `1` in the catalog and restart the app. The map pin, directory link, detail page and comparison use the same published version. For a revision, add the next numbered file, advance `offer_version` and keep the earlier files intact.
 

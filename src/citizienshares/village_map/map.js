@@ -11,6 +11,7 @@ const resetView = document.querySelector("#reset-view");
 const mapElement = document.querySelector("#map");
 const cards = new Map();
 const layers = new Map();
+let matchingVillages = null;
 let map;
 let group;
 let selectedId = null;
@@ -104,19 +105,70 @@ function selectProject(id) {
   }
 }
 
-function showCategory() {
+function showProjects() {
   directory.scrollTop = 0;
   group?.clearLayers();
   const selected = categorySelect.value;
+  const visibleCategories = new Set();
+  let total = 0;
+  for (const project of projects) {
+    const visible = (selected === "all" || project.category === selected) &&
+      (matchingVillages === null || matchingVillages.has(project.village));
+    cards.get(project.id).item.hidden = !visible;
+    if (visible) {
+      visibleCategories.add(project.category);
+      total++;
+      if (group) group.addLayer(layers.get(project.id));
+    }
+  }
   for (const [id, section] of categorySections) {
-    section.hidden = selected !== "all" && id !== selected;
+    section.hidden = (selected !== "all" && id !== selected) ||
+      (matchingVillages !== null && !visibleCategories.has(id));
   }
-  const visible = projects.filter(project => selected === "all" || project.category === selected);
-  for (const project of visible) {
-    if (group) group.addLayer(layers.get(project.id));
-  }
-  count.textContent = visible.length + (visible.length === 1 ? " project" : " projects");
+  count.textContent = total + (total === 1 ? " project" : " projects");
+  catalogStatus.hidden = total > 0 || matchingVillages === null;
+  catalogStatus.textContent = catalogStatus.hidden ? "" : "No projects match these filters.";
   selectProject(null);
+}
+
+function initialiseVillageSearch() {
+  const control = document.querySelector("#village-control");
+  const clear = document.querySelector("#clear-village");
+  const villages = [...new Set(projects.map(project => project.village))].sort();
+
+  function suggestions(query) {
+    const needle = query.trim().toLowerCase();
+    return villages.filter(village => village.toLowerCase().includes(needle));
+  }
+
+  function applySearch(value, confirmed = false) {
+    matchingVillages = value.trim() ? new Set(confirmed ? [value] : suggestions(value)) : null;
+    clear.hidden = !value;
+    showProjects();
+  }
+
+  if (window.accessibleAutocomplete) {
+    control.replaceChildren();
+    window.accessibleAutocomplete({
+      element: control,
+      id: "village",
+      confirmOnBlur: false,
+      showNoOptionsFound: false,
+      source: (query, populate) => populate(suggestions(query)),
+      onConfirm: village => applySearch(village, true),
+      // The component expects HTML for options. Display catalog names as plain text.
+      templates: { suggestion: village => makeNode("span", "", village).innerHTML },
+    });
+  }
+
+  const input = control.querySelector("#village");
+  input.addEventListener("input", () => applySearch(input.value));
+  clear.addEventListener("click", () => {
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  });
+  document.querySelector("#village-search").hidden = false;
 }
 
 function showStatus(message) {
@@ -204,7 +256,7 @@ async function start() {
     const categoryIds = new Set(taxonomy.map(category => category.id));
     if (categoryIds.size !== taxonomy.length || !Array.isArray(catalog) || !catalog.every(project =>
       project && categoryIds.has(project.category) && Object.hasOwn(shapeKinds, project.geometry?.type) &&
-      [project.id, project.name, project.shape, project.detail].every(hasText)
+      [project.id, project.name, project.village, project.shape, project.detail].every(hasText)
     )) throw new Error("Invalid project catalog");
     if (new Set(catalog.map(project => project.id)).size !== catalog.length) {
       throw new Error("Duplicate project ID");
@@ -214,7 +266,6 @@ async function start() {
   } catch {
     catalogStatus.textContent = "The project directory could not be loaded. Reload the page to try again.";
     catalogStatus.hidden = false;
-    document.querySelector(".skip-link").href = "#directory-title";
     showStatus("Project locations are unavailable.");
     return;
   }
@@ -222,7 +273,6 @@ async function start() {
   if (projects.length === 0) {
     catalogStatus.textContent = "There are no projects to display.";
     catalogStatus.hidden = false;
-    document.querySelector(".skip-link").href = "#directory-title";
     count.textContent = "0 projects";
     return;
   }
@@ -234,8 +284,9 @@ async function start() {
     showStatus("The map is unavailable. Explore the projects in the directory.");
   }
   categorySelect.disabled = false;
-  categorySelect.addEventListener("change", showCategory);
-  showCategory();
+  categorySelect.addEventListener("change", showProjects);
+  initialiseVillageSearch();
+  showProjects();
 }
 
 start();
