@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 
 import pytest
@@ -73,10 +75,23 @@ def test_every_catalog_project_has_a_public_profile(
         assert data["name"] == project["name"]
         assert data["geometry"] == project["geometry"]
         assert data["category_label"] == categories[project["category"]]
+        assert data["source"] == project["source"]
+        if project["source"] == "public_reference":
+            assert data["source_note"]["url"].startswith("https://")
+            assert data["source_note"]["fact"].strip()
+            assert "offer_version" not in project
+        else:
+            assert project["source"] == "concept"
         profile = data["profile"]
         for field in ("purpose", "operations", "benefit", "risk", "metric", "participation"):
             assert isinstance(profile[field], str) and profile[field].strip()
         assert len(profile["milestones"]) == len(set(profile["milestones"])) == 3
+        records = [data]
+        if "offer_version" in project:
+            offer = client.get("/api/v1" + path + "/offer").get_json()
+            assert offer["version"] == project["offer_version"]
+            records.append(offer)
+        assert not re.search(r"\b(?:fictional|demo)\b", json.dumps(records), re.I), path
     assert client.get("/projects/unknown-project").status_code == 404
     assert client.get("/api/v1/projects/unknown-project").status_code == 404
     assert not (tmp_path / "accounts").exists()

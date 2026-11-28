@@ -73,6 +73,12 @@ function matchesSearch(names, terms) {
   return terms.every(term => text.includes(term));
 }
 
+function projectStatus(project) {
+  if (project.source === "public_reference") return "Documented project · no CitizenShares offer";
+  if (project.offer_version) return "Practice offer";
+  return project.source === "resident" ? "Resident proposal" : "Project concept";
+}
+
 function createFundingPanel(project) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
@@ -89,10 +95,8 @@ function createFundingPanel(project) {
       layers.get(project.id)?.getElement()?.focus({ preventScroll: true });
     }
   });
-  const status = reference ? "Documented project · no CitizenShares offer" :
-    project.offer_version ? "share offer" : "project idea";
   hero.append(
-    makeNode("span", "popup-eyebrow", category + " · " + status),
+    makeNode("span", "popup-eyebrow", category + " · " + projectStatus(project)),
     makeNode("h3", "popup-title", project.name),
     location
   );
@@ -152,7 +156,7 @@ function createFundingPanel(project) {
     giving.setAttribute("aria-pressed", String(!investment));
     if (investment && project.offer_version) {
       details.replaceChildren(
-        makeNode("strong", "funding-description-title", offer ? offer.price + " per share" : "Published example offer"),
+        makeNode("strong", "funding-description-title", offer ? offer.price + " per share" : "Published practice offer"),
         makeNode("p", "", offer ? "Minimum subscription: " + offer.minimumLabel + "." : "Read the versioned offer for the price and minimum subscription.")
       );
       if (offer?.singleShareUrl) {
@@ -167,7 +171,7 @@ function createFundingPanel(project) {
       link.href = project.appeal.href;
       details.replaceChildren(
         makeNode("strong", "funding-description-title", "Separate charity appeal"),
-        makeNode("p", "", "Read the recipient’s terms and try a gift in fictional euros."),
+        makeNode("p", "", "Read how the energy assistance fund would use a gift and try its practice checkout."),
         link,
       );
       return;
@@ -294,9 +298,7 @@ function createCard(project, category) {
   art.setAttribute("aria-hidden", "true");
   art.append(icon(document.getElementById("icon-" + category.id) ? category.id : "pin"));
   const topline = makeNode("div", "card-topline", "");
-  const stage = makeNode("span", "card-stage", project.offer_version ? "Example offer" :
-    project.source === "resident" ? "Resident proposal" :
-    project.source === "public_reference" ? "Documented project · no CitizenShares offer" : "Example proposal");
+  const stage = makeNode("span", "card-stage", projectStatus(project));
   const bookmark = makeNode("button", "card-save", "");
   bookmark.type = "button";
   bookmark.append(icon("bookmark"));
@@ -407,7 +409,7 @@ async function displayOfferTerms() {
       card.offerTerms.append(term);
     }
     card.offerTerms.hidden = false;
-    const labels = { past: "Past example offer", upcoming: "Upcoming example offer", current: "Current example offer" };
+    const labels = { past: "Past practice offer", upcoming: "Upcoming practice offer", current: "Current practice offer" };
     card.stage.textContent = labels[stage];
     const versionQuery = new URLSearchParams({ offer_id: offer.offer_id, version: offer.version, units: 1 });
     offerFilters.set(project.id, {

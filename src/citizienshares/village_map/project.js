@@ -137,7 +137,7 @@ function showProject(project) {
   get("purpose").textContent = profile.purpose || project.detail;
   const resident = project.source === "resident";
   const reference = project.source === "public_reference";
-  get("proposal-type").textContent = resident ? "Resident proposal" : "Illustrative proposal";
+  get("proposal-type").textContent = resident ? "Resident proposal" : "Project concept";
   if (reference) {
     get("proposal-type").textContent = "Documented project · no CitizenShares offer";
     get("operations-title").textContent = "How it works";

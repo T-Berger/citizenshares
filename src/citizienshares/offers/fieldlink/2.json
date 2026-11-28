@@ -1,0 +1,30 @@
+{
+  "project_id": "fieldlink",
+  "project_name": "Fieldlink broadband",
+  "offer_id": "fieldlink-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Fibre Cooperative",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 4000000,
+  "target_minor": 8000000,
+  "revenue_model": "A local operator would lay fibre, connect premises and charge each subscriber a monthly fee.",
+  "use_of_proceeds": "€48,000 for trenches, €24,000 for fibre and €8,000 for connection equipment.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Publish a proposed service area and a summary of demand.",
+    "Price the trenching route and identify the first premises it could reach.",
+    "After testing the first connections, report premises passed, working connections and paying subscriptions separately. Record interruptions affecting connected venues."
+  ],
+  "missed_minimum": "Below €40,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Forecast 80 connected premises and 70 subscriptions at €30/month, including venues. If 65 premises connect but only 50 subscribe, receipts are €1,500 against €2,100 forecast."
+}

@@ -1,26 +1,28 @@
 [
   {
     "id": "mill-roof",
+    "source": "concept",
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "energy",
-    "offer_version": 2,
+    "offer_version": 3,
     "name": "Mill roof solar",
-    "shape": "Installation site",
-    "detail": "A village company would sell electricity from a shared rooftop array. Roof repairs or lower generation could reduce its income.",
+    "shape": "Proposed rooftop installation",
+    "detail": "A village company would fit solar panels on the mill roof and sell the power it exports to the grid. A roof inspection would establish how many panels the building can take and how much of the budget must go to repairs.",
     "geometry": { "type": "Point", "coordinates": [12.81817, 52.0125] }
   },
   {
     "id": "heat-loop",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "energy",
     "name": "Village heat loop",
     "shape": "Proposed pipe route",
-    "detail": "A heating cooperative would lay insulated pipes and charge connected homes for heat. If too few households join, heat sales may fall short of the cost of running the network.",
+    "detail": "A heating cooperative would connect homes along a shared pipe route and bill each household for metered heat. The number of signed connections would help determine whether heat sales could pay for laying and maintaining the whole route.",
     "geometry": {
       "type": "LineString",
       "coordinates": [
@@ -31,14 +33,15 @@
   },
   {
     "id": "fieldlink",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "social-events",
     "name": "Fieldlink broadband",
     "shape": "Proposed service area",
-    "detail": "A local fibre operator would connect homes and village venues that host events. Monthly subscriptions would pay for the network. If too few customers sign up, trenching costs could take years to recover.",
+    "detail": "A fibre network would serve households and event venues in Feldheim on monthly subscriptions. The operator could use expressions of interest along each trench route to decide where to lay the first cable.",
     "geometry": {
       "type": "Polygon",
       "coordinates": [[
@@ -49,6 +52,7 @@
   },
   {
     "id": "village-grocery",
+    "source": "concept",
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -56,66 +60,71 @@
     "offer_version": 2,
     "name": "Village grocery",
     "shape": "Proposed shop site",
-    "detail": "A resident-owned shop would sell everyday groceries. Fresh stock that spoils before it sells could use up the margin on a week's trade.",
+    "detail": "Residents would stock a village grocery with staples and fresh food chosen from household shopping lists. The proposed budget sets aside money for refrigeration, opening stock and bills while trade builds. Weekly sales and spoilage would show which fresh lines earn their shelf space.",
     "geometry": { "type": "Point", "coordinates": [12.8169, 52.01085] }
   },
   {
     "id": "cafe-bakery",
+    "source": "concept",
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "retail",
     "name": "Village café & bakery",
     "shape": "Proposed café site",
-    "detail": "A bakers' cooperative would sell morning loaves and serve coffee and lunch. A slow winter could leave too few sales to cover oven energy and staffing.",
+    "detail": "A bakers’ cooperative would sell morning bread and serve coffee and lunch in the village. Trying pickup times with residents and counting unsold loaves would help the bakers size each oven run, especially on quieter winter weekdays.",
     "geometry": { "type": "Point", "coordinates": [12.82015, 52.01505] }
   },
   {
     "id": "shared-workshop",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "social-events",
     "name": "Shared village workshop",
     "shape": "Proposed workshop site",
-    "detail": "A makers' cooperative would rent workbenches by the hour and run paid woodworking classes for residents. A broken machine could cancel bookings while repair bills come due.",
+    "detail": "Residents could book a woodworking bench by the hour or take a paid class in a shared workshop. The cooperative would equip the benches with tools and ventilation. Its booking calendar would also need to reserve time for safety inductions and machine repairs.",
     "geometry": { "type": "Point", "coordinates": [12.8148, 52.01345] }
   },
   {
     "id": "shared-mobility",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "logistics",
     "name": "Shared bikes & cars",
     "shape": "Proposed pickup hub",
-    "detail": "A mobility cooperative would rent bikes and cars by the hour from a shared hub. If weekday bookings are sparse, rental fees may fall short of maintenance and insurance costs.",
+    "detail": "Residents could book a bike for a local errand or hire a car by the hour from the same hub. Trip lengths and weekday demand would guide the choice of vehicles. Even on days with few bookings, the cooperative would still pay for insurance and maintenance.",
     "geometry": { "type": "Point", "coordinates": [12.8231, 52.0128] }
   },
   {
     "id": "community-greenhouse",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "agriculture",
     "name": "Community greenhouse",
     "shape": "Proposed growing site",
-    "detail": "A growers' cooperative would raise salad greens under glass and sell them to local kitchens. A pest outbreak could spoil a harvest after the growing costs have been paid.",
+    "detail": "A growers’ cooperative would plant salad greens in staggered batches for local kitchens. Weekly orders by variety would guide planting and irrigation. Weighing saleable greens at harvest would show whether the beds can supply the quantities kitchens have ordered.",
     "geometry": { "type": "Point", "coordinates": [12.81305, 52.01535] }
   },
   {
     "id": "home-renovations",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "energy",
     "name": "Home energy renovations",
     "shape": "Proposed service area",
-    "detail": "A resident-owned retrofit service would earn fees on insulation installation contracts. Households keep any energy savings. Underestimating labor or materials could turn a fixed-price job into a loss.",
+    "detail": "A local crew would fit insulation under fixed-price contracts. Households would keep any savings on their energy bills. The installer would compare the labour and materials used on each job with its quote to see whether it earned a margin.",
     "geometry": {
       "type": "Polygon",
       "coordinates": [[
@@ -126,14 +135,15 @@
   },
   {
     "id": "local-farm",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "agriculture",
     "name": "Local produce farm",
     "shape": "Proposed growing area",
-    "detail": "A tenant farming cooperative would sell weekly produce boxes and seasonal vegetables at a farm stand. A dry summer could force it to buy in vegetables to fill prepaid boxes.",
+    "detail": "A tenant farming cooperative would sell prepaid vegetable boxes and run a seasonal farm stand. A crop calendar, reusable crates and cooled storage would help it fill weekly orders. A dry spell could force it to buy vegetables from other growers.",
     "geometry": {
       "type": "Polygon",
       "coordinates": [[
@@ -144,14 +154,15 @@
   },
   {
     "id": "solar-farm",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "energy",
     "name": "Community solar farm",
     "shape": "Proposed array footprint",
-    "detail": "An energy cooperative would lease a field, install solar panels and sell the electricity. A delayed grid connection would leave it paying rent before electricity sales begin.",
+    "detail": "An energy cooperative would lease a field for a ground-mounted solar array and sell the power it exports. The proposed layout would leave room for footpaths and maintenance access. Lease payments could begin before the grid connection is ready.",
     "geometry": {
       "type": "Polygon",
       "coordinates": [[
@@ -162,95 +173,103 @@
   },
   {
     "id": "shop-to-let",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "retail",
     "name": "Shopfront to let",
     "shape": "Proposed shop renovation",
-    "detail": "A village property company would renovate an empty shop and lease it to an independent merchant. If the tenant left, the company would lose its rental income and still have to pay for insurance and upkeep.",
+    "detail": "A village property company would refit an empty shop and lease it to an independent merchant. A condition survey would help price electrical and access work before agreeing the rent. The owner would still pay for upkeep between tenants.",
     "geometry": { "type": "Point", "coordinates": [12.81775, 52.0141] }
   },
   {
     "id": "boat-workshop",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "maritime",
     "name": "Inland boat workshop",
     "shape": "Proposed boat shed",
-    "detail": "A boatwright would repair small boats brought in by trailer and rent out indoor winter storage. A half-empty shed would still carry a full year's rent and insurance.",
+    "detail": "A boatwright would repair small boats brought in by trailer and rent covered bays for winter storage. Trailer access, lifting gear and the layout of the bays would determine which boats the shed could take. Empty bays would still cost rent and insurance.",
     "geometry": { "type": "Point", "coordinates": [12.8253, 52.01095] }
   },
   {
     "id": "village-warehouse",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "logistics",
     "name": "Village warehouse",
     "shape": "Proposed depot site",
-    "detail": "A depot cooperative would rent pallet spaces to local traders and charge for handling deliveries. If a large customer left, empty bays could leave wages and rent uncovered.",
+    "detail": "Local traders could rent pallet space at a shared depot and pay a handling fee on incoming and outgoing goods. Traders’ delivery windows would guide the rack layout and staffing. Losing a large customer could leave the depot paying wages with too few occupied spaces.",
     "geometry": { "type": "Point", "coordinates": [12.8244, 52.0083] }
   },
   {
     "id": "fee-parking",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "parking",
     "name": "Village day parking",
     "shape": "Proposed car park",
-    "detail": "A local parking operator would lease a lot and charge drivers by the hour. Nearby free parking could keep paid occupancy too low to cover the lease and resurfacing.",
+    "detail": "An operator would lease a village lot, resurface it and charge drivers by the hour. Counts of vehicles in the lot and nearby streets would help test demand for paid bays before the operator commits to the lease and payment equipment.",
     "geometry": { "type": "Point", "coordinates": [12.81595, 52.0159] }
   },
   {
     "id": "events-hall",
-    "offer_version": 1,
+    "source": "concept",
+    "offer_version": 2,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
     "category": "social-events",
     "name": "Community events hall",
     "shape": "Proposed hall site",
-    "detail": "A resident-owned venue would hire out its hall to clubs, families and performers. A busy summer might still leave too little income to heat and staff the hall through winter.",
+    "detail": "Clubs, families and performers could hire a resident-owned hall with improved access and lighting. A calendar of requested dates would show whether winter bookings could cover heating, cleaning and staffing between events.",
     "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
   },
   {
     "id": "harbour-gear-library",
+    "source": "concept",
     "village": "Husum",
     "region": "Schleswig-Holstein",
     "country": "Germany",
     "category": "maritime",
     "name": "Harbour gear library",
-    "shape": "Illustrative harbour pickup point",
-    "detail": "Boat clubs along the North Sea coast could share a sailmaker's sewing machine and rigging tools. Hire fees would pay for upkeep and deliveries between harbours. A late return could cost the next club a repair day.",
+    "shape": "Harbour area (approximate)",
+    "detail": "North Sea boat clubs could hire a sailmaker’s sewing machine and rigging tools by the day. A coordinator would check the tools before sending them on to the next harbour. Comparing the clubs’ repair dates would reveal clashes before anyone books a kit.",
     "geometry": { "type": "Point", "coordinates": [9.0497, 54.4751] }
   },
   {
     "id": "market-delivery-rounds",
+    "source": "concept",
     "village": "Lüneburg",
     "region": "Lower Saxony",
     "country": "Germany",
     "category": "logistics",
     "name": "Market delivery rounds",
-    "shape": "Illustrative market pickup point",
-    "detail": "Market traders could send prepaid orders to village pickup points on one delivery round from Lüneburg. Traders would pay per crate. A lightly loaded van could cost more to run than the round earns.",
+    "shape": "Market area (approximate)",
+    "detail": "A weekly van from Lüneburg market would take prepaid orders to village pickup hosts, with traders paying per crate. Timing a trial round and counting the crates on board would show how many orders each stop needs to cover the journey.",
     "geometry": { "type": "Point", "coordinates": [10.4083, 53.2503] }
   },
   {
     "id": "touring-repair-cafe",
+    "source": "concept",
     "village": "Bamberg",
     "region": "Bavaria",
     "country": "Germany",
     "category": "social-events",
     "name": "Touring repair café",
-    "shape": "Illustrative town-square stop",
-    "detail": "A mobile repair café would take tools and instructors from Bamberg to nearby community halls. Hosts would book sessions for residents to mend clothes and household items. Gaps in the calendar could leave the van idle between paid visits.",
+    "shape": "Town centre (approximate)",
+    "detail": "Hosts near Bamberg could book a van with tools, worktables and instructors for a repair session in a community hall. Residents could bring clothes and household items to mend. The fee per visit would have to cover staff time and travel, even with gaps between bookings.",
     "geometry": { "type": "Point", "coordinates": [10.8893, 49.8946] }
   },
   {
@@ -261,7 +280,7 @@
     "category": "agriculture",
     "name": "Cloughjordan Community Farm",
     "shape": "Village location (approximate)",
-    "detail": "Cloughjordan Community Farm received a €15,000 equipment grant in 2025/26. Members also pay a monthly fee for a share of the harvest.",
+    "detail": "Cloughjordan Community Farm received a €15,000 equipment grant in 2025/26 and a separate £5,000 grant for a seed-cleaning machine. Members help pay the growers’ wages through monthly fees and collect vegetables and herbs twice a week.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -288,7 +307,7 @@
     "category": "retail",
     "name": "Farchant village shop",
     "shape": "Village location (approximate)",
-    "detail": "Farchant’s village shop set a €200 minimum contribution for residents joining as silent partners. Residents founded the grocery in 2013 after the village lost its last grocer.",
+    "detail": "Residents founded Farchant’s grocery in 2013, six years after the previous grocer closed. The silent partnership agreement set a €200 minimum and gave each partner one vote. The shop reports that products from within 100 km account for 75% of its sales.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -315,7 +334,7 @@
     "category": "energy",
     "name": "Barlissen village heat network",
     "shape": "Village location (approximate)",
-    "detail": "Jühnde-Barlissen won €10,000 in Germany’s 2010 Bioenergy Villages competition. The village cooperative supplied homes with heat from a biogas plant and a wood-fired boiler.",
+    "detail": "Barlissen’s cooperative supplied heat from a biogas plant, using a 550 kW wood-fired boiler when demand peaked. Jühnde-Barlissen received a €10,000 prize in Germany’s 2010 Bioenergy Villages competition.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -343,7 +362,7 @@
     "category": "social-events",
     "source": "public_reference",
     "shape": "Village location (approximate)",
-    "detail": "In 2018 the society sought at least £300,000 in £500 shares to buy and refurbish the pub. It later reported raising over £400,000 through shares, grants and a loan.",
+    "detail": "In 2018 the society sought at least £300,000 in £500 shares to buy and refurbish the Green Dragon. More than 150 community investors supported the purchase. Shares, grants and a loan together raised over £400,000 for the pub and its facilities.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -370,7 +389,7 @@
     "category": "retail",
     "source": "public_reference",
     "shape": "Village location (approximate)",
-    "detail": "In 2023, 140 shareholders bought 44,300 shares at £1 each, raising £44,300 to reopen the village shop.",
+    "detail": "In April 2023, 140 shareholders raised £44,300 to reopen Lesbury’s village shop. The £1 shares had a minimum purchase of 25. The society’s roughly £40,000 reopening budget included a year’s rent and insurance.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -390,14 +409,15 @@
   },
   {
     "id": "orchard-lane-cold-store",
+    "source": "concept",
     "village": "Cloughjordan",
     "region": "County Tipperary",
     "country": "Ireland",
     "category": "logistics",
-    "offer_version": 1,
+    "offer_version": 2,
     "name": "Orchard Lane cold store",
-    "shape": "Illustrative village location",
-    "detail": "A fictional growers’ company would rent chilled pallet spaces to small producers. Its income would depend on bookings through the quieter winter months.",
+    "shape": "Village location (approximate)",
+    "detail": "Small producers could rent chilled space by the pallet-week between harvest and delivery. A storekeeper would check temperatures at intake and coordinate pickups. Winter bookings would need to cover electricity even when much of the cold room stands empty.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -408,14 +428,15 @@
   },
   {
     "id": "valley-cycle-lockers",
+    "source": "concept",
     "village": "Farchant",
     "region": "Bavaria",
     "country": "Germany",
     "category": "parking",
-    "offer_version": 1,
+    "offer_version": 2,
     "name": "Valley cycle lockers",
-    "shape": "Illustrative village location",
-    "detail": "This practice project models secure cycle parking. Residents could hire a locker by the month, with a few bays kept for day visitors.",
+    "shape": "Village location (approximate)",
+    "detail": "Residents could rent secure cycle lockers by the month, with some bays available for day visitors. Testing the fit of cargo bikes and estimating winter demand would help size the first bank of lockers. Hire fees would cover inspections and lock repairs.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -426,6 +447,7 @@
   },
   {
     "id": "fish-crate-wash",
+    "source": "concept",
     "village": "Concarneau",
     "region": "Bretagne",
     "country": "France",
@@ -433,11 +455,12 @@
     "category": "maritime",
     "name": "Fish crate wash station",
     "shape": "Town reference point at Concarneau town hall",
-    "detail": "A coastal cooperative would wash reusable fish crates for boats and market traders around Concarneau. Users would pay per crate. On quiet landing days, wash fees might fall short of the cost of staffing the station.",
+    "detail": "Boats and market traders in Concarneau could pay per crate to have reusable fish crates washed and ready for collection. A week of return and pickup times would help the cooperative schedule batches. Quiet landing days could leave fees short of staffing and hot-water costs.",
     "geometry": { "type": "Point", "coordinates": [-3.9195, 47.8709] }
   },
   {
     "id": "travelling-fruit-press",
+    "source": "concept",
     "village": "Figeac",
     "region": "Occitanie",
     "country": "France",
@@ -445,11 +468,12 @@
     "category": "agriculture",
     "name": "Travelling fruit press",
     "shape": "Town reference point at Figeac town hall",
-    "detail": "A trailer-mounted press would visit orchards and village collection points around Figeac at harvest time. Growers would pay per batch and take their own juice home. A poor harvest could leave too few bookings to pay for the tour.",
+    "detail": "Growers around Figeac could book a shared stop for a trailer-mounted press and take home juice from their own fruit. Each would supply containers and pay per batch. Expected harvest dates and batch sizes would help the crew plan a route that covers travel and cleaning.",
     "geometry": { "type": "Point", "coordinates": [2.0348, 44.61] }
   },
   {
     "id": "salvaged-timber-exchange",
+    "source": "concept",
     "village": "Sélestat",
     "region": "Grand Est",
     "country": "France",
@@ -457,7 +481,7 @@
     "category": "retail",
     "name": "Salvaged timber exchange",
     "shape": "Town reference point at Sélestat town hall",
-    "detail": "Joiners and reuse groups around Sélestat could sell and buy boards recovered from refurbishments through a shared store. Traders would pay a sales commission. Timber in sizes few buyers need could fill the racks while rent falls due.",
+    "detail": "A reuse store in the Sélestat area would sell boards recovered from refurbishments on consignment. Joiners could check dimensions and condition before buying. Comparing requested sizes with stock on the racks would help the store avoid tying up space in slow-selling timber.",
     "geometry": { "type": "Point", "coordinates": [7.4541, 48.2592] }
   },
   {
@@ -470,7 +494,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Sélestat town hall",
-    "detail": "Residents founded a company to generate solar power on roofs around Sélestat. Its first investment brochure sought €60,000–€100,000 from investors in €50 shares, towards an estimated €327,000 for 11 installations.",
+    "detail": "Residents around Sélestat formed a company to install solar panels on buildings whose owners offered their roofs. Its original brochure sought €60,000–€100,000 in €50 shares towards an eleven-roof plan. The operator later reported two installations with 107 kW of combined peak capacity.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -498,7 +522,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Béduer town hall",
-    "detail": "Figeac EnR installed solar panels on the riding arena at La Cormière in Béduer. Figeacteurs recorded €15,802 in local crowdfunding towards the €79,109 investment. The installation began operating on 8 June 2020.",
+    "detail": "Local crowdfunding provided €15,802 of the €79,109 investment in the La Cormière riding arena’s solar roof in Béduer. The system began operating on 8 June 2020. Énergie Partagée lists its capacity at 98 kW.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -526,7 +550,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Béganne town hall",
-    "detail": "Residents pooled capital to build a four-turbine wind farm in Béganne. Some 800 people contributed €1.4 million through 53 investment clubs. The wind farm opened in June 2014.",
+    "detail": "About 800 people in 53 investment clubs contributed €1.4 million towards Béganne’s four wind turbines. The wind farm opened in June 2014. Énergie Partagée reports that it generated more than 18,000 MWh of electricity in 2015.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -551,7 +575,7 @@
     "name": "Grand Guéret solar park",
     "shape": "Town location (approximate)",
     "location_precision": "town",
-    "detail": "Residents lent €200,000 for the Grand Guéret solar park on land in Guéret and Saint-Fiel. The project company offered four-year French minibons, a form of debt, with a €100 minimum.",
+    "detail": "Residents lent €200,000 for a solar park on land in Guéret and Saint-Fiel. The four-year loans had a €100 minimum and quarterly instalments. The campaign gave Creuse residents first access before opening to residents of six neighbouring departments.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -577,7 +601,7 @@
     "name": "Hennebont Ping Center solar roof",
     "shape": "Town location (approximate)",
     "location_precision": "town",
-    "detail": "Virya C&I Solutions Aquila sought €75,000 in bonds for 528 solar panels on a table tennis centre. The campaign opened on 29 October 2026 to residents of Lorient Agglomération.",
+    "detail": "Virya C&I Solutions Aquila sought €75,000 in bonds to install 528 solar panels on Hennebont’s table tennis centre. The plan gave the centre first use of the electricity and allowed surplus power to serve other public buildings. Local subscriptions opened on 29 October 2026.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -603,7 +627,7 @@
     "name": "AgriMontbiGaz farm digester",
     "shape": "Town location (approximate)",
     "location_precision": "town",
-    "detail": "Seven farms formed AgriMontbiGaz to turn manure and crop material into gas and fertiliser. A convertible bond campaign raised its €400,000 target towards the €9 million Montbizot plant.",
+    "detail": "Seven farms formed AgriMontbiGaz to feed purified biogas into the local gas network and return fertiliser to their fields. A convertible bond campaign raised €400,000 towards the €9 million plant. The campaign projected annual throughput of 25,365 tonnes of biomass.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -629,7 +653,7 @@
     "category": "agriculture",
     "name": "Les Pressoirs de la Tille",
     "shape": "Town reference point at Til-Châtel town hall",
-    "detail": "Growers in Til-Châtel sought equipment to make cider together. Their rewards campaign raised €2,300 from 35 contributors against a revised €3,000 target.",
+    "detail": "Growers in Til-Châtel made 400 bottles of cider with borrowed equipment before raising funds for their own. Their rewards campaign raised €2,300 from 35 contributors against a revised €3,000 target for cider-making equipment.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -657,7 +681,7 @@
     "category": "agriculture",
     "name": "Comme 3 Pommes orchard and fruit press",
     "shape": "Town reference point at Nouvoitou town hall",
-    "detail": "Comme 3 Pommes opened its press to local growers and households, then sought help planting and protecting orchard trees. Its rewards campaign raised €4,747 against a €5,000 target and MiiMOSA marked it funded on 20 July 2026.",
+    "detail": "Comme 3 Pommes opened its fruit press to local growers and households in 2024. After planting 510 apple trees and 290 pear trees, the growers sought funds for planting and tree guards. The rewards campaign raised €4,747 of its €5,000 target from 64 contributors.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -683,7 +707,7 @@
     "category": "retail",
     "name": "La Base village bakery and grocery",
     "shape": "Town reference point at Puyméras town hall",
-    "detail": "La Base sought to take over the village bakery, bake organic sourdough and sell local groceries. Its rewards campaign raised €6,625 against a €6,500 target and MiiMOSA marked it funded on 11 May 2026.",
+    "detail": "La Base raised €6,625 from 87 contributors to bring a sourdough bakery and local grocery to Puyméras. The €6,500 target included a worktable and plumbing for water filtration. In September 2026 the baker reported that the bakehouse had opened.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -695,8 +719,10 @@
     "source_note": {
       "publisher": "MiiMOSA",
       "title": "La Base – Boulangerie et épicerie de village",
+      "additional_title": "Baker’s September 2026 update after opening",
+      "additional_url": "https://miimosa.com/projects/la-base-boulangerie-et-epicerie-de-village/articles/des-nouvelles-de-la-base-et-vos-gourmandises-vous-attendent",
       "url": "https://miimosa.com/projects/la-base-boulangerie-et-epicerie-de-village",
-      "fact": "MiiMOSA recorded €6,625 from 87 contributors against a €6,500 target for the bakery’s fittings and shopfront. It marked the rewards-based donation campaign funded on 11 May 2026.",
+      "fact": "MiiMOSA recorded €6,625 from 87 contributors against a €6,500 target for the bakery’s fittings and shopfront. It marked the rewards-based donation campaign funded on 11 May 2026. On 29 September 2026 the baker reported that the oven had been installed and the bakehouse had opened.",
       "location_note": "The pin marks Puyméras town hall as a reference for the campaign’s town."
     }
   },
@@ -710,7 +736,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Montanges town hall",
-    "detail": "A dairy farm in Montanges raised €8,450 in donations with rewards to start making cheese on the farm. The farmers budgeted €9,000 for the first stage, a processing room and its equipment.",
+    "detail": "Mont des Anges planned to make cheese from its own milk for sale at the farm. By 3 December 2023, 87 contributors had given €8,450. The first €9,000 of the budget covered hygienic wall panels, a moulding table, cheese moulds and ripening boards.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -736,7 +762,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Bouglainval town hall",
-    "detail": "Le Juliette sought a loan to finish fitting out a village grocery and café. MiiMOSA recorded the full €30,000 target as funded on 2 November 2023.",
+    "detail": "Le Juliette raised €30,000 from 110 lenders on MiiMOSA to finish its village grocery and café. The loan reached its target on 2 November 2023 and covered a third of the €90,000 financing plan. Bouglainval’s town hall lists a local produce section and a service for customer orders.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -747,6 +773,8 @@
     "source_note": {
       "publisher": "MiiMOSA",
       "title": "Création d’un bar-épicerie favorisant les circuits courts",
+      "additional_title": "Bouglainval town hall – local shops and services",
+      "additional_url": "https://mairie-bouglainval.fr/commune/commercants-artisans/",
       "url": "https://miimosa.com/projects/creation-d-un-bar-epicerie-favorisant-les-circuits-courts",
       "fact": "MiiMOSA marked the €30,000 loan funded on 2 November 2023 against a €30,000 target. The financing plan totalled €90,000. The loan terms listed 6.5% annual interest for 60 months.",
       "location_note": "The pin marks Bouglainval town hall. The campaign identifies Bouglainval in Eure-et-Loir as the site of the shop."
@@ -762,7 +790,7 @@
     "source": "public_reference",
     "location_precision": "town",
     "shape": "Town reference point at Étréchy town hall",
-    "detail": "A public and citizen-backed company built a solar park on unused industrial land at Les Hautes Prasles in Étréchy. Énergie Partagée reports investing €157,795 in the project company against a €4 million project budget.",
+    "detail": "A 4.7 MW solar park began generating power on former industrial land in Étréchy in June 2023. The project secured a 20-year electricity contract to supply the Paris district cooling network. Énergie Partagée invested €157,795 in the company behind the €4 million park.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -787,7 +815,7 @@
     "category": "retail",
     "name": "L’Aura Comptoir d’Antan grocery",
     "shape": "Town reference point at Saint-Hilaire-du-Harcouët town hall",
-    "detail": "A grocer sought equipment to sell unpackaged goods by weight at an existing shop. On 26 June 2022, 73 lenders had covered the full €15,000 MiiMOSA target.",
+    "detail": "A grocer planned to add a counter for unpackaged foods at Comptoir des Isles while keeping its regional products and gift baskets. On 26 June 2022, 73 lenders met the €15,000 target for equipment. The €80,000 plan also included a bank loan and the grocer’s own contribution.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -813,7 +841,7 @@
     "category": "social-events",
     "name": "Big Luck board-game restaurant and brewery",
     "shape": "Town reference point at Marquette-lez-Lille town hall",
-    "detail": "La Luck and Brasserie du Goulot planned a board-game restaurant and microbrewery inside a former flour mill. Their rewards campaign raised €23,715 against a €30,000 target while the opening was delayed.",
+    "detail": "La Luck and Brasserie du Goulot planned a board-game restaurant and microbrewery beneath the silos of a former flour mill. They offered beer from their first batch as a reward while the opening was delayed. On 9 January 2024, MiiMOSA recorded €23,715 from 106 contributors against a €30,000 target.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -839,7 +867,7 @@
     "category": "agriculture",
     "name": "Conca d’Oru heritage grain mill",
     "shape": "Town reference point at Patrimonio town hall",
-    "detail": "Farmers in Patrimonio sought a stone mill to make flour from heritage grains. Their rewards campaign raised €12,128 against a €20,000 target, enough for the €12,000 mill stage.",
+    "detail": "Farmers in Patrimonio sowed about 20 heritage grain varieties on 11 hectares and sought a stone mill to make flour for local bread. Their rewards campaign raised €12,128 by 10 October 2026. That covered the €12,000 mill budget, with a grain sorter and huller making up the rest of the €20,000 target.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -865,7 +893,7 @@
     "category": "energy",
     "name": "Sainte-Rose wind farm",
     "shape": "Town reference point at Sainte-Rose town hall",
-    "detail": "Eight turbines at Bellevue and L’Espérance feed Guadeloupe’s electricity grid. A lending campaign for Sainte-Rose Energies reached its €500,000 target with 514 lenders.",
+    "detail": "Eight turbines at Bellevue and L’Espérance began supplying Guadeloupe’s grid in November 2018. The operator uses batteries to store power when winds exceed the forecast and release it when they fall short. Sainte-Rose Energies raised €500,000 from 514 lenders through five-year minibons.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -891,7 +919,7 @@
     "category": "agriculture",
     "name": "Maison du Cacao de Martinique",
     "shape": "Town reference point at Le Lorrain town hall",
-    "detail": "VALCACO set out to turn a former sugar works in Le Lorrain into a centre for cocoa growers and visitors. Its rewards campaign raised €9,030 from 58 contributors against an initial €15,000 target.",
+    "detail": "VALCACO chose a former sugar works in Le Lorrain as a meeting place for cocoa growers and visitors. Its rewards campaign raised €9,030 from 58 contributors by 31 December 2024 against a €15,000 first target. The island’s tourism authority lists a museum, workshops and cocoa tastings at the site.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -919,7 +947,7 @@
     "category": "energy",
     "name": "Cambaie solar farm",
     "shape": "Town reference point at Saint-Paul town hall",
-    "detail": "A former landfill in Saint-Paul became the Écocité Phaonce solar farm. A share issue reserved for La Réunion residents raised €210,100 from 23 investors against a €210,000 target.",
+    "detail": "A former landfill in Saint-Paul now hosts the 7,000-panel Écocité Phaonce solar farm, inaugurated on 30 June 2025. A share issue reserved for La Réunion residents raised €210,100 from 23 investors against a €210,000 target. They invested through a company that holds shares in the plant’s project company.",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -955,12 +983,12 @@
         5.0139
       ]
     },
-    "detail": "A family apiary sought support for its switch to organic honey production. Its rewards campaign raised €10,510 from 66 contributors.",
+    "detail": "The Macouria beekeepers put four years of research, equipment, travel and lost colonies at €17,000 as they moved to organic honey production. Their rewards campaign raised €10,510 from 64 contributors by 24 September 2020, above the revised €10,000 target.",
     "source_note": {
       "publisher": "MiiMOSA",
       "title": "Préserver le plus pur des biotopes",
       "url": "https://miimosa.com/projects/preserver-le-plus-pur-des-biotopes",
-      "fact": "After passing its €3,000 and €6,000 milestones, the apiary raised its target to €10,000. MiiMOSA marked the campaign funded on 24 September 2020 with €10,510 from 66 contributors.",
+      "fact": "After passing its €3,000 and €6,000 milestones, the apiary raised its target to €10,000. MiiMOSA marked the campaign funded on 24 September 2020 with €10,510 from 64 contributors.",
       "location_note": "The pin marks Macouria town hall. The campaign identifies the honey business on Route de la Carapa in the same commune."
     }
   },
@@ -981,7 +1009,7 @@
         -12.7807
       ]
     },
-    "detail": "In Cavani, residents could exchange used drinks cans for a discount on groceries and basic supplies. A rewards campaign raised €5,040 to support the shop.",
+    "detail": "At a volunteer-run grocery in Cavani, residents could pay part of their bill for rice, flour or soap with used drinks cans. The campaign raised €5,040 by 13 May 2016. The organisers budgeted €4,500 a year for groceries and essentials and €500 for a shared telephone service.",
     "source_note": {
       "publisher": "KissKissBankBank",
       "title": "Mayotte plus propre – par et pour ses habitants !!!",

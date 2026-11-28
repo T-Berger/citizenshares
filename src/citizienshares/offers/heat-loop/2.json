@@ -1,0 +1,30 @@
+{
+  "project_id": "heat-loop",
+  "project_name": "Village heat loop",
+  "offer_id": "heat-loop-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Heat Cooperative",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 5000000,
+  "target_minor": 10000000,
+  "revenue_model": "A heating cooperative would lay insulated pipes, charge a connection fee and bill participating households for the heat they use.",
+  "use_of_proceeds": "€70,000 for insulated pipe, €24,000 for connections and €6,000 for testing.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Publish a proposed pipe route and estimated connection costs.",
+    "Compare signed connection agreements with the number needed to begin construction.",
+    "After the first heating season, compare signed and completed connections, one-time connection fees and metered heat sold with the network forecast."
+  ],
+  "missed_minimum": "Below €50,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "If 30 households expressed interest and 20 connected, €500 connection fees bring in €10,000 once. At 6 MWh per home and €90/MWh, seasonal heat sales reach €10,800. Five delayed connections defer €2,500 in fees and €2,700 in heat sales."
+}

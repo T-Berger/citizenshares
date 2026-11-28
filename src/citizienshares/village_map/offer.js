@@ -187,7 +187,7 @@ function renderOffer(offer, requestedVersion) {
   const published = formatDate(offer.published_on);
   element("edition").textContent = "Version " + offer.version + " · Published " + published;
   element("permalink").href = pagePath + "?version=" + offer.version;
-  element("solar-chain-link").hidden = projectId !== "mill-roof" || offer.version !== 2;
+  element("solar-chain-link").hidden = projectId !== "mill-roof" || offer.version < 2;
   const archive = pagePath + "/versions/" + offer.version;
   element("specimen").href = archive + "/specimen";
   element("risks").href = archive + "/risks";
@@ -200,7 +200,7 @@ function renderOffer(offer, requestedVersion) {
   }
   element("closing-date").textContent = formatDate(offer.closes_on);
   if (offer.closes_on < new Date().toISOString().slice(0, 10)) {
-    element("offer-kind").textContent = "Fictional share offer · Historical example";
+    element("offer-kind").textContent = "Practice share offer · Past closing date";
   }
   element("price").textContent = formatEuros(price);
   element("minimum").textContent = formatMinimum(offer);

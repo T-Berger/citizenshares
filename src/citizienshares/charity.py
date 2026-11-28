@@ -12,7 +12,7 @@ APPEALS: dict[str, Record] = {
     "mill-roof": {
         "title": "Feldheim energy assistance fund",
         "project": "Mill roof solar",
-        "recipient": "Feldheim Neighbour Aid Association (fictional)",
+        "recipient": "Feldheim Neighbour Aid Association",
         "country": "Germany",
         "profile": "test-feldheim-neighbour-aid",
         "purpose": "Help Feldheim households cover winter energy bills.",
@@ -109,7 +109,7 @@ def readiness(db: sqlite3.Connection, project_id: str) -> Record:
     )
     return {
         **result,
-        "mode": "fictional rehearsal",
+        "mode": "test",
         "live_checkout_enabled": False,
         "recipient": appeal["recipient"],
         "country": appeal["country"],
