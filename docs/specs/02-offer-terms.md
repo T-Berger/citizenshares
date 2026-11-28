@@ -4,11 +4,23 @@
 
 **Dependencies.** Use the solar project identifier from [project discovery](01-project-discovery.md) and the investor journey in the [platform plan](../platform-plan.md). [Subscriptions and closing](03-subscriptions-and-closing.md) will use the published terms version.
 
-## Proposed tasks
+## Read the example
 
-- [ ] **OFFER-01** Create one fictional offer record for `mill-roof`. Give it an offer ID, issuer, share class, unit price, currency, minimum subscription per investor, minimum raise for closing, target, closing date and sample signatory. Verify that the fixture resolves to one catalog project and expresses euros separately from share units.
-- [ ] **OFFER-02** Build the read-only offer detail from that record. Show the use of proceeds, fees, milestones and missed-target policy. Verify that a resident can identify what the company would spend on the array and what happens to funds if the target is missed.
-- [ ] **OFFER-03** Describe voting, dividends, dilution and restrictions on selling. Verify that a reader can explain why forecast electricity revenue may produce no declared dividend and how a roof repair could result in a loss.
+With the local app running, open `/projects/mill-roof/offer`. The issuer, signatory and dates are fictional. The current JSON is at `/api/v1/projects/mill-roof/offer`. Version 1 is permanently identified by `/api/v1/projects/mill-roof/offer/versions/1`. Publish later revisions as new records so the original remains readable. [Version 1 record](../../src/citizienshares/offers/mill-roof/1.json)
+
+## Resident user story
+
+As a Feldheim resident, I can open Mill roof solar from its map pin or its entry under **Energetic Projects** and read the same fictional share offer. I want to know who would own the panels, what buying four shares would cost me, and what would happen to my money if the project fell short.
+
+1. Select the solar pin and follow **Read the share offer** in the map popup. From the project directory, expanding **Mill roof solar** offers the same link.
+2. Find Mill Roof Solar Company as the issuer. Four ordinary voting shares at €25 each cost €100. The company would earn money from electricity sales, and roof problems could leave shareholders with a loss.
+3. Read what happens at closing. Below €60,000, subscribers would get their money back. Between the minimum and the €100,000 target, the company would fit a smaller array and publish a revised budget.
+
+## Tasks
+
+- [x] **OFFER-01** Link one fictional offer to `mill-roof` in the project catalog. Each share costs €25. The minimum subscription is four shares (€100), the minimum raise is €60,000 and the target is €100,000.
+- [x] **OFFER-02** Show the use of proceeds, fees, milestones and missed-target policy from the same record. A resident can see how a smaller raise would change the array and what happens below the minimum.
+- [x] **OFFER-03** Describe voting, dividends, dilution, transfer restrictions and downside risk. A resident can read why electricity revenue might yield no dividend and how roof repairs could cause a loss.
 - [ ] **OFFER-04** Publish a dated, versioned specimen offer document and risk disclosure. Link both from the offer. Verify that publishing a revised disclosure leaves the earlier version available through its original reference.
 - [ ] **OFFER-05** Show who would host subscriptions and handle complaints in the proposed partner model. Verify that a reviewer can identify the fictional offer, sample documents and provider role without supplying payment details.
 

@@ -293,6 +293,14 @@ noscript p {
   line-height: 1.55;
 }
 
+.offer-link {
+  display: inline-block;
+  padding-block: 0.35rem;
+  color: var(--pine);
+  font-weight: 650;
+  text-underline-offset: 0.18em;
+}
+
 .map-panel {
   grid-column: 2;
   grid-row: 1;

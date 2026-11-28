@@ -2,7 +2,7 @@
 
 A neighbor can browse Village Infrastructure Projects by category and see where each would operate. The discovery pilot uses fictional projects and public project locations.
 
-**Baseline and dependencies.** Run `uv run --locked citizenshares map` to open the Feldheim map. The map and directory share a catalog. One ordered category list supplies the directory headings and filter options. Future offer records will supply financial terms by project ID. [Project catalog](../../src/citizienshares/village_map/projects.json) · [Category list](../../src/citizienshares/village_map/categories.json) · [Offer terms](02-offer-terms.md) · [Village business use cases](10-project-use-cases.md)
+**Baseline and dependencies.** Run `uv run --locked citizenshares serve` to open the Feldheim map. The map and directory share a catalog. One ordered category list supplies the directory headings and filter options. The Mill roof solar card links to the versioned offer through its project ID. [Project catalog](../../src/citizienshares/village_map/projects.json) · [Category list](../../src/citizienshares/village_map/categories.json) · [Offer terms](02-offer-terms.md) · [Village business use cases](10-project-use-cases.md)
 
 ## Tasks
 

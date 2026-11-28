@@ -2,6 +2,7 @@
   {
     "id": "mill-roof",
     "category": "energy",
+    "offer_version": 1,
     "name": "Mill roof solar",
     "shape": "Installation site",
     "detail": "A village company would sell electricity from a shared rooftop array. Roof repairs or lower generation could reduce its income.",

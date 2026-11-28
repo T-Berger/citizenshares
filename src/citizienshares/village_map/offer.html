@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fictional share offer · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/offer.css">
+  <script src="/offer.js" defer></script>
+</head>
+<body>
+  <a href="#offer-title" class="skip-link">Skip to offer</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <span class="region">Feldheim, Brandenburg, Germany</span>
+    </div>
+  </header>
+  <main class="offer-page">
+    <a href="/" class="back-link"><span aria-hidden="true">←</span> Back to village map</a>
+    <header class="offer-heading">
+      <p class="offer-kind">Fictional share offer · Historical example</p>
+      <h1 id="offer-title" tabindex="-1">Share offer</h1>
+    </header>
+
+    <p id="load-status" role="status"></p>
+    <a id="current-offer" hidden>Open the current version</a>
+    <noscript><p>Enable JavaScript to read the offer terms and use the share estimator.</p></noscript>
+
+    <div id="offer-content" hidden>
+      <p class="offer-meta">
+        <span id="edition"></span>
+        <a id="permalink">Link to this version</a>
+        <a href="#units">Estimate share cost</a>
+      </p>
+      <div class="offer-summary">
+        <section class="offer-card key-terms" aria-labelledby="terms-title">
+          <h2 id="terms-title">Key terms</h2>
+          <dl class="facts">
+            <div><dt>Issuer</dt><dd id="issuer"></dd></div>
+            <div><dt>Sample signatory</dt><dd id="signatory"></dd></div>
+            <div><dt>Share class</dt><dd id="share-class"></dd></div>
+            <div><dt>Price per share</dt><dd id="price"></dd></div>
+            <div><dt>Minimum per investor</dt><dd id="minimum"></dd></div>
+            <div><dt>Minimum raise to close</dt><dd id="threshold"></dd></div>
+            <div><dt>Capital target</dt><dd id="target"></dd></div>
+            <div><dt>Closing date</dt><dd id="closing-date"></dd></div>
+          </dl>
+        </section>
+
+        <section class="offer-overview" aria-labelledby="business-title">
+          <h2 id="business-title">How the project earns money</h2>
+          <p id="revenue"></p>
+          <h3>What the money buys</h3><p id="proceeds"></p>
+          <h3 id="main-risk">What could go wrong?</h3>
+          <p id="risk"></p>
+        </section>
+      </div>
+      <div class="offer-layout">
+        <div class="offer-sections">
+          <section class="offer-card" aria-labelledby="plan-title">
+            <h2 id="plan-title">Project plan</h2>
+            <h3>Milestones</h3><ol id="milestones"></ol>
+            <h3>Fees</h3><p id="fees"></p>
+            <h3>If the minimum raise is missed</h3><p id="missed-minimum"></p>
+          </section>
+
+          <section class="offer-card" aria-labelledby="rights-title">
+            <h2 id="rights-title">Shareholder rights</h2>
+            <h3>Voting</h3><p id="voting"></p>
+            <h3>Dividends</h3><p id="dividends"></p>
+            <h3>Dilution</h3><p id="dilution"></p>
+            <h3>Transfers</h3><p id="transfer"></p>
+          </section>
+        </div>
+
+        <aside class="offer-card estimator" aria-labelledby="estimate-title">
+          <h2 id="estimate-title">Estimate share cost</h2>
+          <label for="units">Number of shares</label>
+          <input id="units" type="text" inputmode="numeric" autocomplete="off" aria-describedby="range-hint estimate-error">
+          <p id="range-hint"></p>
+          <p id="estimate-error" aria-live="polite"></p>
+          <div class="estimate-total">
+            <span id="cost-label">Illustrative share cost</span>
+            <output id="cost" for="units" aria-labelledby="cost-label" aria-live="polite"></output>
+          </div>
+        </aside>
+      </div>
+      <p class="offer-reference">Offer reference <span id="offer-id"></span></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -6,13 +6,26 @@ Imagine neighbors putting solar panels on the village hall. Who would own the pa
 
 There’s also a place for **community supporters**. A neighbor might help at a village meeting or donate to a local association that helps households with energy bills. Each charitable appeal has its own recipient and goal. Gifts and volunteer work confer no shares.
 
+## Run the app
+
+With Git and uv installed, run these commands in a terminal. The repository pins Python 3.13 and the dependency versions. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+```sh
+git clone https://github.com/T-Berger/citizenshares.git
+cd citizenshares
+uv sync --locked
+uv run --locked citizenshares serve
+```
+
+Open the URL printed in the terminal. Choose **Energetic Projects → Mill roof solar → Read the share offer**. Enter **10 shares** in the calculator to see **€250** at the fictional €25 unit price. You can inspect the terms, risks and dated version without an account or API keys. [Local app](http://127.0.0.1:8000/) · [Local setup, API and verification](docs/running-locally.md)
+
 ## Help shape the project
 
 We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizenshares/issues/new) · [How to contribute](CONTRIBUTING.md)
 
 ## Short feature plan
 
-The [delivery backlog](docs/specs/README.md) breaks this plan into small tasks and acceptance scenarios. The [first contribution](docs/specs/README.md#first-contribution) adds fictional offer terms to a project in the shared map catalog.
+The delivery backlog breaks this plan into small tasks and acceptance scenarios, starting with the runnable solar offer. [Specs and tasks](docs/specs/README.md)
 
 | Stage | What neighbors can do |
 | --- | --- |
@@ -24,19 +37,13 @@ The [delivery backlog](docs/specs/README.md) breaks this plan into small tasks a
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Try the interactive village map, the visual identity and the optional donation sandbox. Investment subscriptions, supporter accounts and smart contracts are planned.
+**Available today.** Browse the interactive village map, read the Mill roof solar share terms, calculate a sample share cost and retrieve a specific terms version. The optional donation sandbox runs through a separate CLI command. Investment subscriptions, supporter accounts and smart contracts are planned.
 
 ## Explore the village map
 
-From the repository root, start the local map with [uv](https://docs.astral.sh/uv/getting-started/installation/).
-
-```sh
-uv run --locked citizenshares map
-```
-
 The **Village Infrastructure Projects** directory groups fictional projects around Feldheim, Germany, into seven categories. Choose a category to see its projects on the map. Select a site, route or service area to read how the project could earn income and what could put it at risk. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
-Use `--port 8001` if port 8000 is busy. Press Ctrl+C in the terminal to stop the server.
+Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 

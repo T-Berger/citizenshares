@@ -2,9 +2,9 @@
 
 The [platform plan](../platform-plan.md) describes the village investment pilot. These specs break it into tasks a contributor can pick up and verify. Checked boxes identify behavior already present in the repository. Unchecked boxes describe proposed work, including decisions that need an issuer or provider.
 
-## First contribution
+## Next contribution
 
-Start with **OFFER-01**. Add one fictional share-offer record for `mill-roof` using its ID from the [project catalog](../../src/citizienshares/village_map/projects.json). Check that it resolves to the existing rooftop solar project and that its euro amounts are distinct from its share units. The same offer format can then support the grocery store, heating network and other businesses. [Offer terms tasks](02-offer-terms.md)
+Start with **SUB-01**. Pass the fictional Mill roof solar offer ID and its published version to a simulated subscription partner. Verify that a resident can leave that handoff without creating a commitment. The offer page and versioned JSON are available locally. Separate specimen documents and the planned partner and complaints information remain open in OFFER-04 and OFFER-05. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
 
 ## Specs and dependencies
 
@@ -23,7 +23,7 @@ Start with **OFFER-01**. Add one fictional share-offer record for `mill-roof` us
 
 ## Build order for the investment pilot
 
-1. **Make the first offer readable.** Pair the shared catalog with one `mill-roof` offer. A neighbor can go from the map to the issuer, price, use of proceeds and downside scenario.
+1. **Read the first offer.** A neighbor can follow the Mill roof solar project to the issuer, price, use of proceeds and downside scenario. The [fictional version 1 terms](../../src/citizienshares/offers/mill-roof/1.json) supply the local page and its API.
 2. **Take one test subscription through closing.** Use a simulated partner and fictional euros. Demonstrate withdrawal and a missed minimum as well as a successful close.
 3. **Show the shareholder what happened.** Issue ten fictional shares once and display the confirmed holding. In parallel, have an independent reviewer accept the solar commissioning report against the published agreement.
 4. **Run the rehearsal from a clean start.** Complete the investment case without a charity appeal. Repeat with a €5 gift and refund and compare the investment records. Document the separate live decision using the [EU launch brief](../eu-launch.md) and [payment design](../mollie.md).

@@ -8,7 +8,7 @@ All tasks are planned. Rehearse with a fictional investor, a simulated partner a
 
 ## Work items
 
-- [ ] **SUB-01** Build the partner handoff — the simulated partner receives the offer ID and version. A resident who abandons onboarding sees no commitment.
+- [ ] **SUB-01** Build a local partner simulator that receives the `offer_id` and integer `version` of the terms the resident viewed. For the first handoff, resolve `mill-roof-ordinary` version `1` to its archived record even if the current version has changed. Leaving before confirmation creates no commitment.
 - [ ] **SUB-02** Record the accepted order — one partner reference links the resident to their accepted terms, amount, timestamp and applicable withdrawal deadline. Replayed confirmations produce one commitment.
 - [ ] **SUB-03** Handle withdrawal — link to the partner’s withdrawal action, show its confirmed outcome and exclude revoked orders from closing. For funds already collected, track the return through provider confirmation.
 - [ ] **SUB-04** Reconcile payments — match the provider’s cleared EUR amount to the subscription reference. An unmatched, short or reversed payment enters review. Retrying an update counts the same euros once.
@@ -17,4 +17,4 @@ All tasks are planned. Rehearse with a fictional investor, a simulated partner a
 
 ## Acceptance scenario
 
-Rehearse three €100 orders for shares priced at €10. One resident withdraws, one payment fails, and one clears. With a €100 minimum and expired reflection periods, the registrar receives one eligible order for ten shares. Replay the closing event and verify one handoff. Repeat with a €200 minimum and verify the provider confirms the return of the €100 and the registrar receives no orders.
+Use a separate closing-test fixture with three €100 orders for shares priced at €10. One resident withdraws, one payment fails, and one clears. With a €100 minimum and expired reflection periods, the registrar receives one eligible order for ten shares. Replay the closing event and verify one handoff. Repeat with a €200 minimum and verify the provider confirms the return of the €100 and the registrar receives no orders. The published solar example keeps its €25 unit price and €60,000 minimum raise.

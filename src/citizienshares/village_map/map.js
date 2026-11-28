@@ -22,6 +22,13 @@ function makeNode(tag, className, text) {
   return element;
 }
 
+function createOfferLink(project) {
+  const link = makeNode("a", "offer-link", "Read the share offer");
+  link.href = "/projects/" + encodeURIComponent(project.id) + "/offer";
+  link.setAttribute("aria-label", "Read the share offer for " + project.name);
+  return link;
+}
+
 function createCard(project, list) {
   const item = makeNode("li", "project", "");
   const button = document.createElement("button");
@@ -33,6 +40,9 @@ function createCard(project, list) {
   button.append(key, label);
 
   const detail = makeNode("p", "project-detail", project.detail);
+  if (project.offer_version) {
+    detail.append(document.createElement("br"), createOfferLink(project));
+  }
   detail.id = project.id + "-detail";
   detail.hidden = true;
   button.setAttribute("aria-controls", detail.id);
@@ -75,6 +85,7 @@ function fitVisible() {
 }
 
 function selectProject(id) {
+  map?.closePopup();
   selectedId = id;
   for (const [projectId, card] of cards) {
     const active = projectId === id;
@@ -157,6 +168,12 @@ function initialiseMap() {
       if (card.top < list.top) directory.scrollTop += card.top - list.top;
       else if (card.bottom > list.bottom) directory.scrollTop += card.bottom - list.bottom;
     });
+    if (project.offer_version) {
+      const popup = document.createElement("div");
+      popup.append(makeNode("strong", "", project.name), document.createElement("br"), createOfferLink(project));
+      layer.bindPopup(popup);
+      layer.on("popupopen", () => layer.closeTooltip());
+    }
     layers.set(project.id, layer);
   }
   resetView.hidden = false;
