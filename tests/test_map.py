@@ -30,7 +30,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         ("logistics", "Logistics"),
         ("parking", "Monetized Parking"),
         ("social-events", "Social/Events"),
-        ("school", "School"),
+        ("school", "Schools"),
     ]
     assert {project["category"] for project in projects} == {
         category["id"] for category in categories

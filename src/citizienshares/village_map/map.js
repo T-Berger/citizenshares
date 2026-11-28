@@ -80,13 +80,11 @@ function projectStatus(project) {
   return project.source === "resident" ? "Resident proposal" : "Project concept";
 }
 
-function createFundingPanel(project) {
+function createFundingPanel(project, category) {
   const offer = offerFilters.get(project.id);
   const popup = makeNode("article", "map-card-popup map-funding-popup", "");
   const reference = project.source === "public_reference";
   const hero = makeNode("header", "popup-hero", "");
-  const category = project.category.split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   const location = makeNode("div", "popup-location", "");
   location.append(icon("pin"), makeNode("span", "", locationLabel(project)));
   popup.addEventListener("keydown", event => {
@@ -97,7 +95,7 @@ function createFundingPanel(project) {
     }
   });
   hero.append(
-    makeNode("span", "popup-eyebrow", category + " · " + projectStatus(project)),
+    makeNode("span", "popup-eyebrow", category.label + " · " + projectStatus(project)),
     makeNode("h3", "popup-title", project.name),
     location
   );
@@ -868,7 +866,7 @@ function updateMapAreaHint() {
   if (mapSearchHint.textContent !== hint) mapSearchHint.textContent = hint;
 }
 
-function initialiseMap() {
+function initialiseMap(categoryById) {
   map = L.map(mapElement, { minZoom: 1, maxZoom: 19, scrollWheelZoom: false });
   group = L.featureGroup().addTo(map);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -923,7 +921,7 @@ function initialiseMap() {
         layer.getPopup().getElement()?.querySelector("select, .funding-choice, a")?.focus({ preventScroll: true });
       };
     });
-    layer.bindPopup(() => createFundingPanel(project), {
+    layer.bindPopup(() => createFundingPanel(project, categoryById.get(project.category)), {
       className: "project-funding-popup",
       maxWidth: 380,
       minWidth: 260,
@@ -1095,7 +1093,7 @@ async function start() {
     document.getElementById("offer-filter-status").textContent = "Investment figures are unavailable.";
   });
   if (window.L) {
-    initialiseMap();
+    initialiseMap(categoryById);
   } else {
     showStatus("The map is unavailable. Explore the projects in the directory.");
   }
