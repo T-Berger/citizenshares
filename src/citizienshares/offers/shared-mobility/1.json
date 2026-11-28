@@ -1,0 +1,31 @@
+{
+  "project_id": "shared-mobility",
+  "project_name": "Shared bikes & cars",
+  "offer_id": "shared-mobility-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Shared Vehicles (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 2000000,
+  "target_minor": 4000000,
+  "revenue_model": "A mobility cooperative would charge by the hour and use rental income to insure, maintain and recharge the fleet.",
+  "use_of_proceeds": "€8,000 for bikes, €26,000 for a shared car and €6,000 for charging and storage.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Summarize the trip survey and compare possible hub locations.",
+    "Publish fleet, insurance and maintenance quotes alongside proposed hourly prices.",
+    "Report trial usage and downtime for each vehicle type.",
+    "Report paid rental hours and out-of-service days separately for bikes and cars."
+  ],
+  "missed_minimum": "Below €20,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "At €4 per hour, bikes booked for 200 hours earn €800 against €550 monthly fleet costs. Losing 60 hours leaves €560. A car booked for 90 hours at €10 earns €900 against €750 in costs. At 60 hours it falls €150 short."
+}

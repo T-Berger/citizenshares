@@ -1,0 +1,31 @@
+{
+  "project_id": "community-greenhouse",
+  "project_name": "Community greenhouse",
+  "offer_id": "community-greenhouse-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Covered Beds (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 1000000,
+  "target_minor": 2000000,
+  "revenue_model": "A growers' cooperative would plant in staggered batches, irrigate the beds and sell harvested greens to local kitchens.",
+  "use_of_proceeds": "€14,000 for covered growing space, €4,000 for irrigation and €2,000 for propagation trays.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Collect kitchen demand by variety and week.",
+    "Publish the cost of covered beds and irrigation with a planting schedule.",
+    "Compare the first saleable harvest with quantities ordered and delivered.",
+    "Record the kilograms harvested, the kilograms fit for sale and the quantities delivered to kitchens."
+  ],
+  "missed_minimum": "Below €10,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Four 250 kg harvests at €4/kg bring €4,000. Losing one harvest cuts saleable yield to 750 kg and receipts to €3,000, against €3,300 of seasonal costs."
+}

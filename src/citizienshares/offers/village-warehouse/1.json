@@ -1,0 +1,31 @@
+{
+  "project_id": "village-warehouse",
+  "project_name": "Village warehouse",
+  "offer_id": "village-warehouse-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Store Rooms (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 2500000,
+  "target_minor": 5000000,
+  "revenue_model": "A depot cooperative would rent pallet spaces and charge a handling fee when it accepts or dispatches goods.",
+  "use_of_proceeds": "€28,000 for racking, €14,000 for fit-out and €8,000 for handling equipment.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Summarize traders' storage needs and delivery windows.",
+    "Publish the proposed rack layout, capacity and fee schedule.",
+    "Report average occupied spaces and deliveries handled during a trial month.",
+    "Report occupied pallet spaces and handling fees alongside the share of bookings from the largest customer."
+  ],
+  "missed_minimum": "Below €25,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "A 200 m² store charges €8/m² per month. At 180 m² occupied it earns €1,440. At 100 m² it earns €800 against €1,000 running costs."
+}

@@ -208,7 +208,7 @@ def test_serve_resolves_each_advertised_offer_and_its_version(tmp_path: Path) ->
         assert (solar["minimum_raise_minor"], solar["target_minor"]) == (6_000_000, 10_000_000)
         assert date.fromisoformat(solar["published_on"]) < date.fromisoformat(solar["closes_on"])
         for path in (
-            "/api/v1/projects/heat-loop/offer",
+            "/api/v1/projects/harbour-gear-library/offer",
             "/api/v1/projects/unknown/offer",
             "/api/v1/projects/mill-roof/offer/versions/99999",
         ):

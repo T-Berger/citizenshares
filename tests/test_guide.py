@@ -88,9 +88,11 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
     assert "1 share at €25" in comparison["answer"] and "1 share at €20" in comparison["answer"]
     single = ask(api, "Which projects can I try with one share?")
     assert {s["url"] for s in single["sources"]} == {
-        *(s["url"] for s in comparison["sources"]),
-        "/projects/orchard-lane-cold-store/offer?version=1",
-        "/projects/valley-cycle-lockers/offer?version=1",
+        "/projects/mill-roof/offer?version=2",
+        "/projects/heat-loop/offer?version=1",
+        "/projects/fieldlink/offer?version=1",
+        "/projects/village-grocery/offer?version=2",
+        "/projects/shared-workshop/offer?version=1",
     }
     village = ask(api, "Find projects in Cloughjordan")
     assert {s["url"] for s in village["sources"]} == {
@@ -113,8 +115,8 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
         "/projects/local-farm",
     }
     solar_farm = ask(api, "What is the minimum for Community solar farm?")
-    assert "no published share offer" in solar_farm["answer"] and "€25" not in solar_farm["answer"]
-    assert solar_farm["sources"][0]["url"] == "/projects/solar-farm"
+    assert "1 share at €20" in solar_farm["answer"]
+    assert solar_farm["sources"][0]["url"] == "/projects/solar-farm/offer?version=1"
     missing = ask(api, "Lunar tramway on Jupiter")
     assert "No matching" in missing["answer"] and missing["sources"][0]["url"] == "/#projects"
 

@@ -1,0 +1,31 @@
+{
+  "project_id": "shop-to-let",
+  "project_name": "Shopfront to let",
+  "offer_id": "shop-to-let-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Market Premises (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 2000000,
+  "target_minor": 4000000,
+  "revenue_model": "A village property company would fund the refit, maintain the premises and collect rent from its tenant.",
+  "use_of_proceeds": "€26,000 for renovation, €10,000 for electrical work and €4,000 for access improvements.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Publish a condition survey and a measured floor plan.",
+    "Price the refit against rental terms discussed with potential merchants.",
+    "Report the handover date and first rent collected.",
+    "Report leased months, rent collected and ongoing costs during any vacancy."
+  ],
+  "missed_minimum": "Below €20,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Monthly rent of €900 less €300 upkeep leaves €600. A month between tenants costs €300 in cash and reduces the monthly result by €900."
+}

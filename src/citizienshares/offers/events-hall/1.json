@@ -1,0 +1,31 @@
+{
+  "project_id": "events-hall",
+  "project_name": "Community events hall",
+  "offer_id": "events-hall-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Hall Company (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 3000000,
+  "target_minor": 6000000,
+  "revenue_model": "A resident-owned venue would charge for room hire and budget for heating, cleaning and staffing between bookings.",
+  "use_of_proceeds": "€35,000 for the hall refit, €15,000 for accessible facilities and €10,000 for lighting.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Publish a summary of local booking needs and access barriers.",
+    "Cost the refit and test a draft hire calendar against winter running costs.",
+    "Report booked days and actual running costs after the first season.",
+    "Report booked event days, hire income and heating costs by month so residents can see seasonal changes."
+  ],
+  "missed_minimum": "Below €30,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Twelve event days at €250 earn €3,000 against €2,200 monthly running costs. In a quiet month, six days earn €1,500 and leave €700 uncovered."
+}

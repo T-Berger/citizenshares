@@ -13,6 +13,7 @@
   },
   {
     "id": "heat-loop",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -30,6 +31,7 @@
   },
   {
     "id": "fieldlink",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -70,6 +72,7 @@
   },
   {
     "id": "shared-workshop",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -81,6 +84,7 @@
   },
   {
     "id": "shared-mobility",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -92,6 +96,7 @@
   },
   {
     "id": "community-greenhouse",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -103,6 +108,7 @@
   },
   {
     "id": "home-renovations",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -120,6 +126,7 @@
   },
   {
     "id": "local-farm",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -137,6 +144,7 @@
   },
   {
     "id": "solar-farm",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -154,6 +162,7 @@
   },
   {
     "id": "shop-to-let",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -165,6 +174,7 @@
   },
   {
     "id": "boat-workshop",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -176,6 +186,7 @@
   },
   {
     "id": "village-warehouse",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -187,6 +198,7 @@
   },
   {
     "id": "fee-parking",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",
@@ -198,6 +210,7 @@
   },
   {
     "id": "events-hall",
+    "offer_version": 1,
     "village": "Feldheim",
     "region": "Brandenburg",
     "country": "Germany",

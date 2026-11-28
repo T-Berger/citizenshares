@@ -1,0 +1,31 @@
+{
+  "project_id": "boat-workshop",
+  "project_name": "Inland boat workshop",
+  "offer_id": "boat-workshop-ordinary",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Boat Repairs (fictional)",
+  "signatory": "Robin Linden, fictional director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 1500000,
+  "target_minor": 3000000,
+  "revenue_model": "A boatwright would charge for repair work and rent storage bays to owners between boating seasons.",
+  "use_of_proceeds": "€16,000 for repair equipment, €10,000 for covered storage and €4,000 for lifting gear.",
+  "fees": "The issuer covers administration from its operating budget. The practice investor pays €20 for one share.",
+  "milestones": [
+    "Publish a proposed bay layout and check trailer access.",
+    "Cost the workshop equipment and compare advance storage interest with capacity.",
+    "Report completed repair jobs and occupied bays after the first intake.",
+    "Report billed repair hours and the share of winter storage bays occupied."
+  ],
+  "missed_minimum": "Below €15,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "At €40 per repair hour and €75 per occupied bay, 80 hours and eight bays earn €3,800 against €3,000 monthly costs. A quiet month of 45 hours and four bays earns €2,100, a €900 shortfall."
+}
