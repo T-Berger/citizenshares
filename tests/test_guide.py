@@ -82,17 +82,17 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
         and "€25" in comparison["answer"]
     )
     assert [s["url"] for s in comparison["sources"]] == [
-        "/projects/mill-roof/offer?version=2",
+        "/projects/mill-roof/offer?version=3",
         "/projects/village-grocery/offer?version=2",
     ]
     assert "1 share at €25" in comparison["answer"] and "1 share at €20" in comparison["answer"]
     single = ask(api, "Which projects can I try with one share?")
     assert {s["url"] for s in single["sources"]} == {
-        "/projects/mill-roof/offer?version=2",
-        "/projects/heat-loop/offer?version=1",
-        "/projects/fieldlink/offer?version=1",
+        "/projects/mill-roof/offer?version=3",
+        "/projects/heat-loop/offer?version=2",
+        "/projects/fieldlink/offer?version=2",
         "/projects/village-grocery/offer?version=2",
-        "/projects/shared-workshop/offer?version=1",
+        "/projects/shared-workshop/offer?version=2",
     }
     village = ask(api, "Find projects in Cloughjordan")
     assert {s["url"] for s in village["sources"]} == {
@@ -102,7 +102,7 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
     lockers = ask(api, "What is the minimum for Valley cycle lockers?")
     assert "1 share at €12" in lockers["answer"]
     assert [s["url"] for s in lockers["sources"]] == [
-        "/projects/valley-cycle-lockers/offer?version=1"
+        "/projects/valley-cycle-lockers/offer?version=2"
     ]
     archived = ask(api, "What is the minimum for Lesbury Community Shop?")
     assert "24 April 2023" in archived["answer"] and "no shares" in archived["answer"]
@@ -116,7 +116,7 @@ def test_local_modes_use_current_catalog_and_versioned_evidence(api: Client) -> 
     }
     solar_farm = ask(api, "What is the minimum for Community solar farm?")
     assert "1 share at €20" in solar_farm["answer"]
-    assert solar_farm["sources"][0]["url"] == "/projects/solar-farm/offer?version=1"
+    assert solar_farm["sources"][0]["url"] == "/projects/solar-farm/offer?version=2"
     missing = ask(api, "Lunar tramway on Jupiter")
     assert "No matching" in missing["answer"] and missing["sources"][0]["url"] == "/#projects"
 
@@ -170,7 +170,7 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
     requests = []
     search = tool_call("search_projects", "call_search", {"query": "mill roof and village grocery"})
     terms = tool_call("read_offer_terms", "call_terms", {"project_ids": ["mill-roof"]})
-    source_id = "offer:mill-roof:2"
+    source_id = "offer:mill-roof:3"
 
     def exchange(request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
@@ -215,8 +215,8 @@ def test_responses_api_replays_calls_without_storage_and_returns_verified_source
         "mode": "openai",
         "sources": [
             {
-                "label": "Mill roof solar · offer version 2",
-                "url": "/projects/mill-roof/offer?version=2",
+                "label": "Mill roof solar · offer version 3",
+                "url": "/projects/mill-roof/offer?version=3",
             }
         ],
     }
@@ -313,7 +313,7 @@ def test_financial_comparison_requires_exact_minimums_and_both_versioned_offers(
     outcome: str,
 ) -> None:
     question = "Compare the minimum subscriptions and risks for Mill roof solar and Village grocery"
-    source_ids = ["offer:mill-roof:2", "offer:village-grocery:2"]
+    source_ids = ["offer:mill-roof:3", "offer:village-grocery:2"]
     lookup = tool_call("read_offer_terms", "terms", {"project_ids": ["mill-roof"]})
     expected = (
         "Mill roof solar has a €25 minimum and a risk of expensive roof repairs. "
@@ -351,7 +351,7 @@ def test_financial_comparison_requires_exact_minimums_and_both_versioned_offers(
     mock_model(monkeypatch, exchange)
     response = ask(api, question)
     assert [s["url"] for s in response["sources"]] == [
-        "/projects/mill-roof/offer?version=2",
+        "/projects/mill-roof/offer?version=3",
         "/projects/village-grocery/offer?version=2",
     ]
     if outcome == "valid":
@@ -383,9 +383,14 @@ def test_archived_guide_citations_still_resolve_after_single_share_update(tmp_pa
         "/projects/mill-roof/offer?version=1",
         "/projects/village-grocery/offer?version=1",
     ]
-    for project_id, old_units, old_minimum in (("mill-roof", 4, 100), ("village-grocery", 3, 60)):
+    for project_id, old_units, old_minimum, latest in (
+        ("mill-roof", 4, 100, 3),
+        ("village-grocery", 3, 60, 2),
+    ):
         original = latest_repository.offer(project_id, "1")
         assert original is not None and original["minimum_units"] == old_units
         assert f"€{old_minimum} minimum for {old_units} shares" in earlier["answer"]
         current = latest_repository.offer(project_id)
-        assert current is not None and current["version"] == 2 and current["minimum_units"] == 1
+        assert (
+            current is not None and current["version"] == latest and current["minimum_units"] == 1
+        )

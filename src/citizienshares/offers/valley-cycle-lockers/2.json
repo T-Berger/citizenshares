@@ -1,0 +1,30 @@
+{
+  "project_id": "valley-cycle-lockers",
+  "project_name": "Valley cycle lockers",
+  "offer_id": "valley-cycle-lockers-ordinary",
+  "issuer": "Valley Locker Works",
+  "signatory": "Cycle parking project director",
+  "unit_price_minor": 1200,
+  "minimum_raise_minor": 1200000,
+  "target_minor": 2400000,
+  "revenue_model": "The operator would rent lockers by the month and charge for short-stay bicycle parking.",
+  "use_of_proceeds": "The €24,000 target covers €15,600 of locker units, €6,000 of installation and €2,400 for maintenance and administration.",
+  "fees": "The budget allocates €400 of the maintenance and administration allowance to setup administration. There is no investor subscription fee.",
+  "risk": "A busy summer could mask weak demand for monthly hire in winter. Empty bays would still need inspection.",
+  "missed_minimum": "Below €12,000 at closing, the project would not proceed and subscriptions would be returned.",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "minimum_units": 1,
+  "milestones": [
+    "Survey year-round demand and usable bicycle sizes.",
+    "Agree a suitable site and obtain a quote for the first bank of lockers.",
+    "For the first three months, record monthly hires and short-stay bookings separately. Compare income with inspections and maintenance costs, including costs for empty bays."
+  ],
+  "voting": "Each ordinary share carries one vote.",
+  "dividends": "A distribution would depend on profits, available cash and a decision by the company.",
+  "dilution": "A later issue could reduce an existing holder’s percentage ownership.",
+  "transfer": "A share transfer would require board approval. There is no ready resale market."
+}

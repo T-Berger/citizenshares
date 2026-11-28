@@ -1,0 +1,30 @@
+{
+  "project_id": "shared-workshop",
+  "project_name": "Shared village workshop",
+  "offer_id": "shared-workshop-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Bench Works",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 1500000,
+  "target_minor": 3000000,
+  "revenue_model": "A makers' cooperative would rent workbenches by the hour and run paid classes, with time reserved for induction and maintenance.",
+  "use_of_proceeds": "€18,000 for tools, €9,000 for benches and ventilation and €3,000 for installation.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Publish the most requested tools and classes.",
+    "Price the bench layout, ventilation and maintenance allowance.",
+    "During the trial, report paid bench hours, class attendance and revenue from each. Record bookings lost to maintenance alongside the cost of repairs."
+  ],
+  "missed_minimum": "Below €15,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "120 bench hours at €8 and four €100 classes generate €1,360. A machine repair costing €250 that cancels 20 hours and a class reduces receipts to €1,100 before other costs."
+}

@@ -1,0 +1,30 @@
+{
+  "project_id": "orchard-lane-cold-store",
+  "project_name": "Orchard Lane cold store",
+  "offer_id": "orchard-lane-cold-store-ordinary",
+  "issuer": "Orchard Lane Storage Company",
+  "signatory": "Storage project director",
+  "unit_price_minor": 4000,
+  "minimum_raise_minor": 2400000,
+  "target_minor": 4800000,
+  "revenue_model": "The company would charge producers for refrigerated storage by the pallet-week.",
+  "use_of_proceeds": "Of the €48,000 target, €28,000 would buy refrigeration and insulation, €12,000 would fund fit-out and €8,000 would cover commissioning and an operating reserve.",
+  "fees": "The budget sets aside €800 of the reserve for administration. The investor would pay the stated price per share.",
+  "risk": "Electricity is needed even when few pallets are booked. A refrigeration failure could also spoil a customer's stock.",
+  "missed_minimum": "Below €24,000 at closing, the offer would lapse and subscriptions would be returned.",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "minimum_units": 1,
+  "milestones": [
+    "Compare seasonal booking estimates with the cost of running a cold room.",
+    "Price the insulated room, cooling unit and emergency storage arrangement.",
+    "During the first harvest cycle, record booked pallet-weeks, storage fees and electricity costs. Compare paid occupancy with the seasonal bookings forecast before adding capacity."
+  ],
+  "voting": "Each ordinary share carries one vote.",
+  "dividends": "A distribution would depend on profits, available cash and a decision by the company.",
+  "dilution": "A later issue could reduce an existing holder’s percentage ownership.",
+  "transfer": "A share transfer would require board approval. There is no ready resale market."
+}

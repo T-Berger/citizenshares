@@ -48,7 +48,7 @@
       const data = await result.json();
       if (generation !== accountGeneration) return;
       if (!data.holdings.length) {
-        container.textContent = "The registrar has not issued any fictional shares to this account.";
+        container.textContent = "The registrar has not issued any practice shares to this account.";
       }
       for (const holding of data.holdings) {
         const panel = document.createElement("section");

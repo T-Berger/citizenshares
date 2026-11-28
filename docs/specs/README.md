@@ -23,7 +23,7 @@ Run `uv run --locked citizenshares rehearse` with Node.js 22 to exercise the com
 
 ## Build order for the investment pilot
 
-1. **Read the first offer.** A neighbor can follow the Mill roof solar project to the issuer, price, use of proceeds and downside scenario. The [fictional version 2 terms](../../src/citizienshares/offers/mill-roof/2.json) let a resident review and confirm one €25 practice share.
+1. **Read the first offer.** A neighbor can follow the Mill roof solar project to the issuer, price, use of proceeds and downside scenario. The [version 3 terms](../../src/citizienshares/offers/mill-roof/3.json) let a resident review and confirm one €25 practice share.
 2. **Take one test subscription through closing.** Use a simulated partner and fictional euros. Demonstrate withdrawal and a missed minimum as well as a successful close.
 3. **Show the shareholder what happened.** Issue ten fictional shares once and display the confirmed holding. In parallel, have an independent reviewer accept the solar commissioning report against the published agreement.
 4. **Run the rehearsal from a clean start.** Complete the investment case without a charity appeal. Repeat with a €5 gift and refund and compare the investment records. Document the separate live decision using the [EU launch brief](../eu-launch.md) and [payment design](../mollie.md).

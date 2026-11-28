@@ -1,0 +1,30 @@
+{
+  "project_id": "home-renovations",
+  "project_name": "Home energy renovations",
+  "offer_id": "home-renovations-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Retrofit Works",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 2500000,
+  "target_minor": 5000000,
+  "revenue_model": "The company would quote for each job, buy materials and earn installation fees. Households would keep any savings on their energy bills.",
+  "use_of_proceeds": "€30,000 for tools and access equipment, €15,000 for crew training and €5,000 for safety equipment.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Summarize interest across the service area without publishing household addresses.",
+    "Build an installation quote with separate estimates for materials and labor.",
+    "For completed jobs, compare actual labor and material costs with quoted amounts. Publish the combined installation margin without identifying households."
+  ],
+  "missed_minimum": "Below €25,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Ten €2,000 installation contracts represent €20,000. Completing eight earns €16,000 against €14,000 of crew and material costs. The €2,000 margin belongs to the installer. Estimated household bill savings of €150 per home accrue to the households."
+}

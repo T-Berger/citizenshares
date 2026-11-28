@@ -54,11 +54,11 @@ def test_populated_volume_keeps_the_old_purchase_terms_and_saved_estimate(
     assert current.post(BASE + "/login", json=user, headers=HEADERS).status_code == 200
     assert current.get(SAVED_ESTIMATES).get_json() == {"investments": [saved]}
     assert (saved["version"], saved["units"], saved["amount_minor"]) == (1, 4, 10_000)
-    for project_id, price in (("mill-roof", 2500), ("village-grocery", 2000)):
+    for project_id, price, version in (("mill-roof", 2500, 3), ("village-grocery", 2000, 2)):
         api = f"/api/v1/projects/{project_id}/offer"
         offer = current.get(api).get_json()
         assert (offer["version"], offer["minimum_units"], offer["unit_price_minor"]) == (
-            2,
+            version,
             1,
             price,
         )
@@ -66,12 +66,14 @@ def test_populated_volume_keeps_the_old_purchase_terms_and_saved_estimate(
         provider = f"/projects/{project_id}/offer/provider"
         handoff = {"offer_id": offer["offer_id"], "units": 1}
         assert current.get(provider, query_string=handoff | {"version": 1}).status_code == 400
-        quote = current.get(provider, query_string=handoff | {"version": 2})
+        quote = current.get(provider, query_string=handoff | {"version": version})
         assert quote.status_code == 200 and f">€{price // 100}.00</output>" in quote.get_data(
             as_text=True
         )
         result = current.put(
-            SAVED_ESTIMATES + "/" + project_id, json={"version": 2, "units": 1}, headers=HEADERS
+            SAVED_ESTIMATES + "/" + project_id,
+            json={"version": version, "units": 1},
+            headers=HEADERS,
         )
         assert result.status_code == 200
         estimate = next(

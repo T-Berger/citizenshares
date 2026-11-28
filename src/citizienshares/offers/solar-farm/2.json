@@ -1,0 +1,30 @@
+{
+  "project_id": "solar-farm",
+  "project_name": "Community solar farm",
+  "offer_id": "solar-farm-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Field Solar",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 5000000,
+  "target_minor": 10000000,
+  "revenue_model": "The cooperative would lease the site and install and maintain the panels. It would earn income from metered electricity exports after grid connection.",
+  "use_of_proceeds": "€74,000 for panels and mounting, €16,000 for inverters and €10,000 for grid works.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Publish a site sketch showing boundaries, footpaths and maintenance access.",
+    "Compare the proposed lease start with a documented grid connection timetable.",
+    "Record the date of first export and the months of rent paid before that date. Compare monthly metered exports and electricity sales with the forecast."
+  ],
+  "missed_minimum": "Below €50,000 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "At €0.10/kWh, forecast exports of 12,000 kWh would earn €1,200 in the first month. Exporting 9,000 kWh would bring in €900 before maintenance costs."
+}

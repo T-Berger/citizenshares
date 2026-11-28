@@ -24,7 +24,7 @@ def test_donation_page_explains_the_test_mode_and_displayed_share_minimum(
 
     assert page.status_code == 200
     assert b"No real money is collected" in page.data
-    assert b"minimum amounts for fictional practice share subscriptions" in page.data
+    assert b"minimum amounts for practice share subscriptions" in page.data
     assert b"/donate.js" in page.data
 
 
@@ -39,8 +39,8 @@ def test_donation_page_links_only_to_published_practice_appeal(
     page = client.get(path).get_data(as_text=True)
 
     assert f'href="{appeal}">Try the €5 practice checkout</a>' in page
-    assert "Feldheim Neighbour Aid Association (fictional)" in page
-    assert "Fictional Village Hall Repair Fund" in page
+    assert "Feldheim Neighbour Aid Association" in page
+    assert "<dd>Village Hall Repair Fund</dd>" in page
     assert b"Start practice checkout" in client.get(appeal).data
 
     monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")

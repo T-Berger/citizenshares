@@ -1,0 +1,30 @@
+{
+  "project_id": "local-farm",
+  "project_name": "Local produce farm",
+  "offer_id": "local-farm-ordinary",
+  "version": 2,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-02-28",
+  "issuer": "Feldheim Produce Boxes",
+  "signatory": "Robin Linden, director",
+  "share_class": "Ordinary voting shares",
+  "currency": "EUR",
+  "unit_price_minor": 2000,
+  "minimum_units": 1,
+  "minimum_raise_minor": 1250000,
+  "target_minor": 2500000,
+  "revenue_model": "The cooperative would sell weekly produce boxes and sell seasonal vegetables at a farm stand.",
+  "use_of_proceeds": "€18,000 for packing and cooling equipment and €7,000 for reusable crates.",
+  "fees": "The issuer would cover administration from its operating budget. The investor would pay €20 for one share.",
+  "milestones": [
+    "Publish the proposed crop calendar and pickup options.",
+    "Price the packing equipment and calculate the cost per box at different harvest yields.",
+    "For each pickup round, compare boxes promised with boxes delivered. Record how much produce came from the farm and what it cost to buy in any shortfall."
+  ],
+  "missed_minimum": "Below €12,500 the offer lapses and collected funds are due back. A smaller successful raise funds a scaled first phase.",
+  "voting": "One issued ordinary share carries one vote.",
+  "dividends": "A distribution requires available profits and an issuer declaration. Operating revenue funds the business first.",
+  "dilution": "Issuing further shares can reduce the percentage held by existing owners.",
+  "transfer": "A sale requires a willing buyer, issuer approval and a registrar entry. There is no public market.",
+  "risk": "Fulfilling 400 boxes at €15 earns €6,000. A poor harvest allowing only 280 boxes reduces earned receipts to €4,200. Prepaying buys a produce delivery. Share ownership requires a separate registrar allotment."
+}

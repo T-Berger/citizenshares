@@ -4,7 +4,7 @@
     "operations": "Mill Roof Solar Company would prepare the roof, fit panels and sell the electricity measured at the grid connection.",
     "benefit": "Residents could see how much power a familiar roof generates without setting aside another parcel of land.",
     "risk": "A roof repair could consume money meant for panels. A smaller array would earn less from electricity sales.",
-    "metric": "Compare the first month's metered electricity, in kilowatt-hours, with the forecast for the number of panels actually fitted.",
+    "metric": "Compare monthly electricity exports in kilowatt-hours with the forecast for the panels fitted. Alongside each reading, record days when roof work or equipment faults stopped generation.",
     "participation": "Neighbors could review the proposed installation access and flag delivery times that would block the mill entrance.",
     "milestones": [
       "Publish the roof inspection and the panel count it supports.",
@@ -17,7 +17,7 @@
     "operations": "A heating cooperative would lay insulated pipes, charge a connection fee and bill participating households for the heat they use.",
     "benefit": "Homes on the route could use a shared heat source and arrange maintenance through one operator.",
     "risk": "If households postpone connecting, the cooperative would still have to maintain the whole pipe route with fewer heat bills to cover it.",
-    "metric": "Track connected buildings and metered heat delivered each heating season against the figures used to size the network.",
+    "metric": "Each heating season, compare heat entering the pipes with the total metered at connected buildings. The difference shows how much heat the operator supplied but could not bill.",
     "participation": "Households on the route could indicate interest in connecting and tell planners when roadworks would make access difficult.",
     "milestones": [
       "Publish a proposed pipe route and estimated connection costs.",
@@ -30,7 +30,7 @@
     "operations": "A local operator would lay fibre, connect premises and charge each subscriber a monthly fee.",
     "benefit": "A hall could take bookings and run an online meeting while nearby households use their own connections.",
     "risk": "Most trenching costs fall due before the first bill. Low take-up could leave too few subscriptions to cover those costs.",
-    "metric": "Compare premises the fibre passes with paying connections, and report service interruptions affecting connected venues.",
+    "metric": "For each completed stretch of fibre, count premises passed and paying connections. Compare monthly fees from those connections with the cost of servicing the stretch.",
     "participation": "Households could register interest and venue organizers could identify rooms where an unreliable connection interrupts events.",
     "milestones": [
       "Publish a proposed service area and a summary of demand.",
@@ -43,8 +43,8 @@
     "operations": "The shop would buy stock from suppliers, refrigerate fresh food and earn its income at the till.",
     "benefit": "Residents without a car could buy staples locally and suggest pack sizes that suit their households.",
     "risk": "Fresh stock can spoil before it sells. A slow week could leave too little margin to cover wages and rent.",
-    "metric": "Report weekly sales, the cost of goods sold and the value of stock written off.",
-    "participation": "Neighbors could build a sample weekly basket and suggest the opening hours when they would actually shop.",
+    "metric": "Track weekly sales and stock written off by product group. Use delivery dates and till records to see which fresh items need smaller, more frequent orders.",
+    "participation": "Residents could list a week's groceries and their usual shopping times. The shop could use those lists to choose staples, pack sizes and opening hours.",
     "milestones": [
       "Publish the most requested staples and opening hours from a household survey.",
       "Cost the refrigeration, first stock order and weekly staffing.",
@@ -56,8 +56,8 @@
     "operations": "A bakers' cooperative would schedule oven runs around expected demand and earn income from bread, drinks and meals.",
     "benefit": "School-run families, shift workers and older residents could have a local place to pick up bread or sit together.",
     "risk": "If winter footfall falls, the ovens and counter still need energy and staff even when fewer loaves sell.",
-    "metric": "Compare weekday sales, unsold loaves and oven energy costs across busy and quiet weeks.",
-    "participation": "Residents could try a sample menu and help choose bread pickup times before the cooperative fixes its baking schedule.",
+    "metric": "For each oven run, record loaves baked, sold and left over. Compare that day's bread sales with flour, energy and bakers' time before adding another batch.",
+    "participation": "Residents could taste the proposed menu and choose bread pickup times before the cooperative sets its baking schedule.",
     "milestones": [
       "Share a trial menu and collect feedback on pickup times.",
       "Publish the fit-out budget and the cost of a typical day's baking.",
@@ -69,7 +69,7 @@
     "operations": "A makers' cooperative would rent workbenches by the hour and run paid classes, with time reserved for induction and maintenance.",
     "benefit": "A resident could repair a chair or learn a new joinery skill with access to a suitable bench and tools.",
     "risk": "A broken machine could cancel a class and several bench bookings before the repair bill is paid.",
-    "metric": "Compare paid bench hours and classes held with the hours lost to maintenance.",
+    "metric": "Track paid bench hours, class places filled and hours lost to repairs by machine. Record which bookings had to be cancelled so the cooperative can prioritise spare parts.",
     "participation": "Local makers could propose first classes and identify the tools they would use for a real repair.",
     "milestones": [
       "Publish the most requested tools and classes.",
@@ -82,7 +82,7 @@
     "operations": "A mobility cooperative would charge by the hour and use rental income to insure, maintain and recharge the fleet.",
     "benefit": "A household could use a bike for a short errand and book a car on the occasional day it needs to travel farther.",
     "risk": "Low weekday usage and time spent in the repair shop would reduce rental income while insurance costs continue.",
-    "metric": "Report paid rental hours and out-of-service days separately for bikes and cars.",
+    "metric": "For bikes and cars separately, record paid rental hours, days out for repair and requests turned away when every vehicle was booked. Compare weekday use with weekends before expanding the fleet.",
     "participation": "Residents could map typical trip lengths and suggest pickup times that fit work shifts or bus connections.",
     "milestones": [
       "Summarize the trip survey and compare possible hub locations.",
@@ -95,8 +95,8 @@
     "operations": "A growers' cooperative would plant in staggered batches, irrigate the beds and sell harvested greens to local kitchens.",
     "benefit": "Kitchen teams could plan menus around a nearby grower and receive greens soon after harvest.",
     "risk": "A pest outbreak could spoil a whole batch after the cooperative has paid for seed, water and growing time.",
-    "metric": "Record the kilograms harvested, the kilograms fit for sale and the quantities delivered to kitchens.",
-    "participation": "Cooks could compare sample varieties and share their typical weekly orders so growers can plan the planting schedule.",
+    "metric": "Record each cutting in kilograms, then weigh what kitchens accept and what goes unsold. Compare orders with the next planting batch before sowing more greens.",
+    "participation": "Kitchen teams could taste different salad varieties and share how many kilograms they expect to use each week.",
     "milestones": [
       "Collect kitchen demand by variety and week.",
       "Publish the cost of covered beds and irrigation with a planting schedule.",
@@ -108,11 +108,11 @@
     "operations": "The company would quote for each job, buy materials and earn installation fees. Households would keep any savings on their energy bills.",
     "benefit": "Homeowners could book a local crew and coordinate work on neighboring homes to reduce repeated travel.",
     "risk": "Hidden defects or extra labor on a fixed-price job could turn a booked contract into a loss for the installer.",
-    "metric": "Compare estimated and actual labor and materials per completed job, and publish aggregate installation margins.",
+    "metric": "For each completed installation, compare quoted and actual crew hours and material costs. Include return visits when reporting the combined margin across jobs.",
     "participation": "Residents could identify common insulation needs and preferred work periods through a survey. The public map would show only the service area.",
     "milestones": [
       "Summarize interest across the service area without publishing household addresses.",
-      "Price a sample installation with separate material and labor estimates.",
+      "Prepare a quote for a typical insulation job, with materials, labour and an allowance for hidden defects.",
       "Report completed installations and compare their combined costs with the quotes."
     ]
   },
@@ -121,11 +121,11 @@
     "operations": "The cooperative would sell weekly produce boxes and sell seasonal vegetables at a farm stand.",
     "benefit": "Families could collect a regular box nearby and see what the farm expects to harvest next.",
     "risk": "In a dry summer the farm might have to buy vegetables elsewhere to fill prepaid boxes, reducing its margin.",
-    "metric": "Report boxes promised and delivered, along with how much produce the farm had to buy in.",
+    "metric": "For each delivery week, record boxes promised and delivered and the cost of bought-in produce. Track farm-stand sales separately to see what the box subscriptions cover.",
     "participation": "Residents could suggest box sizes and pickup points, and share which vegetables they can use when harvests are heavy.",
     "milestones": [
       "Publish the proposed crop calendar and pickup options.",
-      "Cost the packing equipment and a sample box at different harvest yields.",
+      "Price the packing equipment and work out the cost of filling a box in a good harvest and a poor one.",
       "Report deliveries and the share of the first boxes grown on the farm."
     ]
   },
@@ -134,7 +134,7 @@
     "operations": "An energy cooperative would lease the site, install the panels and maintain them once the grid operator connects the array.",
     "benefit": "The village could produce power locally and track the output of a dedicated generating site.",
     "risk": "A delayed grid connection would leave the cooperative paying field rent before it could make its first electricity sale.",
-    "metric": "Track months of rent paid before the first export, then compare monthly metered output with forecast.",
+    "metric": "Track rent paid between signing the lease and the first grid export. Once connected, compare metered kilowatt-hours sold with the monthly forecast and record any export restrictions.",
     "participation": "Neighbors could walk the proposed field boundary with planners and identify footpaths, drainage or access that the layout should preserve.",
     "milestones": [
       "Publish a site sketch showing boundaries, footpaths and maintenance access.",
@@ -147,7 +147,7 @@
     "operations": "A village property company would fund the refit, maintain the premises and collect rent from its tenant.",
     "benefit": "A small trader could lease a usable shop and avoid paying for the entire building refit up front.",
     "risk": "If a tenant left, the company would lose that rent while insurance and building upkeep continued.",
-    "metric": "Report leased months, rent collected and ongoing costs during any vacancy.",
+    "metric": "Report months occupied, rent due and rent collected. During vacancies, record insurance, repairs and other costs the owner still has to pay before a new trader moves in.",
     "participation": "Prospective tenants could review a measured floor plan and describe their storage, delivery and step-free access needs.",
     "milestones": [
       "Publish a condition survey and a measured floor plan.",
@@ -160,7 +160,7 @@
     "operations": "A boatwright would charge for repair work and rent storage bays to owners between boating seasons.",
     "benefit": "Owners could have a boat serviced and stored at one local site, including when it is already out of the water.",
     "risk": "Unbooked winter bays would bring in no rent while the full shed lease and insurance remained due.",
-    "metric": "Report billed repair hours and the share of winter storage bays occupied.",
+    "metric": "Track repair hours billed against hours worked, and winter bay-weeks booked against those available. Compare storage income with shed rent and insurance for the full year.",
     "participation": "Boat owners could share trailer sizes, turning-space needs and the repairs for which they currently travel.",
     "milestones": [
       "Publish a proposed bay layout and check trailer access.",
@@ -173,7 +173,7 @@
     "operations": "A depot cooperative would rent pallet spaces and charge a handling fee when it accepts or dispatches goods.",
     "benefit": "A small shop could receive a bulk delivery without leasing a whole warehouse or staffing its own loading bay.",
     "risk": "Losing one large customer could leave many bays empty while the depot still had to pay wages and rent.",
-    "metric": "Report occupied pallet spaces and handling fees alongside the share of bookings from the largest customer.",
+    "metric": "Each month, record occupied pallet-days and deliveries handled. Calculate how many spaces would sit empty and how much handling income would fall away if the largest customer left.",
     "participation": "Traders could share pallet sizes and delivery windows to test whether the proposed loading hours fit their suppliers.",
     "milestones": [
       "Summarize traders' storage needs and delivery windows.",
@@ -186,7 +186,7 @@
     "operations": "A local operator would resurface and mark the bays, maintain payment equipment and charge an hourly parking fee.",
     "benefit": "Visitors could plan a short stop near local businesses, and residents could see how the lot affects parking on surrounding streets.",
     "risk": "If drivers choose nearby free spaces, paid occupancy could fall below the level needed to cover the lease and surface repairs.",
-    "metric": "Compare paid bay-hours with available bay-hours and report the fees collected.",
+    "metric": "Count paid bay-hours by time of day and repeat the nearby street count during the same hours. Compare fees collected with the lease, payment equipment and maintenance costs.",
     "participation": "Neighbors and local traders could join short parking counts and flag where queues or parked cars already obstruct access.",
     "milestones": [
       "Publish a parking count for the lot and nearby streets.",
@@ -199,7 +199,7 @@
     "operations": "A resident-owned venue would charge for room hire and budget for heating, cleaning and staffing between bookings.",
     "benefit": "Groups could book a local venue sized for their activity and check access before committing to a date.",
     "risk": "A busy summer calendar could still leave too few winter hire fees to cover heating and staffing.",
-    "metric": "Report booked event days, hire income and heating costs by month so residents can see seasonal changes.",
+    "metric": "Record room-hire income, heating, cleaning and staff time by month. Compare winter bookings with winter running costs before setting the next season's hire rates.",
     "participation": "Organizers and attendees could test the proposed room layout, flag access barriers and identify underserved times in the village calendar.",
     "milestones": [
       "Publish a summary of local booking needs and access barriers.",
@@ -212,7 +212,7 @@
     "operations": "Clubs would reserve a sailmaker's sewing machine or a set of rigging tools by the day. A coordinator would check each kit between hires and arrange deliveries to the next harbour.",
     "benefit": "A small club could mend its sails during the off-season without buying a machine it uses twice a year.",
     "risk": "If a tool comes back damaged, the next club could lose its booking while the library pays for repairs.",
-    "metric": "Track hire days, missed bookings and repair costs for each kit alongside the cost of moving it between harbours.",
+    "metric": "For each kit, record paid hire days, handover mileage and bookings missed through damage or late returns. Use those records to decide which tools need a second copy.",
     "participation": "Clubs could list the tools they need, the weeks they expect to use them and which deliveries they could share.",
     "milestones": [
       "Collect a season of requested hire dates from clubs at different harbours.",
@@ -225,7 +225,7 @@
     "operations": "Traders would pack prepaid orders in labelled crates. A driver would collect them at the market and deliver them to village pickup hosts on a weekly round, charging traders per crate.",
     "benefit": "A household could collect orders from several stalls in one stop. Each stall could offer delivery without sending its own van.",
     "risk": "A stop with few orders still takes driver time and fuel. Adding distant stops too early could make the round lose money.",
-    "metric": "Compare crate fees with driver time and vehicle costs for each round and record how many orders customers collect on time.",
+    "metric": "For each pickup point, count crates delivered and orders left uncollected. Compare fees per stop with the extra driver time and distance needed to serve it.",
     "participation": "Pickup hosts could propose opening hours and traders could count orders for each stop before the first route is drawn.",
     "milestones": [
       "Map the pickup points that have both a host and interested customers.",
@@ -238,7 +238,7 @@
     "operations": "A team would carry tools and worktables in a van. Local hosts would pay a session fee and provide space for instructors to help residents patch clothes and mend everyday items.",
     "benefit": "People could bring a torn coat or a wobbly stool to a nearby hall and learn a repair they can repeat at home.",
     "risk": "If a host cancels, the team could lose the session fee after paying for travel and the instructors' time.",
-    "metric": "Record attendance and items repaired at each stop, then compare host fees with travel and instructor costs for the tour.",
+    "metric": "At each stop, count items brought in, repairs completed and jobs waiting for parts. Compare host fees with travel and instructor hours before setting the next tour dates.",
     "participation": "Community halls could suggest dates and residents could describe the items they want to bring so the team packs suitable tools.",
     "milestones": [
       "Collect proposed dates and repair requests from hosts across the area.",
@@ -250,73 +250,73 @@
     "purpose": "Pool household contributions to pay for a shared harvest in County Tipperary.",
     "operations": "The growers deliver vegetables and herbs to a collection point in Cloughjordan Ecovillage twice a week. Members collect what their households need.",
     "benefit": "A shared collection point gives members regular access to produce grown nearby.",
-    "risk": "For a village studying this model, a useful question is how members would divide a smaller harvest after poor growing weather.",
+    "risk": "Members subscribe to a share of the harvest. The amount of produce available to collect depends on how the crops grow that season.",
     "participation": "The farm lists optional ways for members to help with growing, farm coordination and community events.",
-    "metric": "For a similar project, compare the number of member households with how much produce is available at each collection.",
+    "metric": "The farm lists a standard monthly harvest fee of €69.33 per adult, with children included. The fees help pay growers' wages and running costs.",
     "milestones": [
-      "For a similar farm, ask households what they would collect in each season.",
-      "Work out how membership fees could cover a grower’s wages.",
-      "Try one collection and record how much produce is left over."
+      "In 2025/26 the farm received €15,000 for farm equipment through the Growing Social Enterprise Fund.",
+      "During the same period a £5,000 Gaia Foundation grant paid for a seed-cleaning machine.",
+      "The farm also secured funding in 2025/26 to extend its online farmers' market to a collection hub in Nenagh."
     ]
   },
   "farchant-village-shop": {
     "purpose": "Restore a walkable place to buy groceries and meet neighbours in a Bavarian village.",
     "operations": "The shop sells everyday goods and regional products. Its café corner serves people stopping for lunch as well as shoppers.",
     "benefit": "Residents can buy essentials locally, and nearby producers have a village outlet for their goods.",
-    "risk": "A group considering a similar shop could test whether weekday sales would cover staffing and fresh stock.",
-    "participation": "The shop’s own account explains how residents came together after the previous grocer closed.",
-    "metric": "For a comparable shop, track how much fresh food sells before its use-by date.",
+    "risk": "The silent partnership agreement allocated a share of losses to each partner. A partner could lose up to the amount contributed.",
+    "participation": "Residents could become silent partners in €200 increments. The agreement gave each partner a vote regardless of the amount contributed.",
+    "metric": "The shop reports that products sourced within 100 km account for 75% of sales.",
     "milestones": [
-      "For a similar shop, ask households which essentials they currently travel to buy.",
-      "Compare wholesale prices and delivery days for those items.",
-      "Test opening hours against the times residents say they can visit."
+      "Farchant's last grocery shop closed in 2007.",
+      "Residents founded Dorfladen Farchant in 2013 after several years of planning.",
+      "The operator subsequently reported 276 owners participating in the shop."
     ]
   },
   "barlissen-village-heat": {
     "purpose": "Use a shared network to bring locally generated heat to cooperative members in Lower Saxony.",
     "operations": "The local authority describes combined electricity and heat generation from biogas, with a wood-fired boiler for peak heating demand.",
     "benefit": "Connected households can draw heat through one local distribution network.",
-    "risk": "For a village assessing a similar network, widely spaced connections could raise the cost of pipework per household.",
-    "participation": "A resident considering the same approach in another village could map interested households and ask how faults would be reported.",
-    "metric": "For a comparable network, compare heat leaving the plant with heat delivered to buildings over a heating season.",
+    "risk": "The network needs enough heat on the coldest days. The municipality lists a separate 550 kW wood-fired boiler to cover peaks in demand.",
+    "participation": "The municipality credits residents with starting the project. Their cooperative operated the local pipe network and supplied heat to members.",
+    "metric": "Dransfeld lists the combined heat and power unit at 250 kW of electrical capacity and 232 kW of thermal capacity.",
     "milestones": [
-      "For a similar network, survey the heat demand of interested buildings.",
-      "Estimate the length of pipe needed to reach those buildings.",
-      "Check how heat would reach homes during planned maintenance."
+      "Village residents developed the heating project with support from regional partners including the district of Göttingen.",
+      "Jühnde-Barlissen received €10,000 in Germany’s 2010 Bioenergy Villages competition.",
+      "EAM Energie Plus took a lease on the generating plant from 1 May 2016."
     ]
   },
   "exelby-green-dragon": {
     "purpose": "The society’s 2018 plan paired community ownership of the building with a tenancy to run the pub.",
     "operations": "The society agreed a £200,000 purchase price for the pub and budgeted about £190,000 for refurbishment. A tenant would run the pub and pay rent to the society.",
     "benefit": "The society wanted a place where villagers could meet as well as a pub that could attract visitors from further afield.",
-    "risk": "For a similar village, how much repair work could its budget absorb before the doors opened?",
-    "metric": "Compare the purchase and refurbishment budgets, then calculate how much of each would depend on grants or loans.",
-    "participation": "Use the archived prospectus to discuss which decisions would sit with members and which would sit with the tenant.",
+    "risk": "The prospectus allowed about £190,000 for renovation and improvements. Any overrun would add to the money needed after buying the pub.",
+    "metric": "The 2018 capital budget totalled £395,000, including £5,000 for legal and setup costs. The society later reported raising over £400,000 from shares, grants and a loan combined.",
+    "participation": "A resident could become a member by buying one £500 share. Each member had one vote in elections for the society's directors, regardless of how many shares they held.",
     "milestones": [
-      "Read the 2018 prospectus and identify the intended use of the share capital.",
-      "Separate the purchase price from the provisional renovation costs.",
-      "Compare the tenant’s role with the society’s responsibilities as building owner."
+      "In 2018 the society agreed a £200,000 purchase price for the pub.",
+      "Its July 2018 prospectus sought at least £300,000 in share capital towards the purchase and refurbishment.",
+      "The society later confirmed the purchase and reported that tenants were running the pub."
     ]
   },
   "lesbury-community-shop": {
     "purpose": "Residents used a community share offer to reopen their village shop.",
     "operations": "The society planned a volunteer-run shop selling groceries, newspapers and local produce. Its March 2023 prospectus set a minimum purchase of 25 shares at £1 each.",
     "benefit": "Residents gained a way to support reopening a shop in their own village.",
-    "risk": "For a similar shop, which weekly costs would continue even if few customers came in?",
-    "metric": "Compare the number of shareholders with the number of shares purchased. These figures answer different questions about community participation.",
-    "participation": "Read the archived documents to see how a resident could assess the plans behind a village shop.",
+    "risk": "The prospectus warned that low sales could squeeze margins and a shortage of volunteers could leave shifts uncovered.",
+    "metric": "The share offer raised £44,300 against a reopening budget of about £40,000, which included the first year's rent and insurance.",
+    "participation": "Residents used a public meeting and questionnaires to shape the proposal. The formal offer launch took place at Lesbury Village Hall on 22 March 2023.",
     "milestones": [
-      "Find the offer’s closing date and the share count in the archived result.",
-      "Read the original prospectus to identify the assumptions behind the shop.",
-      "Use the society rules to trace how a member can take part in decisions."
+      "The previous shop and post office closed in October 2022.",
+      "The community share offer closed on 24 April 2023 with 140 shareholders buying 44,300 shares.",
+      "Shareholders received their certificates in May 2023."
     ]
   },
   "orchard-lane-cold-store": {
-    "purpose": "Explore how a shared cold room might let small producers hold fruit and vegetables between harvest and delivery. The site and business are fictional.",
+    "purpose": "Plan a shared cold room where small growers could store fruit and vegetables between harvest and their next delivery.",
     "operations": "Producers would book space by the pallet-week. A storekeeper would check intake temperatures and schedule pickups.",
     "benefit": "A shared facility could give a small grower refrigeration without having to buy a separate unit.",
     "risk": "Electricity is needed even when few pallets are booked. A refrigeration failure could also spoil a customer's stock.",
-    "metric": "Track paid pallet-weeks against available capacity and electricity cost per occupied space.",
+    "metric": "Count occupied pallet-weeks and meter the cold room's electricity use in both harvest and winter months. Compare storage fees with the power bill when bookings are lowest.",
     "participation": "Growers could share anonymous estimates of the weekly space they need in and out of season.",
     "milestones": [
       "Compare seasonal booking estimates with the cost of running a cold room.",
@@ -325,11 +325,11 @@
     ]
   },
   "valley-cycle-lockers": {
-    "purpose": "Explore whether a bank of secure cycle lockers could pay for its upkeep in Farchant. The location and operating company are fictional.",
+    "purpose": "Plan secure cycle parking in Farchant with monthly lockers for regular riders and short stays for visitors.",
     "operations": "The operator would offer monthly locker hire and short stays. Hire fees would pay for inspections, cleaning and lock repairs.",
     "benefit": "Riders could leave a bicycle sheltered and locked while they walk to nearby destinations.",
     "risk": "A busy summer could mask weak demand for monthly hire in winter. Empty bays would still need inspection.",
-    "metric": "Compare occupied locker-days and repair costs across seasons.",
+    "metric": "Track monthly renewals, paid day visits and days lost to broken locks. Compare summer and winter hire fees with the cost of keeping the same bank of lockers open.",
     "participation": "Residents could record when they need secure parking and test access with a cargo bike.",
     "milestones": [
       "Survey year-round demand and usable bicycle sizes.",
@@ -342,7 +342,7 @@
     "operations": "A cooperative would receive returned crates, wash them in batches and stack them for the next collection. Boats and traders would pay per crate washed.",
     "benefit": "A small trader could collect clean crates for the next market without owning a washer or finding space to dry a full stack.",
     "risk": "Even on a quiet landing day, the station would need a worker and hot water. Fees on small batches might leave part of that daily bill unpaid.",
-    "metric": "Record crates washed, fees received and water, energy and staffing costs per shift.",
+    "metric": "For each shift, record crates accepted, clean crates ready by pickup time, water and energy use, and hours worked. Compare the cost per clean crate on busy and quiet landing days.",
     "participation": "Crews and traders could record return times for a week and try a crate handover before committing to a shared schedule.",
     "milestones": [
       "Count crate returns and collections across a week of market and landing days.",
@@ -355,7 +355,7 @@
     "operations": "A crew would tow a press to booked stops around Figeac. Each grower would book a batch, supply fruit and containers, pay a pressing fee and collect the juice from that batch.",
     "benefit": "Several households could share a nearby stop and use sound windfall apples before they spoil.",
     "risk": "A late frost could reduce harvests across the route at once. The crew might still owe its trailer lease with fewer paid batches to press.",
-    "metric": "Record booked and completed batches at each stop and compare pressing fees with travel, cleaning and crew costs.",
+    "metric": "For each stop, record fruit received, litres of juice returned and paid batches completed. Check whether pressing fees cover travel, cleaning and crew time on that leg of the route.",
     "participation": "Growers could estimate their harvest dates and nominate shared stops with space for the trailer and a water supply.",
     "milestones": [
       "Collect tentative batch sizes and picking dates from growers.",
@@ -368,10 +368,10 @@
     "operations": "A reuse store would accept timber on consignment, measure each board and display its dimensions and condition. The store would keep a commission when a board sells.",
     "benefit": "A joiner could find a short length for a repair while a renovation crew could recover some value from usable boards.",
     "risk": "Awkward sizes or hidden damage could tie up rack space for months. Without enough sales the commission would fall short of the store's rent.",
-    "metric": "Track boards sold, time on the rack and commission earned against storage and handling costs.",
+    "metric": "Group boards by length and thickness. Record weeks on the rack before sale and commission earned for each group to see which sizes cover their storage and handling costs.",
     "participation": "Joiners and repair groups could share cut lists and bring samples to see which dimensions match local demand.",
     "milestones": [
-      "Compare a sample of recovered boards with the sizes local workshops request.",
+      "Measure the boards from an incoming refurbishment and match them to local workshops' cut lists.",
       "Publish the intake criteria, rack capacity and proposed commission.",
       "Report sales and the age of unsold stock after the first quarter."
     ]
@@ -381,7 +381,7 @@
     "operations": "The company installs and operates solar panels on roofs made available by building owners.",
     "benefit": "Residents can participate in decisions about local electricity generation even if they have no suitable roof of their own.",
     "risk": "The original financing plan depended on securing grants and borrowing alongside the share subscriptions.",
-    "participation": "The brochure gave each shareholder one vote at the general meeting, regardless of how many €50 shares they held.",
+    "participation": "Alongside buying €50 shares, residents could offer a roof or volunteer to help manage the company. The original brochure gave each shareholder one vote.",
     "metric": "The operator reports two operating solar installations with a combined peak capacity of 107 kW.",
     "milestones": [
       "Residents formed a local company to develop renewable power.",
@@ -395,7 +395,7 @@
     "benefit": "Local contributors helped pay for a generating installation on an existing building.",
     "risk": "Figeacteurs’ 2020 report also records a change in governance, with the Fermes de Figeac cooperative taking operational responsibility.",
     "participation": "Local crowdfunding provided €15,802 of the €79,109 project investment, according to Figeacteurs.",
-    "metric": "Énergie Partagée lists annual electricity production of 117 MWh.",
+    "metric": "Énergie Partagée lists 98 kW of generating capacity and 117 MWh of annual electricity production.",
     "milestones": [
       "Figeacteurs, Fermes de Figeac and Grand Figeac formed the project company in March 2018.",
       "The project raised part of its installation budget through local crowdfunding.",
@@ -408,7 +408,7 @@
     "benefit": "Local investors retained voting control and participated in decisions about the wind farm.",
     "risk": "The project history records that landscape concerns and planning restrictions ruled out several sites during development.",
     "participation": "Residents formed investment clubs. Each club appointed a representative to vote at shareholder meetings.",
-    "metric": "Énergie Partagée reports more than 18,000 MWh of electricity generated in 2015.",
+    "metric": "Énergie Partagée reports generation of more than 18,000 MWh in 2015 and 21,538 MWh in 2020, after improvements in 2019.",
     "milestones": [
       "The prefect granted planning permission for the Béganne wind farm in July 2009.",
       "The founders created the Bégawatts operating company in December 2010.",
@@ -418,10 +418,10 @@
   "grand-gueret-solar": {
     "purpose": "Help finance construction of a ground-mounted solar park across two communes in Creuse.",
     "operations": "EDF Renouvelables developed the project. The local authority leased the land to the project company, and EDF Renouvelables Services was named to operate and maintain the plant.",
-    "benefit": "The plan paired electricity generation with rental income for the local authority.",
+    "benefit": "The local authority could use land rent to fund other energy projects. The design kept a strip free of panels through the park so wildlife could move between habitats.",
     "risk": "Lenders depended on the project company making its scheduled payments. The campaign disclosed the risk of unpaid interest and loss of capital.",
     "participation": "The campaign gave Creuse residents first access and then extended eligibility to six neighbouring departments.",
-    "metric": "Compare annual metered generation with the campaign forecast of 16.2 GWh.",
+    "metric": "The developer's plan specified 33,000 panels with 14.7 MW of peak capacity. Its annual generation forecast was 16.2 GWh.",
     "milestones": [
       "The local authority called for proposals in 2017.",
       "The developer obtained planning permission in August 2018.",
@@ -434,7 +434,7 @@
     "benefit": "The sports centre would use the power first. Other public buildings could share surplus generation.",
     "risk": "The campaign disclosed the possibility of unpaid interest or loss of capital. Its production figures were estimates.",
     "participation": "The published bond terms limited participation to Lorient Agglomération residents, with a maximum of €3,000 per lender.",
-    "metric": "Compare metered annual output with the 242 MWh forecast and track how much the sports centre uses.",
+    "metric": "The campaign specified 528 panels with 238 kW of peak capacity and forecast annual generation of 242 MWh. On-site use can be measured against the centre's electricity demand.",
     "milestones": [
       "Construction began in late July 2026.",
       "Local bond subscriptions opened on 29 October 2026.",
@@ -443,7 +443,7 @@
   },
   "montbizot-agrimontbigaz": {
     "purpose": "Give neighbouring farms a shared way to process livestock manure and crop material.",
-    "operations": "The plan called for the plant to purify biogas for the local gas network and return the remaining digestate to farmland as fertiliser.",
+    "operations": "The project company planned to supply purified biogas to the local gas grid and return digestate to fields as fertiliser. The seven founder farms and two additional suppliers were expected to provide 83% of the feedstock.",
     "benefit": "Participating farms could manage manure together and use recycled nutrients on their fields.",
     "risk": "Construction costs had risen when the company sought funding. Bondholders depended on the company’s ability to pay interest and repay principal at maturity.",
     "participation": "The campaign accepted subscriptions from the public. Sixteen partners from seven farms had founded the project company in 2021.",
@@ -456,13 +456,13 @@
   },
   "les-pressoirs-de-la-tille": {
     "purpose": "Help local growers share the equipment needed to turn their orchard fruit into cider.",
-    "operations": "The growers planned to make cider together and send juice to an outside provider for pasteurisation.",
-    "benefit": "Sharing equipment would let growers process small harvests from local orchards.",
+    "operations": "The growers planned to share pressing equipment for cider-making. Under the revised budget, an outside provider would pasteurise their juice.",
+    "benefit": "Members and nearby households could bring apples and pears from the Tille valley to a shared workshop and process small harvests together.",
     "risk": "The association said the reduced budget would cover cider-making equipment. Producing pasteurised juice would depend on an outside provider.",
     "participation": "The €15 reward offered a bottle of apple juice and a jar of local fruit or vegetables.",
     "metric": "MiiMOSA recorded 35 contributions totalling €2,300 against the revised €3,000 target.",
     "milestones": [
-      "The group made a trial batch of 400 bottles of cider with borrowed equipment.",
+      "A grower in Marsannay-la-Côte lent the group equipment for a batch of 400 bottles of cider.",
       "The group initially sought €8,000 for fruit-processing equipment.",
       "After the group reduced its target to €3,000, MiiMOSA marked the campaign funded on 5 February 2021."
     ]
@@ -473,7 +473,7 @@
     "benefit": "People with their own harvest can use the farm’s processing equipment.",
     "risk": "The growers budgeted for individual guards to protect young trees from rabbits.",
     "participation": "A €25 contribution offered three bottles of juice a year for three years.",
-    "metric": "The growers set aside €3,500 for trees and planting and €1,500 for protecting the orchard.",
+    "metric": "The growers budgeted €3,500 for trees and planting and €1,500 for orchard protection. Their July 2026 campaign raised €4,747 from 64 contributors.",
     "milestones": [
       "The growers acquired a 20-hectare farm in Nouvoitou.",
       "They reported planting 510 apple trees and 290 pear trees.",
@@ -484,22 +484,22 @@
     "purpose": "Keep a bakery in Puyméras and add a small grocery selling local produce.",
     "operations": "The baker planned to use organic flour and natural sourdough. A joiner in nearby Malaucène was asked to make the shop sign and a solid beech worktable.",
     "benefit": "Residents would be able to buy bread and other staples in the same village shop.",
-    "risk": "The campaign made the planned opening date dependent on the renovation schedule.",
+    "risk": "The baker tied the planned opening date to the renovation schedule. Baking could begin only after the oven and water supply were in place.",
     "participation": "The €20 reward included a sourdough country loaf for collection at the bakery.",
-    "metric": "The campaign budget used three cumulative spending targets, from €2,000 to €6,500.",
+    "metric": "The final campaign target was €6,500 for the sign, worktable and other fittings. The campaign raised €6,625 from 87 contributors.",
     "milestones": [
-      "At €2,000 the baker budgeted for a locally made wooden shop sign.",
-      "At €4,500 the budget included a baker’s worktable.",
-      "The €6,500 target added paint and plumbing for water filtration."
+      "The first two spending targets covered a wooden shop sign and a baker's worktable.",
+      "The €6,500 target added paint and plumbing for water filtration. The campaign closed on 11 May 2026.",
+      "By 29 September 2026 the baker had reported that the sign, worktable, water filter and oven were in place and the bakery had opened."
     ]
   },
   "montanges-farm-creamery": {
     "purpose": "Turn the farm’s milk into cheese, cream, butter and yoghurt for sale on site.",
-    "operations": "The farmers planned a hygienic processing room with a moulding table, cheese moulds and ripening boards.",
+    "operations": "At the time of the campaign the farm kept 65 dairy cows and 50 heifers. The farmers planned to fit out a processing room with a moulding table, cheese moulds and boards for ripening cheese.",
     "benefit": "Customers could buy dairy products where the milk was produced.",
     "risk": "The farmers sought donations to limit the strain of buying equipment on the farm’s working capital.",
     "participation": "Donors could choose rewards including farm products or a visit.",
-    "metric": "Compare the €8,450 raised with the €9,000 first-stage budget.",
+    "metric": "The €8,450 raised left €550 to cover the first stage. The farmers had budgeted €5,000 for wall panels and €4,000 for cheesemaking equipment.",
     "milestones": [
       "The farm began expanding direct sales in 2018.",
       "The campaign set a second spending target of €15,500 to include a ripening cellar.",
@@ -508,24 +508,24 @@
   },
   "bouglainval-le-juliette": {
     "purpose": "Create a shop and lunch stop in Bouglainval that also has room for village gatherings.",
-    "operations": "Le Juliette planned to sell vegetables, dairy products and eggs from suppliers in Eure-et-Loir and serve lunch to people working nearby.",
-    "benefit": "Residents could buy staples locally and meet at the café.",
+    "operations": "Bouglainval's municipal directory lists Le Juliette as a café and grocery on Place d'Arbout. The shop stocks local products and takes orders from customers who need particular items.",
+    "benefit": "The founder planned a morning coffee and lunch stop for tradespeople, grocery deliveries for older residents and space for municipal events.",
     "risk": "The fit-out had started, and the founder needed the remaining financing to finish the work.",
-    "participation": "The campaign offered an interest-bearing loan with a minimum of €50 per lender.",
+    "participation": "MiiMOSA recorded 110 lenders. The minimum loan was €50 and the published repayment schedule allowed three months before principal repayments began.",
     "metric": "The €30,000 crowdfunded loan accounted for one third of the €90,000 financing plan.",
     "milestones": [
-      "Work on the shop had begun when the campaign was published.",
-      "The budget included a separate €30,000 bank loan.",
-      "The crowdfunding campaign reached its target in November 2023."
+      "The 2023 campaign sought financing to finish fitting out the shop.",
+      "The crowdfunded loan reached its €30,000 target on 2 November 2023.",
+      "The municipality subsequently listed Le Juliette in its directory of local businesses."
     ]
   },
   "etrechy-juine-et-renarde-solar": {
     "purpose": "Generate electricity on an unused industrial site in Étréchy.",
-    "operations": "A 20-year electricity purchase agreement was negotiated to supply the Paris district cooling network.",
+    "operations": "The developers negotiated a 20-year electricity purchase agreement to supply the Paris district cooling network. The solar park has 8,788 panels on 5.5 hectares.",
     "benefit": "The park reuses non-agricultural land, with the intermunicipal authority holding a quarter of the project company.",
     "risk": "Material prices rose during development. The project team reports that regional funding helped absorb the increase.",
     "participation": "Citizen investment came through Énergie Partagée’s regional investment vehicle, Tener’IF. SIPEnR held the remaining 50% of the company.",
-    "metric": "The 4.7 MW solar park occupies 5.5 hectares. Crédit Coopératif provided €2.8 million of the project budget as bank financing.",
+    "metric": "Énergie Partagée lists 4.7 MW of peak capacity and 5,123 MWh of annual electricity production. Crédit Coopératif provided €2.8 million in bank financing.",
     "milestones": [
       "The three partners formed the project company in March 2020.",
       "Panel installation began in autumn 2022.",
@@ -534,10 +534,10 @@
   },
   "laura-comptoir-antan": {
     "purpose": "Take over the Comptoir des Isles shop and add a counter for groceries sold loose.",
-    "operations": "The grocer planned to keep selling regional foods and gift baskets alongside the new bulk range.",
+    "operations": "The grocer planned to keep the regional biscuits, cider and gift baskets customers already bought. Staff would sell loose groceries from behind the counter, alongside solid cosmetics and household cleaning products.",
     "benefit": "The plan gave local producers another place to sell their goods.",
     "risk": "The financing plan also called for a €50,000 bank loan and €15,000 from the organiser.",
-    "participation": "The minimum loan was €50.",
+    "participation": "MiiMOSA recorded 73 lenders. The loan carried a €50 minimum and ran for five years.",
     "metric": "The offer provided for monthly interest and a three-month delay before principal repayments.",
     "milestones": [
       "The existing owner offered to transfer the shop.",
@@ -547,7 +547,7 @@
   },
   "big-luck-marquette": {
     "purpose": "Bring board games, a restaurant and a microbrewery into the former mill.",
-    "operations": "The team planned to brew on site and have staff bring games to tables and explain the rules.",
+    "operations": "Staff would bring board games to the tables and teach the rules over a meal. The brewery planned to serve beer where it was brewed, reducing the need to package and transport it.",
     "benefit": "Guests could try games from a shared library over a meal.",
     "risk": "The organisers said design and approvals for the listed building delayed opening by several months.",
     "participation": "The €150 reward included a brewery tour and tasting for two.",
@@ -560,11 +560,11 @@
   },
   "conca-doru-grain-mill": {
     "purpose": "Mill locally grown heritage grain into flour for village bread.",
-    "operations": "A group of farmers trialled around 20 grain varieties on 11 hectares.",
+    "operations": "The farmers sowed trial plots of about 20 varieties, including Tricu Corsu and einkorn, across 11 hectares. They wanted a stone mill to turn that harvest into flour for their wood-fired oven.",
     "benefit": "Growing and milling grain nearby would reduce the village’s dependence on flour from elsewhere.",
     "risk": "The amount raised covered the first equipment stage. The sorter and huller had separate budgets.",
     "participation": "A €50 reward offered a kilogram of flour and an invitation to the mill opening.",
-    "metric": "The stone mill accounted for €12,000 of the equipment budget.",
+    "metric": "The €12,128 raised was €128 above the mill's budget. The next two items were a €5,000 grain sorter and a €3,000 huller.",
     "milestones": [
       "The group brought a century-old wood-fired oven back into use.",
       "Farmers sowed experimental plots of heritage cereals.",
@@ -573,11 +573,11 @@
   },
   "sainte-rose-wind-farm": {
     "purpose": "Let residents take part in financing an operating wind farm on Guadeloupe.",
-    "operations": "VALOREM operates the turbines. Batteries store surplus power when wind is stronger than forecast and supply it when wind drops.",
+    "operations": "VALOREM sends the grid operator a generation forecast for the following day. Batteries charge when the eight turbines produce more than forecast and supply the grid when the wind drops.",
     "benefit": "Battery storage helps the operator deliver the amount of electricity it has forecast for the island grid.",
     "risk": "Lendosphere identified the risk of unpaid interest or loss of principal on the loan.",
     "participation": "Lenders bought minibons issued by Sainte-Rose Energies. The campaign reserved part of the issue for Guadeloupe residents.",
-    "metric": "The loan reached €500,000. The campaign put construction costs for the wind farm at more than €50 million.",
+    "metric": "The campaign listed 16 MW of installed capacity and forecast about 33 GWh of electricity a year. The €500,000 loan helped finance a park that cost more than €50 million to build.",
     "milestones": [
       "The project began in 2011 in consultation with Sainte-Rose councillors.",
       "The turbines began supplying the grid in November 2018.",
@@ -589,7 +589,7 @@
     "operations": "The Maison du Cacao offers workshops, tastings and exhibitions and has a museum and a shop.",
     "benefit": "Growers and processors can introduce visitors to locally grown cocoa and the work that goes into making chocolate.",
     "risk": "The campaign closed below its €15,000 first target. VALCACO had tied building renovations and processing equipment to its €30,000 stage.",
-    "participation": "Supporters could choose a private visit to the Maison du Cacao as a reward.",
+    "participation": "Ten farmers, two technical bodies and two processors helped found VALCACO. By the 2024 campaign the association reported around 50 producer members across Martinique.",
     "metric": "MiiMOSA recorded €9,030 from 58 contributors. VALCACO set a €15,000 first target and a €50,000 final target.",
     "milestones": [
       "VALCACO chose a former sugar works in Le Lorrain for its Maison du Cacao.",
@@ -603,7 +603,7 @@
     "benefit": "The project put a former waste site back into use and gave residents of La Réunion a way to own a stake in a local power plant.",
     "risk": "Lendosphere identified both the risk of losing invested capital and the difficulty of selling shares.",
     "participation": "The equity campaign was reserved for people living on La Réunion and closed after 23 investors took part.",
-    "metric": "Investors subscribed €210,100 against the €210,000 target. The campaign described a planned capacity of 3.9 MWp.",
+    "metric": "The campaign planned 3.9 MW of peak capacity. At the June 2025 inauguration, the local authority reported that the completed installation had 7,000 panels.",
     "milestones": [
       "Work on the project began in 2017.",
       "TotalEnergies obtained the construction permit in 2020.",
@@ -614,7 +614,7 @@
     "purpose": "Support the apiary’s transition to organic honey production in French Guiana.",
     "operations": "The family worked with locally adapted bees and redesigned hive stands to keep the hives off the ground.",
     "benefit": "The beekeepers wanted to keep producing honey locally and share their work through visits to the apiary.",
-    "risk": "The family reported that colony losses added to the cost of the transition.",
+    "risk": "In its 2020 campaign the family reported losing up to half its colonies in a year during the transition. Replacing lost colonies was part of the cost it asked supporters to help cover.",
     "participation": "The €20 reward invited contributors to visit the honey house and taste its honey.",
     "metric": "The beekeepers put four years of research, equipment, travel and colony losses at €17,000.",
     "milestones": [
@@ -625,11 +625,11 @@
   },
   "mamoudzou-yes-we-can-nette": {
     "purpose": "Keep metal cans out of the lagoon while making groceries more affordable.",
-    "operations": "Residents brought cans to the Cavani shop to pay part of the price of food and hygiene supplies.",
+    "operations": "Residents brought discarded cans to the Cavani shop and paid a small cash amount for groceries such as rice, flour or sardines. The shop also stocked soap and other hygiene supplies.",
     "benefit": "Residents could collect litter in their neighbourhood and use it to reduce their shopping bill.",
     "risk": "When the campaign ran, the organisers reported that the shop relied entirely on volunteers.",
     "participation": "Residents could bring in cans, and campaign backers could make donations with rewards.",
-    "metric": "The organisers allocated €4,500 of their €5,000 annual budget to food and basic supplies.",
+    "metric": "The annual budget set aside €4,500 for food and essentials and €500 for a shared phone and its subscription. The campaign raised €5,040.",
     "milestones": [
       "Volunteers had already begun exchanging groceries for cans when they launched the campaign.",
       "The campaign reached its funding target in May 2016.",
