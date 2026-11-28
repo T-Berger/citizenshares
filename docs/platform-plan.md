@@ -8,10 +8,12 @@ The directory groups village infrastructure projects into eight categories. The 
 
 **Organize the trial.** The organizer can post requests for setup hours, borrowed equipment and supplies on the project. Neighbors can revise their pledges, and the organizer records what each neighbor has provided. If 12 chairs are pledged and five have arrived for a 20-chair trial, seven are on the way and eight still need a supplier. [Try pledges and deliveries](specs/07-community-support.md#coordinate-trial-contributions)
 
+**Report the result.** On the public project page, the organizer can publish the number of visitors expected and counted, the budget and actual spending in euros, and a next step. For example, 31 visitors against an estimate of 24 gives the café team a reason to schedule another opening. [Publish a trial report](specs/07-community-support.md#publish-a-trial-report)
+
 | After the trial | Proposed next step | What the community learns |
 | --- | --- | --- |
+| Share a workspace update | Let the organizer choose a summary from the private cooperative workspace to include in a public report. | Neighbors can read the selected update from the public project conversation. |
 | Make a cooperative decision | If the trial leads to a proposal to buy an oven, bring it to a general assembly. First support cooperative-wide membership applications, board admission and dated exits. Use the membership record on the meeting’s eligibility date to run the ballot and record the result in the minutes. | Any resident can suggest the purchase. Under the café’s terms, two admitted members holding one and ten shares respectively each get one vote. |
-| Report what happened | Publish the trial’s planned and actual costs, how many people visited and what the organizer will try next. Share a summary from the private workspace back to the original public discussion. | Residents can compare expressions of interest with actual attendance. Members can check the spending against the approved budget. |
 
 Participation is open to neighbors regardless of investment or membership. Keep demand responses, volunteer places and in-kind quantities in their own units. Donations, capital subscriptions and formal votes each use their own records. [Community participation](specs/07-community-support.md) · [Café voting terms](../src/citizienshares/village_map/admin/cafe-example.js)
 

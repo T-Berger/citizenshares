@@ -65,6 +65,7 @@ solar-chain/demo.js
 solar-chain/index.html
 solar-chain/licenses.txt
 trial-contributions.js
+trial-report.js
 vendor/LICENSE
 vendor/README.md
 vendor/accessible-autocomplete/LICENSE.core-js.txt

@@ -215,7 +215,7 @@ def test_version_five_upgrade_preserves_accounts_and_existing_session(store: Pat
     assert owner.get(accounts.BASE).get_json()["saved_projects"] == ["mill-roof"]
     assert owner.get(url).get_json()["project"]["role"] == "manager"
     with closing(sqlite3.connect(store)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 11
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 12
 
 
 def test_french_solar_formation_steps_are_private_and_opt_in(store: Path) -> None:

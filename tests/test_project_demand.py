@@ -246,7 +246,7 @@ def test_existing_suggestion_and_reply_survive_the_demand_check_migration(
         demand(cafe.author.put(cafe.demand + "/interest", json={}, headers=HEADERS))["count"] == 1
     )
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone() == (11,)
+        assert db.execute("PRAGMA user_version").fetchone() == (12,)
 
 
 def test_contribution_migration_preserves_demand_decision_and_participant(

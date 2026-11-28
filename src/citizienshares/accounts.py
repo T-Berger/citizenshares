@@ -34,6 +34,7 @@ from . import (
     practice_settlement,
     project_suggestions,
     scic_workflow,
+    trial_reports,
 )
 from .offer_repository import OfferRepository, ProjectConflictError
 
@@ -137,6 +138,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
         if version < 11:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + charity.APPEAL_SCHEMA + "PRAGMA user_version = 11; COMMIT;"
+            )
+        if version < 12:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + trial_reports.SCHEMA + "PRAGMA user_version = 12; COMMIT;"
             )
         with db:
             yield db
@@ -363,6 +368,10 @@ def handle_accounts(
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
     contribution_route = contributions.ROUTE.fullmatch(action)
     donation_setting = re.fullmatch(r"projects/([A-Za-z0-9_-]+)/donations", action)
+    trial_report = re.fullmatch(r"projects/([A-Za-z0-9_-]+)/trial-report", action)
+    resident_project_route = (
+        suggestion_route or contribution_route or donation_setting or trial_report
+    )
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
@@ -378,6 +387,8 @@ def handle_accounts(
         allowed = ("PUT",) if contribution_route[2] else ("GET", "HEAD", "POST")
     elif donation_setting:
         allowed = ("PUT",)
+    elif trial_report:
+        allowed = ("GET", "HEAD", "PUT")
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -421,7 +432,7 @@ def handle_accounts(
             return _error("Send an application/json object.", 415)
         # Allow the full text lengths even with escaped Unicode in JSON.
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
-        if cooperative_route or (suggestion_route and suggestion_route[3]):
+        if cooperative_route or trial_report or (suggestion_route and suggestion_route[3]):
             body_limit = 32_768
         if suggestion_route and suggestion_route[3] == "/demand/decision":
             body_limit = 65_536
@@ -444,8 +455,7 @@ def handle_accounts(
                 db.execute("BEGIN IMMEDIATE")
             elif (
                 cooperative_route
-                or suggestion_route
-                or contribution_route
+                or resident_project_route
                 or action in {"practice-settlement", "holdings"}
             ):
                 db.execute("BEGIN")
@@ -465,7 +475,7 @@ def handle_accounts(
                 except ValueError as exc:
                     return _error(str(exc), 400)
                 return _json(payload, status)
-            if community_route or suggestion_route or contribution_route or donation_setting:
+            if community_route or resident_project_route:
                 user = _session(db, token_hash, now)
                 if (
                     not reading
@@ -473,7 +483,6 @@ def handle_accounts(
                     and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
-                resident_project_route = suggestion_route or contribution_route or donation_setting
                 if resident_project_route:
                     project = repository.project_detail(resident_project_route[1])
                     if project is None or project.get("source") != "resident":
@@ -487,7 +496,17 @@ def handle_accounts(
                             return _error("Choose whether practice donations are active.", 400)
                         charity.set_appeal_active(db, project, data["active"])
                         return _json({"active": data["active"], "paused": charity.appeals_paused()})
-                    if suggestion_route:
+                    if trial_report:
+                        payload, status = trial_reports.handle(
+                            db,
+                            trial_report[1],
+                            request.method,
+                            project["submitted_by"],
+                            data,
+                            user,
+                            now,
+                        )
+                    elif suggestion_route:
                         payload, status = project_suggestions.handle(
                             db,
                             suggestion_route,

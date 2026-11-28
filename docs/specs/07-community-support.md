@@ -38,6 +38,12 @@ Open **Trial contributions** on a resident project. The resident who published t
 
 Guests can follow the totals. Each contributor can see their own pledge, and the project organizer can see the contributor list to record individual deliveries.
 
+## Publish a trial report
+
+On a resident project you organized, open **Trial report** and choose **Write trial report**. Enter the expected turnout, the number of people who came, the budget and actual costs in euros, and what neighbors can expect next. The turnout estimate is the organizer’s forecast. Use the attendance count from the trial for the actual figure.
+
+For a fictional café morning, enter 24 expected visitors, 31 actual visitors, a €180 budget and €164.50 in costs. For the next step, enter “We’ll run another market-day opening and add a second coffee volunteer.” Choose **Publish report**. A signed-out neighbor can now see seven more visitors than expected, €15.50 under budget, and the plan for the next opening. The organizer can use **Edit trial report** to correct a figure or update the next step.
+
 ## Try the local community desk
 
 Choose an illustrative project or a resident proposal for new activities. Documented third-party projects remain reference listings. Register the fictional coordinator `ExampleCoordinator` in My account first. Use a future date with the correct offset for the named time zone. Run the desk and server with the same `CITIZENSHARES_DATA_DIR`.

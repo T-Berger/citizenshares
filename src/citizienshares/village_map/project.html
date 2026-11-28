@@ -12,6 +12,7 @@
   <script src="/vendor/leaflet.js" defer></script>
   <script src="/practice-reporting.js" defer></script>
   <script src="/trial-contributions.js" defer></script>
+  <script src="/trial-report.js" defer></script>
   <script src="/project.js" defer></script>
   <script src="/community.js" type="module"></script>
 </head>
@@ -33,6 +34,7 @@
           <button type="button" id="project-donate-off" title="Donations are off for this project." disabled>Donate</button>
           <a class="primary-action" id="project-donate" hidden>Donate</a>
           <a class="primary-action" id="share-offer" hidden>Read the share offer</a>
+          <a class="save-action trial-report-link" href="#trial-report" hidden>Read trial report</a>
           <a class="save-action" id="sign-in" hidden>Sign in to save project</a>
           <button class="save-action" id="save-project" type="button" hidden>Save project</button>
         </nav>
@@ -113,6 +115,7 @@
               <p class="demand-reason"></p>
               <p class="demand-next"></p>
               <a class="demand-contributions" href="#trial-contributions" hidden>View trial contributions</a>
+              <a class="demand-report trial-report-link" href="#trial-report" hidden>Read trial report</a>
             </div>
             <form class="demand-form demand-decision" hidden>
               <label>Decision<select name="outcome" required>
@@ -152,6 +155,7 @@
         </form>
       </details>
       <div id="trial-requests"></div>
+      <a class="trial-report-link" href="#trial-report" hidden>Read trial report</a>
       <p><a id="trial-login" hidden>Sign in to pledge</a></p>
       <p id="trial-status" role="status"></p>
       <button id="trial-retry" type="button" hidden>Refresh contributions</button>
@@ -175,6 +179,43 @@
           <p class="trial-feedback" role="status"></p>
         </article>
       </template>
+    </section>
+    <section id="trial-report" class="project-story" aria-labelledby="trial-report-title" hidden>
+      <h2 id="trial-report-title" tabindex="-1">Trial report</h2>
+      <div id="trial-report-public" hidden>
+        <p id="trial-report-dates"></p>
+        <div class="trial-report-metrics">
+          <div><h3>Turnout</h3>
+            <dl><div><dt>Expected</dt><dd id="report-expected"></dd></div>
+              <div><dt>Actual</dt><dd id="report-actual"></dd></div>
+              <div><dt>Difference</dt><dd id="report-turnout-difference"></dd></div></dl>
+          </div>
+          <div><h3>Costs</h3>
+            <dl><div><dt>Budget</dt><dd id="report-budget"></dd></div>
+              <div><dt>Actual costs</dt><dd id="report-cost"></dd></div>
+              <div><dt>Difference</dt><dd id="report-cost-difference"></dd></div></dl>
+          </div>
+        </div>
+        <h3>Next steps</h3>
+        <p id="report-next-steps"></p>
+      </div>
+      <details id="trial-report-editor" hidden>
+        <summary>Write trial report</summary>
+        <form id="trial-report-form" class="trial-form">
+          <div class="trial-quantities">
+            <label>Expected turnout (people)<input name="expected_turnout" inputmode="numeric" pattern="[0-9]+" required></label>
+            <label>Actual turnout (people)<input name="actual_turnout" inputmode="numeric" pattern="[0-9]+" required></label>
+          </div>
+          <div class="trial-quantities">
+            <label>Budget (EUR)<input name="budget_minor" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="0.00" required></label>
+            <label>Actual costs (EUR)<input name="actual_cost_minor" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="0.00" required></label>
+          </div>
+          <label>Next steps<textarea name="next_steps" rows="3" maxlength="1500" required></textarea></label>
+          <button type="submit">Publish report</button>
+        </form>
+      </details>
+      <p id="trial-report-status" role="status"></p>
+      <button id="trial-report-retry" type="button" hidden>Refresh trial report</button>
     </section>
     <section id="community-support" class="project-story" aria-labelledby="community-title" hidden>
       <h2 id="community-title">Community support</h2>
