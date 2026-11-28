@@ -159,7 +159,7 @@ def handle(
     user: sqlite3.Row | None,
     now: int,
 ) -> tuple[dict[str, Any], int]:
-    from .charity import appeal_link
+    from .charity import active_project_ids, appeal_link
 
     project, kind, target = route.groups()
     viewer = user["id"] if user is not None else None
@@ -169,7 +169,7 @@ def handle(
             "meetings": _meetings(db, project),
             "volunteers": _tasks(db, project, viewer, now),
             "polls": _polls(db, project, viewer),
-            "appeal": appeal_link(project),
+            "appeal": appeal_link(project, active_project_ids(db)),
             "viewer": user["username"] if user is not None else None,
         }, 200
     if viewer is None:

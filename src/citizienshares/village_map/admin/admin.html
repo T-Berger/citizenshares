@@ -18,7 +18,10 @@
       <h1 id="title" tabindex="-1">Publish a share offer</h1>
       <p>Use fictional project and signatory details. Publishing makes the terms visible in the village directory and offer comparison.</p>
     </header>
-    <nav aria-label="Organizer tools"><a href="/admin/practice">Open the practice payment desk</a></nav>
+    <nav class="organizer-tools" aria-label="Organizer tools">
+      <a href="#project-donations">Manage project donations</a>
+      <a href="/admin/practice">Open the practice payment desk</a>
+    </nav>
     <p id="context-status" role="status"></p>
     <button type="button" id="retry" class="secondary" hidden>Reload projects</button>
     <noscript><p>Enable JavaScript to complete the organizer form.</p></noscript>
@@ -87,6 +90,21 @@
         <a id="published-project">View project</a>
         <a id="published-comparison">Compare offers</a>
       </nav>
+    </section>
+    <section id="project-donations" class="organizer-card" aria-labelledby="donations-title">
+      <h2 id="donations-title">Project donations</h2>
+      <p>Activate a project’s Donate button to open its €5 practice appeal. No money changes hands.</p>
+      <p id="donations-paused" hidden>Practice appeals are paused across the site. Your settings will apply when appeals reopen.</p>
+      <form id="donation-settings" hidden>
+        <label for="donation-project">Project for donations</label>
+        <select id="donation-project" required>
+          <option value="" disabled selected>Choose a project</option>
+        </select>
+        <p id="donation-state" role="status"></p>
+        <button type="submit" id="donation-toggle" class="primary" hidden>Activate donations</button>
+        <a id="donation-project-link" hidden>View project</a>
+        <p id="donation-error" role="alert"></p>
+      </form>
     </section>
   </main>
   <!-- site-footer -->

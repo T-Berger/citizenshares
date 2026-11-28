@@ -1,33 +1,43 @@
 """A local charity desk with fictional provider records and separate EUR statements."""
 
+import json
 import os
 import re
 import sqlite3
+from collections.abc import Set
 from uuid import uuid4
 
 from .offer_repository import Record, positive_integer
 
-# Published sample terms. Each recipient has a separate provider profile and fund.
-APPEALS: dict[str, Record] = {
-    "mill-roof": {
-        "title": "Feldheim energy assistance fund",
-        "project": "Mill roof solar",
-        "recipient": "Feldheim Neighbour Aid Association",
-        "country": "Germany",
-        "profile": "test-feldheim-neighbour-aid",
-        "purpose": "Help Feldheim households cover winter energy bills.",
-        "target_minor": 100_000,
-        "contact": "energy-fund@example.invalid",
-        "shortfall": "The association would distribute the available funds to eligible households.",
-        "refund_terms": "Contact the association with your gift reference to request a refund.",
-    }
-}
 GIFT_MINOR = 500
 FEE_MINOR = 10
+DEFAULT_ACTIVE_PROJECTS = frozenset({"mill-roof"})
 KEY = re.compile(r"[A-Za-z0-9_-]{32,128}")
 ADJUSTMENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 
-SCHEMA = """
+# Preserve the original appeal and its recipient profile when upgrading existing gift ledgers.
+APPEAL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS charity_appeals (
+    project_id TEXT PRIMARY KEY,
+    active INTEGER NOT NULL CHECK (active IN (0, 1)),
+    terms TEXT NOT NULL
+);
+INSERT OR IGNORE INTO charity_appeals VALUES ('mill-roof', 1, json_object(
+    'title', 'Feldheim energy assistance fund',
+    'project', 'Mill roof solar',
+    'recipient', 'Feldheim Neighbour Aid Association',
+    'country', 'Germany',
+    'profile', 'test-feldheim-neighbour-aid',
+    'purpose', 'Help Feldheim households cover winter energy bills.',
+    'target_minor', 100000,
+    'contact', 'energy-fund@example.invalid',
+    'shortfall', 'The association would distribute the available funds to eligible households.',
+    'refund_terms', 'Contact the association with your gift reference to request a refund.'
+));
+"""
+
+SCHEMA = (
+    """
 CREATE TABLE IF NOT EXISTS charity_profiles (
     profile TEXT PRIMARY KEY,
     national_review TEXT NOT NULL, registration TEXT NOT NULL, provider_acceptance TEXT NOT NULL,
@@ -61,6 +71,8 @@ CREATE TABLE IF NOT EXISTS charity_adjustments (
 );
 CREATE INDEX IF NOT EXISTS charity_adjustments_by_gift ON charity_adjustments(reference);
 """
+    + APPEAL_SCHEMA
+)
 UTC_NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')"
 
 
@@ -68,23 +80,69 @@ class UnverifiedPayment(ValueError):
     """The local provider record is missing or disagrees with the stored gift."""
 
 
-def appeal_link(project_id: str) -> dict[str, str] | None:
-    if project_id in APPEALS and os.environ.get("CITIZENSHARES_DISABLE_SAMPLE_APPEALS") != "1":
+def active_project_ids(db: sqlite3.Connection) -> set[str]:
+    return {row[0] for row in db.execute("SELECT project_id FROM charity_appeals WHERE active=1")}
+
+
+def appeals_paused() -> bool:
+    return os.environ.get("CITIZENSHARES_DISABLE_SAMPLE_APPEALS") == "1"
+
+
+def appeal_link(project_id: str, active_ids: Set[str]) -> dict[str, str] | None:
+    if project_id in active_ids and not appeals_paused():
         return {
-            "label": "Donate to the energy assistance fund",
+            "label": "Donate",
             "href": f"/projects/{project_id}/appeal",
         }
     return None
 
 
-def _appeal(project_id: str) -> Record:
-    if project_id not in APPEALS:
+def appeal_terms(db: sqlite3.Connection, project_id: str) -> Record:
+    row = db.execute(
+        "SELECT terms FROM charity_appeals WHERE project_id=?", (project_id,)
+    ).fetchone()
+    if row is None:
         raise ValueError("This project has no charity appeal.")
-    return APPEALS[project_id]
+    terms: Record = json.loads(row[0])
+    return terms
+
+
+def set_appeal_active(db: sqlite3.Connection, project: Record, active: bool) -> None:
+    """Toggle a practice appeal in the organizer's transaction, retaining its original terms."""
+    if type(active) is not bool:
+        raise ValueError("Choose whether to activate the practice appeal.")
+    if project.get("source") == "public_reference":
+        raise ValueError("Public references cannot activate a practice appeal.")
+    project_id = project["id"]
+    updated = db.execute(
+        "UPDATE charity_appeals SET active=? WHERE project_id=?", (active, project_id)
+    )
+    if updated.rowcount or not active:
+        return
+    name = project["name"]
+    profile = f"test-project-{project_id}"
+    terms = {
+        "title": f"{name} community fund",
+        "project": name,
+        "recipient": f"{name} Community Support Association (fictional)",
+        "country": project.get("country", ""),
+        "profile": profile,
+        "purpose": f"Help residents take part in community activities connected with {name}.",
+        "target_minor": 100_000,
+        "contact": f"{project_id}@example.invalid",
+        "shortfall": "The association would use the available funds for the same activities.",
+        "refund_terms": "Contact the association with your gift reference to request a refund.",
+    }
+    db.execute(
+        """INSERT INTO charity_profiles VALUES (?, 'Fixture fundraising review',
+           'Fixture association registration', 'Fixture community support acceptance', 1, 1)""",
+        (profile,),
+    )
+    db.execute("INSERT INTO charity_appeals VALUES (?, 1, ?)", (project_id, json.dumps(terms)))
 
 
 def readiness(db: sqlite3.Connection, project_id: str) -> Record:
-    appeal = _appeal(project_id)
+    appeal = appeal_terms(db, project_id)
     row = db.execute(
         "SELECT * FROM charity_profiles WHERE profile = ?", (appeal["profile"],)
     ).fetchone()
@@ -102,7 +160,7 @@ def readiness(db: sqlite3.Connection, project_id: str) -> Record:
     )
     evidence = ("national_review", "registration", "provider_acceptance")
     result["practice_checkout_enabled"] = (
-        appeal_link(project_id) is not None
+        is_published(db, project_id)
         and all(isinstance(result[field], str) and result[field].strip() for field in evidence)
         and result["payments_enabled"] == 1
         and result["settlements_enabled"] == 1
@@ -150,6 +208,16 @@ def _enabled(db: sqlite3.Connection, project_id: str) -> None:
         raise ValueError("The charity's practice checkout is currently unavailable.")
 
 
+def is_published(db: sqlite3.Connection, project_id: str) -> bool:
+    return (
+        not appeals_paused()
+        and db.execute(
+            "SELECT 1 FROM charity_appeals WHERE project_id=? AND active=1", (project_id,)
+        ).fetchone()
+        is not None
+    )
+
+
 def _valid_key(key: str) -> None:
     if not isinstance(key, str) or not KEY.fullmatch(key):
         raise ValueError("Use a random checkout key of 32–128 URL-safe characters.")
@@ -168,7 +236,7 @@ def _gift(db: sqlite3.Connection, project_id: str, key: str) -> sqlite3.Row:
 def _verified_payment(db: sqlite3.Connection, gift: sqlite3.Row) -> sqlite3.Row:
     row: sqlite3.Row | None = db.execute(
         "SELECT * FROM charity_provider_payments WHERE payment_id=? AND profile=?",
-        (gift["payment_id"], _appeal(gift["project_id"])["profile"]),
+        (gift["payment_id"], appeal_terms(db, gift["project_id"])["profile"]),
     ).fetchone()
     if (
         row is None
@@ -202,7 +270,7 @@ def gift_receipt(db: sqlite3.Connection, project_id: str, key: str) -> Record:
         "reference": gift["reference"],
         "project_id": project_id,
         "payment_id": gift["payment_id"],
-        "recipient": _appeal(project_id)["recipient"],
+        "recipient": appeal_terms(db, project_id)["recipient"],
         "amount_minor": gift["amount_minor"],
         "currency": gift["currency"],
         "status": "paid"
@@ -216,7 +284,7 @@ def gift_receipt(db: sqlite3.Connection, project_id: str, key: str) -> Record:
 
 def checkout(db: sqlite3.Connection, project_id: str, key: str) -> Record:
     """Create the saved gift and simulated provider checkout atomically under BEGIN IMMEDIATE."""
-    appeal = _appeal(project_id)
+    appeal = appeal_terms(db, project_id)
     _valid_key(key)
     existing = db.execute(
         "SELECT project_id FROM charity_gifts WHERE checkout_key=?", (key,)
@@ -322,7 +390,7 @@ def adjust(
 
 
 def statement(db: sqlite3.Connection, project_id: str) -> Record:
-    _appeal(project_id)
+    appeal_terms(db, project_id)
     gift_count, gross, fees = db.execute(
         """SELECT COUNT(*), COALESCE(SUM(g.amount_minor),0), COALESCE(SUM(r.fee_minor),0)
            FROM charity_gifts g JOIN charity_receipts r USING (reference) WHERE project_id=?""",

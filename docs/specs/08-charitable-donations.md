@@ -1,6 +1,10 @@
 # Optional charitable donations
 
-On the Mill roof solar project, **Community support** links to the fictional Feldheim energy assistance fund. Its recipient, terms, checkout, gift receipts and statement belong to the appeal. The village grocery has no appeal. Both projects support investment and community participation independently.
+Mill roof solar starts with its **Donate** button active. It opens the fictional Feldheim energy assistance fund. Other project concepts and resident proposals start with donations off. Documented third-party projects link to their original sources.
+
+Residents can open **My account → My published proposals** and select **Activate donations** beside their project. In organizer mode, open **Manage project donations**, select a project and choose **Activate donations**. Its directory card, map popup and project page will show a **Donate** button. Before confirming a €5 practice gift, visitors can read the fictional recipient’s name, purpose, target and refund terms. [Organizer donation settings](http://127.0.0.1:8000/admin/offers/new#project-donations)
+
+Choose **Deactivate donations** to close an appeal. Existing gift records and the project statement are retained when you switch it back on.
 
 For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APPEALS=1` when running the app. This hides the project link and page, and blocks new gifts. The organizer can still reconcile or return earlier gifts.
 

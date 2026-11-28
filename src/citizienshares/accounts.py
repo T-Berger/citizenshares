@@ -135,6 +135,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
                 + practice_reporting.VISIBILITY_SCHEMA
                 + "PRAGMA user_version = 10; COMMIT;"
             )
+        if version < 11:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + charity.APPEAL_SCHEMA + "PRAGMA user_version = 11; COMMIT;"
+            )
         with db:
             yield db
 
@@ -322,11 +326,15 @@ def _resident_projects(
         return _error("Sign in to manage your projects.", 401)
     with account_database() as db:
         user = _session(db, token_hash, int(time.time()))
-    if user is None:
-        return _error("Sign in to manage your projects.", 401)
-    username = user["username"]
-    if request.method in {"GET", "HEAD"}:
-        return _json({"projects": repository.resident_projects(username)})
+        if user is None:
+            return _error("Sign in to manage your projects.", 401)
+        username = user["username"]
+        if request.method in {"GET", "HEAD"}:
+            projects = repository.resident_projects(username)
+            active = charity.active_project_ids(db)
+            for project in projects:
+                project["donations_active"] = project["id"] in active
+            return _json({"projects": projects, "donations_paused": charity.appeals_paused()})
     if request.headers.get("X-Draft-Owner", username) != username:
         return _error("Your signed-in account changed. Reopen the draft with its owner.", 409)
     try:
@@ -356,6 +364,7 @@ def handle_accounts(
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
     mollie_route = mollie_shares.ROUTE.fullmatch(action)
+    donation_setting = re.fullmatch(r"projects/([A-Za-z0-9_-]+)/donations", action)
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings", "investor-visibility"}:
         allowed = ("GET", "HEAD")
@@ -371,6 +380,8 @@ def handle_accounts(
         allowed = ("GET", "HEAD") if mollie_route[1] else ("POST",)
     elif suggestion_route:
         allowed = ("PUT",) if suggestion_route[2] else ("GET", "HEAD")
+    elif donation_setting:
+        allowed = ("PUT",)
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -464,7 +475,7 @@ def handle_accounts(
                 except ValueError as exc:
                     return _error(str(exc), 400)
                 return _json(payload, status)
-            if community_route or suggestion_route:
+            if community_route or suggestion_route or donation_setting:
                 user = _session(db, token_hash, now)
                 if (
                     not reading
@@ -472,6 +483,24 @@ def handle_accounts(
                     and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
+                if donation_setting:
+                    project_id = donation_setting[1]
+                    author = repository.project_author(project_id)
+                    project = repository.project_detail(project_id)
+                    if (
+                        author is None
+                        or project is None
+                        or project.get("source") == "public_reference"
+                    ):
+                        return _error("Resident project not found.", 404)
+                    if user is None:
+                        return _error("Sign in to manage your project's donations.", 401)
+                    if user["username"] != author:
+                        return _error("Only the project organizer can change donations.", 403)
+                    if set(data) != {"active"} or type(data["active"]) is not bool:
+                        return _error("Choose whether practice donations are active.", 400)
+                    charity.set_appeal_active(db, project, data["active"])
+                    return _json({"active": data["active"], "paused": charity.appeals_paused()})
                 if suggestion_route:
                     author = repository.project_author(suggestion_route[1])
                     if author is None:

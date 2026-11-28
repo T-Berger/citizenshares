@@ -62,7 +62,7 @@ def test_resident_publishes_from_an_idea_to_a_shared_map(
         ).status_code
         == 400
     )
-    assert owner.get(SUBMISSIONS).get_json() == {"projects": []}
+    assert owner.get(SUBMISSIONS).get_json()["projects"] == []
     result = owner.post(SUBMISSIONS, json=submission, headers=HEADERS)
     assert result.status_code == 201
     listing = result.get_json()
@@ -88,19 +88,54 @@ def test_resident_publishes_from_an_idea_to_a_shared_map(
         assert data["profile"]["operations"] == PLAN["operations"]
         assert data["geometry"]["coordinates"] == [PLAN["longitude"], PLAN["latitude"]]
         assert "offer_version" not in data and client.get(url + "/offer").status_code == 404
-    assert owner.get(SUBMISSIONS).get_json() == {
-        "projects": [{"id": listing["id"], "name": listing["name"]}]
-    }
+    assert owner.get(SUBMISSIONS).get_json()["projects"] == [
+        {"id": listing["id"], "name": listing["name"], "donations_active": False}
+    ]
     visitor.post(
         BASE + "/register", json=credentials | {"username": "PineOrchard"}, headers=HEADERS
     )
-    assert visitor.get(SUBMISSIONS).get_json() == {"projects": []}
+    assert visitor.get(SUBMISSIONS).get_json()["projects"] == []
     saved = visitor.put(BASE + "/saved/" + listing["id"], json={}, headers=HEADERS)
     assert saved.get_json()["saved_projects"] == [listing["id"]]
 
     organizer = Client(create_app(local_preview=True, local_organizer=True))
     eligible = organizer.get("/admin/offers/context", environ_base={"REMOTE_ADDR": "127.0.0.1"})
     assert listing["id"] in [item["id"] for item in eligible.get_json()["projects"]]
+
+
+def test_only_resident_owner_can_activate_their_project_donations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("CITIZENSHARES_DB_PATH", raising=False)
+    monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
+    owner, neighbor, guest = (Client(create_app()) for _ in range(3))
+    for client, name in [(owner, "OrchardOwner"), (neighbor, "OrchardNeighbor")]:
+        response = client.post(
+            BASE + "/register",
+            json={"username": name, "password": "fictional orchard password"},
+            headers=HEADERS,
+        )
+        assert response.status_code == 201
+    proposal = owner.post(SUBMISSIONS, json=PLAN | {"request_id": str(uuid4())}, headers=HEADERS)
+    project = proposal.get_json()["project_url"]
+    route = BASE + project + "/donations"
+    active = {"active": True}
+    assert guest.put(route, json=active, headers=HEADERS).status_code == 401
+    assert neighbor.put(route, json=active, headers=HEADERS).status_code == 403
+    assert (
+        owner.put(BASE + "/projects/mill-roof/donations", json=active, headers=HEADERS).status_code
+        == 404
+    )
+    assert owner.put(route, json=active).status_code == 403
+    assert owner.put(route, json={"active": "yes"}, headers=HEADERS).status_code == 400
+    assert guest.get(project + "/appeal").status_code == 404
+    assert owner.put(route, json=active, headers=HEADERS).status_code == 200
+    assert owner.get(SUBMISSIONS).get_json()["projects"][0]["donations_active"] is True
+    assert guest.get("/api/v1" + project).get_json()["appeal"]["href"] == project + "/appeal"
+    assert guest.get(project + "/appeal").status_code == 200
+    assert owner.put(route, json={"active": False}, headers=HEADERS).status_code == 200
+    assert guest.get(project + "/appeal").status_code == 404
 
 
 def test_project_suggestion_and_owner_reply_are_public_and_project_scoped(
@@ -277,6 +312,9 @@ def test_existing_resident_catalog_is_cleaned_without_losing_publication_history
             suggestions = f"{SUBMISSIONS}/{project_id}/suggestions"
             assert owner.get(suggestions).get_json()["can_reply"]
             assert not visitor.get(suggestions).get_json()["can_reply"]
+            donations = f"{SUBMISSIONS}/{project_id}/donations"
+            assert owner.put(donations, json={"active": True}, headers=HEADERS).status_code == 200
+            assert visitor.get(url + "/appeal").status_code == 200
             replay = owner.post(SUBMISSIONS, json=requests[project_id], headers=HEADERS)
             assert replay.status_code == 201
             assert replay.get_json() == {"id": project_id, "name": name, "project_url": url}

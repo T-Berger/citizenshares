@@ -119,7 +119,7 @@ To try investing, open a share offer, choose the number of shares and select **S
 
 Open a project with an open share offer and select **Buy test shares**. Choose the quantity, sign in if needed, then continue to Mollie. CitizenShares shows the test payment status when you return. [Try Village heat loop](https://citizenshares-production.up.railway.app/projects/heat-loop)
 
-The Mill roof solar project links to the fictional Feldheim energy assistance fund. Try the local checkout and reopen the receipt after a simulated refund. [Appeal and charity statement](docs/specs/08-charitable-donations.md)
+Choose **Donate** on the Mill roof solar card, map pin or project page to try a €5 gift to the fictional Feldheim energy assistance fund. Residents can turn on donations for their own projects under **My account → My published proposals → Activate donations**. In organizer mode, **Manage project donations** also lets you activate or deactivate any project concept or resident proposal. Each appeal has its own recipient, receipts and statement. [Practice donations and activation](docs/specs/08-charitable-donations.md)
 
 Open [Try a test donation](http://127.0.0.1:8000/donate) to create a one-time hosted €5 test checkout for a fictional village hall appeal. The server requires `MOLLIE_TEST_API_KEY`; it rejects live keys. Mollie handles the test checkout, but this demo does not store donations, confirm payment status, or transfer real money.
 

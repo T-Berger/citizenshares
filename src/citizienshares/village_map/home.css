@@ -362,6 +362,22 @@
 .card-terms dd { margin: 0.12rem 0 0; font-size: 0.93rem; font-weight: 680; font-variant-numeric: tabular-nums; }
 .card-links { flex-wrap: wrap; gap: 0.2rem 0.9rem; margin-top: auto; padding-top: 0.5rem; }
 .card-links a { font-size: 0.79rem; font-weight: 650; }
+.card-links .donate-action, .popup-project-links .donate-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .4rem 1rem;
+  border-radius: 2rem;
+  background: var(--catalog-green);
+  color: white;
+  font-weight: 650;
+  text-decoration: none;
+}
+.card-links .donate-action:hover, .popup-project-links .donate-action:hover {
+  background: var(--pine);
+  text-decoration: underline;
+}
+.donations-off { align-self: center; color: var(--catalog-subtle); font-size: .8rem; }
 .map-card-popup strong, .map-card-popup a { display: block; }
 
 .home-map-section { overflow: hidden; border: 1px solid var(--catalog-border); border-radius: 0.88rem; background: white; }

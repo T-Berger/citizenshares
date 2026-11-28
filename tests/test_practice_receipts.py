@@ -135,6 +135,8 @@ def test_account_project_and_private_receipt_survive_app_recreation(
     publication = owner.post(BASE + "/projects", headers=HEADERS, json=project)
     assert publication.status_code == 201
     project_id = publication.get_json()["id"]
+    donations = f"{BASE}/projects/{project_id}/donations"
+    assert owner.put(donations, headers=HEADERS, json={"active": True}).status_code == 200
     receipt = owner.post(RECEIPTS, headers=HEADERS, json=ORDER).get_json()["receipt"]
     assert other.get(RECEIPTS).get_json() == {"receipts": []}
     # A browser retry identifier is private to the resident who supplied it.
@@ -166,9 +168,9 @@ def test_account_project_and_private_receipt_survive_app_recreation(
     fresh = Client(create_app())
     assert fresh.get(RECEIPTS).status_code == 401
     assert fresh.post(BASE + "/login", json=RESIDENT, headers=HEADERS).status_code == 200
-    assert fresh.get(BASE + "/projects").get_json() == {
-        "projects": [{"id": project_id, "name": project["name"]}]
-    }
+    assert fresh.get(BASE + "/projects").get_json()["projects"] == [
+        {"id": project_id, "name": project["name"], "donations_active": True}
+    ]
     assert (
         fresh.get("/api/v1/projects/" + project_id).get_json()["submitted_by"]
         == RESIDENT["username"]

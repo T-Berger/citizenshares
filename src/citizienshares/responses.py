@@ -32,6 +32,7 @@ def page_response(file: Path, *, organizer_enabled: bool = False, portfolio: str
     )
     organizer_link = (
         '<a class="compare-link" href="/admin/offers/new">Create an offer</a>'
+        '<a href="/admin/offers/new#project-donations">Manage project donations</a>'
         if organizer_enabled
         else ""
     )

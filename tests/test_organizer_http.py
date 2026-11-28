@@ -209,3 +209,54 @@ def test_public_reference_projects_link_to_sources_and_cannot_receive_offers() -
         assert client.get(f"{api_path}/offer").status_code == 404
         assert client.get(f"/projects/{project_id}/offer").status_code == 404
         assert client.get(f"{api_path}/offer/versions/1").status_code == 404
+
+
+def test_organizer_changes_donations_independently_of_share_offers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    organizer = Client(create_app(local_organizer=True))
+    context = organizer.get(CONTEXT, environ_base=LOCAL_PEER).get_json()
+    settings = {project["id"]: project["active"] for project in context["donation_projects"]}
+    directory = organizer.get("/projects.json").get_json()
+    assert settings.keys() == {p["id"] for p in directory if p.get("source") != "public_reference"}
+    assert settings["mill-roof"] and not settings["village-grocery"]
+    headers = {"Origin": "http://localhost", "X-CSRF-Token": context["csrf_token"]}
+    endpoint = "/admin/projects/village-grocery/donations"
+    assert Client(create_app()).put(endpoint, json={"active": True}).status_code == 404
+    assert (
+        organizer.put(endpoint, environ_base=LOCAL_PEER, json={"active": True}).status_code == 403
+    )
+    for invalid in ("true", 1, None):
+        assert (
+            organizer.put(
+                endpoint, environ_base=LOCAL_PEER, headers=headers, json={"active": invalid}
+            ).status_code
+            == 400
+        )
+    for active in (True, True, False):
+        response = organizer.put(
+            endpoint, environ_base=LOCAL_PEER, headers=headers, json={"active": active}
+        )
+        assert response.status_code == 200 and response.get_json() == {"active": active}
+        updated = (
+            Client(create_app(local_organizer=True))
+            .get(CONTEXT, environ_base=LOCAL_PEER)
+            .get_json()
+        )
+        assert {p["id"]: p["active"] for p in updated["donation_projects"]} == {
+            **settings,
+            "village-grocery": active,
+        }
+    reference = next(p["id"] for p in directory if p.get("source") == "public_reference")
+    for project_id in (reference, "missing"):
+        assert (
+            organizer.put(
+                f"/admin/projects/{project_id}/donations",
+                environ_base=LOCAL_PEER,
+                headers=headers,
+                json={"active": True},
+            ).status_code
+            == 404
+        )
+    monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
+    assert organizer.get(CONTEXT, environ_base=LOCAL_PEER).get_json()["donations_paused"]

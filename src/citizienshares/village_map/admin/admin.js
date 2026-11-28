@@ -10,6 +10,12 @@ const contextStatus = document.getElementById("context-status");
 const retry = document.getElementById("retry");
 const publish = document.getElementById("publish");
 const submitError = document.getElementById("submit-error");
+const donationSettings = document.getElementById("donation-settings");
+const donationProject = document.getElementById("donation-project");
+const donationToggle = document.getElementById("donation-toggle");
+const donationState = document.getElementById("donation-state");
+const donationError = document.getElementById("donation-error");
+const donationLink = document.getElementById("donation-project-link");
 const drafts = new Map();
 let activeProject = "";
 let csrfToken = "";
@@ -46,6 +52,47 @@ function fillExample() {
     : "All fields already have a value.";
 }
 
+function showDonationSetting() {
+  const option = donationProject.selectedOptions[0];
+  const active = option.dataset.active === "true";
+  donationState.textContent = "Practice donations are " + (active ? "active" : "inactive") + " for " + option.text + ".";
+  donationToggle.textContent = active ? "Deactivate donations" : "Activate donations";
+  donationToggle.hidden = false;
+  donationLink.href = "/projects/" + encodeURIComponent(option.value);
+  donationLink.hidden = false;
+  donationError.textContent = "";
+}
+
+async function saveDonationSetting(event) {
+  event.preventDefault();
+  if (donationToggle.disabled || !donationProject.value) return;
+  const option = donationProject.selectedOptions[0];
+  const active = option.dataset.active !== "true";
+  donationToggle.disabled = donationProject.disabled = true;
+  donationError.textContent = "";
+  donationState.textContent = "Saving the donation setting…";
+  try {
+    const response = await fetch("/admin/projects/" + encodeURIComponent(option.value) + "/donations", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+      body: JSON.stringify({ active }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      donationState.textContent = "";
+      donationError.textContent = result.error || "The donation setting could not be saved.";
+      return;
+    }
+    option.dataset.active = String(result.active);
+    showDonationSetting();
+  } catch {
+    donationState.textContent = "";
+    donationError.textContent = "The change could not be confirmed. Try again or reload the page to check the current setting.";
+  } finally {
+    donationToggle.disabled = donationProject.disabled = false;
+  }
+}
+
 async function loadProjects() {
   retry.hidden = true;
   contextStatus.textContent = "Loading available projects…";
@@ -53,12 +100,19 @@ async function loadProjects() {
     const response = await fetch("/admin/offers/context", { cache: "no-store" });
     if (!response.ok) throw new Error("Project list unavailable");
     const context = await response.json();
-    if (!Array.isArray(context.projects) || !context.csrf_token) throw new Error("Missing context");
+    if (!Array.isArray(context.projects) || !Array.isArray(context.donation_projects) || !context.csrf_token) throw new Error("Missing context");
+    csrfToken = context.csrf_token;
+    for (const item of context.donation_projects) {
+      const option = new Option(item.name, item.id);
+      option.dataset.active = String(item.active);
+      donationProject.add(option);
+    }
+    donationSettings.hidden = !context.donation_projects.length;
+    document.getElementById("donations-paused").hidden = !context.donations_paused;
     if (!context.projects.length) {
       contextStatus.textContent = "There are no village projects available for a new offer.";
       return;
     }
-    csrfToken = context.csrf_token;
     cafeAvailable = context.projects.some(item => item.id === "cafe-bakery");
     for (const item of context.projects) project.add(new Option(item.name, item.id));
     changeProject();
@@ -109,4 +163,6 @@ project.addEventListener("change", changeProject);
 example.addEventListener("click", fillExample);
 retry.addEventListener("click", loadProjects);
 form.addEventListener("submit", publishOffer);
+donationProject.addEventListener("change", showDonationSetting);
+donationSettings.addEventListener("submit", saveDonationSetting);
 loadProjects();
