@@ -1,0 +1,250 @@
+"""Private fictional holder statements and public, aggregate project reporting."""
+
+import json
+import sqlite3
+from datetime import UTC, date, datetime
+from urllib.parse import quote
+
+from . import practice_agreements, practice_register
+from .offer_repository import OfferRepository, Record, positive_integer
+from .practice_payments import IDENTIFIER
+
+CONTACT = {"desk": "Village Funding Desk simulator", "email": "complaints@village-funding.example"}
+NOTICE_FIELDS = {
+    "operating": {
+        "published_on",
+        "period_start",
+        "period_end",
+        "forecast_kwh",
+        "actual_kwh",
+        "decision_ref",
+    },
+    "distribution": {"declared_on", "per_share_minor"},
+    "meeting": {"notice_date", "meeting_date", "record_date", "instructions"},
+}
+
+
+def _date(value: object) -> date:
+    if not isinstance(value, str):
+        raise ValueError("Use a calendar date in YYYY-MM-DD format.")
+    parsed = date.fromisoformat(value)
+    if parsed.isoformat() != value:
+        raise ValueError("Use a calendar date in YYYY-MM-DD format.")
+    return parsed
+
+
+def publish(
+    db: sqlite3.Connection,
+    terms: Record,
+    key: str,
+    kind: str,
+    reference: str,
+    details: Record,
+    now: int,
+) -> Record:
+    """Record one dated issuer notice supplied to the designated practice registrar."""
+    practice_register.authorize(db, terms, key)
+    if (
+        kind not in NOTICE_FIELDS
+        or set(details) != NOTICE_FIELDS[kind]
+        or not IDENTIFIER.fullmatch(reference)
+    ):
+        raise ValueError("Provide the fields and reference for this type of issuer record.")
+    published = dict(details)
+    if kind == "meeting":
+        published.update(share_class=terms["share_class"], voting=terms["voting"])
+    payload = json.dumps(published, sort_keys=True, allow_nan=False)
+    identity = (terms["project_id"], terms["offer_id"], kind, reference)
+    existing = db.execute(
+        """SELECT version, notice FROM practice_shareholder_notices
+           WHERE project_id=? AND offer_id=? AND kind=? AND reference=?""",
+        identity,
+    ).fetchone()
+    if existing is not None:
+        if tuple(existing) != (terms["version"], payload):
+            raise ValueError(
+                "The notice reference already identifies a different published record."
+            )
+        return {"kind": kind, "reference": reference}
+    today = datetime.fromtimestamp(now, UTC).date()
+    if kind == "operating":
+        if not (
+            _date(details["period_start"])
+            <= _date(details["period_end"])
+            <= _date(details["published_on"])
+            <= today
+        ):
+            raise ValueError("Specify a completed reporting period and a dated publication.")
+        for field in ("actual_kwh", "forecast_kwh"):
+            if type(details[field]) is not int or not 0 <= details[field] < 2**53:
+                raise ValueError("Enter actual and forecast generation as whole, nonnegative kWh.")
+        decision = details["decision_ref"]
+        if not isinstance(decision, str) or not practice_agreements.approved_decision(
+            db, terms["project_id"], terms["version"], decision
+        ):
+            raise ValueError("The report needs an accepted commissioning decision for these terms.")
+    elif kind == "distribution":
+        if _date(details["declared_on"]) > today or not positive_integer(
+            details["per_share_minor"]
+        ):
+            raise ValueError(
+                "Enter a dated issuer declaration and a positive EUR amount per share."
+            )
+    elif not (
+        _date(details["notice_date"]) <= today
+        and _date(details["notice_date"]) <= _date(details["meeting_date"])
+        and _date(details["record_date"]) <= _date(details["meeting_date"])
+        and isinstance(details["instructions"], str)
+        and 0 < len(details["instructions"].strip()) <= 2000
+    ):
+        raise ValueError(
+            "Enter the notice, meeting and record dates and the issuer's voting instructions."
+        )
+    db.execute(
+        """INSERT INTO practice_shareholder_notices
+           (project_id, offer_id, kind, reference, version, notice) VALUES (?,?,?,?,?,?)""",
+        (*identity, terms["version"], payload),
+    )
+    return {"kind": kind, "reference": reference}
+
+
+def _notices(db: sqlite3.Connection, project_id: str) -> list[Record]:
+    notices: list[Record] = []
+    for row in db.execute(
+        """SELECT offer_id, version, kind, reference, notice FROM practice_shareholder_notices
+           WHERE project_id=? ORDER BY rowid DESC""",
+        (project_id,),
+    ):
+        item = json.loads(row["notice"])
+        item.update(
+            offer_id=row["offer_id"],
+            version=row["version"],
+            kind=row["kind"],
+            reference=row["reference"],
+        )
+        if row["kind"] == "operating":
+            item["evidence_url"] = (
+                f"/projects/{quote(project_id, safe='')}/agreement"
+                f"#{quote(item['decision_ref'], safe='')}"
+            )
+        notices.append(item)
+    return notices
+
+
+def issued_for_receipt(db: sqlite3.Connection, reference: str) -> int:
+    return int(
+        db.execute(
+            """SELECT COALESCE(SUM(CASE kind WHEN 'issue' THEN units ELSE -units END),0)
+           FROM practice_register_entries WHERE instruction=? OR corrects=?""",
+            ("issue:" + reference, "issue:" + reference),
+        ).fetchone()[0]
+    )
+
+
+def holdings(db: sqlite3.Connection, user_id: int) -> Record:
+    positions = []
+    rows = db.execute(
+        """SELECT m.project_id, m.offer_id, m.version, SUM(m.units) units,
+                  c.class_name, c.issuer, t.voting, t.project_name
+           FROM practice_register_movements m
+           JOIN practice_share_classes c USING(project_id,offer_id)
+           JOIN practice_statement_terms t USING(project_id,offer_id,version)
+           WHERE m.user_id=? GROUP BY m.project_id, m.offer_id, m.version
+           ORDER BY t.project_name, m.version""",
+        (user_id,),
+    ).fetchall()
+    for row in rows:
+        project, offer, version = row["project_id"], row["offer_id"], row["version"]
+        evidence = db.execute(
+            """SELECT units, checked_at FROM practice_issuer_balances
+               WHERE project_id=? AND offer_id=? AND user_id=?""",
+            (project, offer, user_id),
+        ).fetchone()
+        total = practice_register.balance(db, {"project_id": project, "offer_id": offer}, user_id)
+        matched = evidence is not None and evidence["units"] == total
+        # The class and accepted edition follow a transfer; escrow and estimates never enter here.
+        first_issue = db.execute(
+            """SELECT MIN(entered_at) FROM practice_register_entries
+               WHERE project_id=? AND offer_id=? AND version=? AND kind='issue'""",
+            (project, offer, version),
+        ).fetchone()[0]
+        allotments = [
+            dict(entry)
+            for entry in db.execute(
+                """SELECT a.reference, a.units, e.entered_at issued_at
+               FROM practice_register_entries e JOIN practice_allotments a
+               ON e.instruction = 'issue:' || a.reference
+               WHERE e.destination=? AND e.project_id=? AND e.offer_id=? AND e.version=?
+               ORDER BY e.id""",
+                (user_id, project, offer, version),
+            )
+        ]
+        movements = [
+            dict(entry)
+            for entry in db.execute(
+                """SELECT instruction, kind, corrects, entered_at,
+                      CASE WHEN destination=? THEN units ELSE -units END AS change_units
+               FROM practice_register_entries WHERE project_id=?
+               AND offer_id=? AND version=? AND kind!='issue' AND (destination=? OR source=?)
+               ORDER BY id""",
+                (user_id, project, offer, version, user_id, user_id),
+            )
+        ]
+        notices = [item for item in _notices(db, project) if item["offer_id"] == offer]
+        archived_url = f"/projects/{quote(project, safe='')}/offer?version={version}"
+        positions.append(
+            {
+                "project_id": project,
+                "project_name": row["project_name"],
+                "offer_id": offer,
+                "version": version,
+                "issuer": row["issuer"],
+                "share_class": row["class_name"],
+                "status": "confirmed" if matched else "awaiting_reconciliation",
+                "units": row["units"] if matched else None,
+                "issued_at": first_issue,
+                "archived_terms_url": archived_url,
+                "allotments": allotments if matched else [],
+                "movements": movements if matched else [],
+                "voting": row["voting"],
+                "notices": notices,
+                "complaints": {**CONTACT, "reference": f"H-{user_id}-{project}-{version}"},
+            }
+        )
+    return {"holdings": positions}
+
+
+def public_reporting(
+    db: sqlite3.Connection, repository: OfferRepository, project_id: str
+) -> tuple[Record, int]:
+    if not repository.has_project(project_id):
+        return {"error": "Project not found."}, 404
+    archived = [
+        json.loads(row[0])
+        for row in db.execute(
+            "SELECT summary FROM practice_closings WHERE project_id=? ORDER BY version",
+            (project_id,),
+        )
+    ]
+    committed, withdrawn = db.execute(
+        """SELECT COALESCE(SUM(r.amount_minor), 0),
+                  COALESCE(SUM(CASE WHEN w.reference IS NOT NULL THEN r.amount_minor END), 0)
+           FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
+           WHERE r.project_id=?""",
+        (project_id,),
+    ).fetchone()
+    units = db.execute(
+        "SELECT COALESCE(SUM(units),0) FROM practice_register_movements WHERE project_id=?",
+        (project_id,),
+    ).fetchone()[0]
+    return {
+        "project_id": project_id,
+        "currency": "EUR",
+        "has_offer": repository.offer(project_id) is not None,
+        "committed_minor": committed,
+        "withdrawn_minor": withdrawn,
+        "proceeds_minor": sum(x["proceeds_minor"] for x in archived),
+        "issued_units": units,
+        "notices": _notices(db, project_id),
+        "complaints": CONTACT,
+    }, 200

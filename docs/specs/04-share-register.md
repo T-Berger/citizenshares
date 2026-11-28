@@ -1,16 +1,14 @@
 # Share register and allotments
 
-A shareholder should be able to trace an allotment to the issuer’s register. Prototype a share-register smart contract on a local chain with invented holders. For the pilot, the issuer’s legally recognized register determines ownership. Keep identities, payment references and signed instructions in restricted records. [EU launch brief](../eu-launch.md)
+The fictional share register accepts the eligible orders from a successful [practice close](03-subscriptions-and-closing.md). The registrar records private instructions against resident accounts. Each issue, transfer and correction replays the private instructions on an in-process EVM. The registrar compares the contract balances to its own book before committing. A real issuer would need an ownership register recognized in its launch jurisdiction. [Local registrar walkthrough](../practice-register.md) · [ShareRegister.sol](../../contracts/solidity/ShareRegister.sol)
 
-**Start with** one fictional ordinary share class and a registrar role. The contract can be tested with fixture instructions. Integration uses a reconciled close from [Subscriptions and closing](03-subscriptions-and-closing.md).
+## Completed sandbox tasks
 
-## Subtasks
+- [x] **SHARE-01** Configure one share class with a fixed maximum issue and a designated registrar. Its cap applies across all terms editions of the offer. A fresh class has zero outstanding units.
+- [x] **SHARE-02** Issue the closed export to its fictional holders. Ten eligible units produce ten issued shares. An incorrect registrar credential or an export above the remaining cap leaves the balances intact.
+- [x] **SHARE-03** Assign the original receipt a stable issuance instruction. Exact retries issue zero additional shares. Conflicting instruction data is rejected.
+- [x] **SHARE-04** Record a registrar-approved transfer between two existing accounts. A three-share move preserves the total issued. The source must hold the requested units from that offer edition.
+- [x] **SHARE-05** Correct an erroneous instruction using a new reference to the original. The private register reverses the original movement in full. Both entries remain in its history. A repeated correction leaves the same balances.
+- [x] **SHARE-06** Compare each holder's class balance with the fictional issuer's independent statement. A mismatch withholds confirmation for that holder. The public project page shows aggregate figures.
 
-- [x] **SHARE-01** Configure one share class with a maximum issue and a designated registrar. A fresh deployment reports the expected cap, registrar and zero outstanding units.
-- [x] **SHARE-02** Implement allotment from a registrar instruction. Issuing ten units increases both the holder’s balance and outstanding units by ten. An unauthorized call or an issue above the cap changes neither.
-- [x] **SHARE-03** Deduplicate each allotment by its instruction reference. Delivering the same instruction twice leaves one register entry. A conflicting reuse of the reference surfaces an error.
-- [ ] **SHARE-04** Record a permitted registrar-approved transfer. Moving three of ten shares leaves balances of seven and three. A transfer beyond the available balance fails.
-- [ ] **SHARE-05** Append a correction with a reference to the entry being corrected. The history retains the original and the corrected balances still satisfy the cap.
-- [ ] **SHARE-06** Compare balances by holder and class against a fictional issuer register. Report a mismatch on the affected holding and withhold its confirmation until reconciled.
-
-**Acceptance.** Close one subscription, deliver its allotment instruction twice and transfer three shares. Both registers agree on ten outstanding units. A withdrawn subscription has no allotment. [Shareholder reporting](06-shareholder-reporting.md) can now display each confirmed holding.
+**Acceptance scenario.** The private register and reporting tests close a ten-share subscription, deliver it twice and move three units to a second holder. They verify the seven- and three-share statements, a cap across editions, role checks, correction replay and the public total of ten. The closing tests verify that a withdrawn receipt has no allotment. [Register tests](../../tests/test_practice_register.py) · [Closing tests](../../tests/test_practice_closing.py) · [Contract tests](../../contracts/chain.test.mjs)

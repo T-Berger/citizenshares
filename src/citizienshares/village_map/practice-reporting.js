@@ -1,0 +1,105 @@
+(() => {
+  const money = cents => new Intl.NumberFormat("en", {style: "currency", currency: "EUR"}).format(cents / 100);
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function link(text, path) {
+    const node = element("a", text);
+    node.href = path;
+    return node;
+  }
+
+  function notices(parent, records) {
+    for (const notice of records) {
+      const section = document.createElement("section");
+      if (notice.kind === "operating") {
+        section.append(
+          element("h3", "Solar operating report · " + notice.published_on),
+          element("p", notice.period_start + " to " + notice.period_end + " · Forecast " +
+            notice.forecast_kwh + " kWh · Actual " + notice.actual_kwh + " kWh"),
+          link("Read the commissioning decision", notice.evidence_url)
+        );
+      } else if (notice.kind === "distribution") {
+        section.append(element("h3", "Declared distribution"), element("p",
+          money(notice.per_share_minor) + " per share · Declared " + notice.declared_on));
+      } else if (notice.kind === "meeting") {
+        section.append(element("h3", "Formal shareholder meeting · " + notice.meeting_date),
+          element("p", "Record date " + notice.record_date + " · Notice published " + notice.notice_date),
+          element("p", notice.share_class + " · " + notice.voting), element("p", notice.instructions));
+      }
+      parent.append(section);
+    }
+  }
+
+  let accountGeneration = 0;
+  window.refreshPracticeHoldings = async function (signedIn) {
+    const generation = ++accountGeneration;
+    const container = document.getElementById("practice-holdings");
+    if (!container) return;
+    container.replaceChildren();
+    if (!signedIn) return;
+    try {
+      const result = await fetch("/api/v1/account/holdings", {cache: "no-store"});
+      if (!result.ok) throw Error();
+      const data = await result.json();
+      if (generation !== accountGeneration) return;
+      if (!data.holdings.length) {
+        container.textContent = "The registrar has not issued any fictional shares to this account.";
+      }
+      for (const holding of data.holdings) {
+        const panel = document.createElement("section");
+        panel.append(element("h3", holding.project_name), element("p", holding.issuer + " · " + holding.share_class));
+        if (holding.status === "confirmed") {
+          panel.append(element("p", holding.units + " shares held · Issue date " + holding.issued_at.slice(0,10)));
+          for (const item of holding.allotments) {
+            panel.append(element("p", item.units + " shares originally allotted on " +
+              item.issued_at.slice(0,10) + " · " + item.reference));
+          }
+          for (const movement of holding.movements) {
+            const change = movement.change_units > 0 ? "+" + movement.change_units : String(movement.change_units);
+            const label = movement.kind === "correction" ? "Correction of " + movement.corrects : "Approved transfer";
+            panel.append(element("p", label + " · " + change + " shares · " + movement.entered_at.slice(0,10)));
+          }
+        } else {
+          panel.append(element("p", "The registrar is reconciling your holding with the issuer’s register."));
+        }
+        panel.append(link("Accepted offer terms · version " + holding.version, holding.archived_terms_url),
+          element("p", holding.voting));
+        if (!holding.notices.some(item => item.kind === "distribution")) {
+          panel.append(element("p", "No distribution has been declared."));
+        }
+        notices(panel, holding.notices);
+        panel.append(element("p", "Practice complaints · " + holding.complaints.desk + " · " +
+          holding.complaints.email + " · Quote " + holding.complaints.reference));
+        container.append(panel);
+      }
+    } catch {
+      if (generation === accountGeneration) container.textContent = "Your share statements could not be loaded.";
+    }
+  };
+
+  async function publicReport() {
+    const area = document.getElementById("practice-funding");
+    if (!area) return;
+    try {
+      const project = location.pathname.split("/")[2];
+      const response = await fetch("/api/v1/projects/" + encodeURIComponent(project) + "/reporting");
+      if (!response.ok) return;
+      const report = await response.json();
+      if (!report.has_offer && !report.notices.length) return;
+      area.hidden = false;
+      document.getElementById("funding-summary").append(
+        element("p", "Originally committed " + money(report.committed_minor) +
+          " · Withdrawn " + money(report.withdrawn_minor) + " · Raised at closing " + money(report.proceeds_minor) + " · Shares issued " + report.issued_units));
+      notices(document.getElementById("issuer-notices"), report.notices);
+    } catch {
+      area.hidden = false;
+      document.getElementById("funding-summary").textContent = "The practice funding summary could not be loaded.";
+    }
+  }
+  publicReport();
+})();
