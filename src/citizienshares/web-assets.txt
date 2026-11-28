@@ -56,6 +56,7 @@ project.css
 project.html
 project.js
 projects.json
+resident-profile.css
 site.css
 solar-chain/chain.js
 solar-chain/contracts.json

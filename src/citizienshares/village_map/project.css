@@ -191,10 +191,9 @@
 }
 .contract-download:hover { text-decoration: underline; }
 #investor-profiles { margin-top: 1.25rem; border-top: 1px solid #c7d4c4; }
-#investor-profiles .investor-list { list-style: none; padding: 0; margin: .7rem 0 0; }
+#investor-profiles .investor-list { list-style: none; padding: 0; margin: .7rem 0; }
 #investor-profiles .investor-list li { padding: 0; margin: 0; border-bottom: 1px solid var(--border); }
-#investor-profiles summary { padding-block: .6rem; color: var(--pine); font-weight: 650; cursor: pointer; overflow-wrap: anywhere; }
-#investor-profiles .investor-profile { padding: 0 .5rem .8rem 1rem; }
+#investor-profiles .investor-list a { display: inline-block; padding-block: .6rem; font-weight: 650; overflow-wrap: anywhere; }
 #investor-profiles a { color: var(--pine); text-underline-offset: .15em; }
 @media (max-width: 760px) {
   .portfolio-gallery { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }

@@ -134,6 +134,7 @@ const conversationPath = accountPath + projectPath + "/suggestions";
 
 function suggestionItem(suggestion, canReply) {
   const item = get("project-suggestion").content.firstElementChild.cloneNode(true);
+  item.id = "suggestion-" + suggestion.id;
   item.querySelector(".suggestion-title").textContent = suggestion.title;
   item.querySelector(".suggestion-author").textContent = "Suggested by " + suggestion.username;
   item.querySelector(".suggestion-body").textContent = suggestion.body;
@@ -206,6 +207,9 @@ async function loadConversation() {
     retry.hidden = false;
   }
   if (location.hash === "#conversation") section.scrollIntoView();
+  else if (/^#suggestion-[1-9][0-9]*$/.test(location.hash)) {
+    (get(location.hash.slice(1)) || section).scrollIntoView();
+  }
 }
 
 function showProject(project) {

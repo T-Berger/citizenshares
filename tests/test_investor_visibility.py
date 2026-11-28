@@ -37,7 +37,7 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
                 "minimum_units": 1,
             }
             (directory / f"{version}.json").write_text(json.dumps(terms))
-        catalog.append({"id": project, "offer_version": 2})
+        catalog.append({"id": project, "name": template["project_name"], "offer_version": 2})
     listings = tmp_path / "projects.json"
     listings.write_text(json.dumps(catalog))
     repo = OfferRepository(tmp_path / "offers.db", listings, tmp_path / "offers")
@@ -75,12 +75,40 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
         assert response.status_code == 200 and response.cache_control.no_store
         return list(response.get_json()["current_offer"]["public_investors"])
 
-    def share(client: Client, public: bool) -> None:
-        response = client.put(SETTINGS + "/mill-roof", json={"public": public}, headers=HEADERS)
+    def share(client: Client, public: bool, project: str = "mill-roof") -> None:
+        response = client.put(f"{SETTINGS}/{project}", json={"public": public}, headers=HEADERS)
         assert response.status_code == 200 and response.get_json() == {
-            "project_id": "mill-roof",
+            "project_id": project,
             "public": public,
         }
+
+    def assert_profile(name: str, expected: dict[str, str]) -> None:
+        path = f"/residents/{name}"
+        data, page = guest.get("/api/v1" + path), guest.get(path)
+        assert data.cache_control.no_store and page.cache_control.no_store
+        if not expected:
+            assert page.status_code == data.status_code == 404
+            return
+        assert data.status_code == page.status_code == 200
+        payload = data.get_json()
+        assert set(payload) == {"username", "investments", "suggestions"}
+        assert payload["username"] == name and payload["suggestions"] == []
+        assert len(payload["investments"]) == len(expected)
+        for entry in payload["investments"]:
+            project = entry["project_id"]
+            offer = repo.offer(project)
+            assert offer and entry == {
+                "project_id": project,
+                "project_name": offer["project_name"],
+                "version": 2,
+                "status": expected[project],
+                "offer_url": f"/projects/{project}/offer?version=2",
+                "project_url": f"/projects/{project}#investor-profiles",
+            }
+            for target in (entry["project_url"], entry["offer_url"]):
+                assert f'href="{target}"' in page.text
+                assert guest.get(target.split("#")[0]).status_code == 200
+        assert funded not in page.text
 
     assert guest.get(SETTINGS).status_code == 401
     assert (
@@ -105,6 +133,7 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
         db.execute("DROP TABLE practice_public_investors")
         db.execute("PRAGMA user_version = 9")
     assert profiles() == []
+    assert_profile("Alder", {})
     assert all(p["public"] is False for p in alder.get(SETTINGS).get_json()["projects"])
     assert alder.put(SETTINGS + "/mill-roof", json={"public": True}).status_code == 403
     for data in ({"public": 1}, {"username": "Alder", "public": True}):
@@ -120,9 +149,32 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
     share(alder, True)
     assert profiles() == [{"username": "Alder"}, {"username": "Birch"}]
     assert profiles("village-grocery") == []
+    assert_profile("Alder", {"mill-roof": "open"})
+    assert_profile("Cedar", {})
+    share(alder, True, "village-grocery")
+    assert_profile("Alder", {"mill-roof": "open", "village-grocery": "open"})
+    for title in ("Share the roof readings", "Compare weekend demand"):
+        idea = alder.post(
+            BASE + "/ideas",
+            headers=HEADERS,
+            json={"title": title, "body": "Publish a monthly chart."},
+        )
+        assert idea.status_code == 201
+    mixed = guest.get("/api/v1/residents/Alder").get_json()
+    assert {row["project_id"] for row in mixed["investments"]} == {"mill-roof", "village-grocery"}
+    assert {row["title"] for row in mixed["suggestions"]} == {
+        "Share the roof readings",
+        "Compare weekend demand",
+    }
+    for row in mixed["suggestions"]:
+        assert (
+            alder.delete(f"{BASE}/ideas/{row['id']}", headers=HEADERS, json={}).status_code == 200
+        )
+    share(alder, False, "village-grocery")
     with patch("citizienshares.practice_reporting.datetime", wraps=datetime) as clock:
         clock.now.return_value = now + timedelta(days=1)
         assert profiles() == [{"username": "Alder"}, {"username": "Birch"}]
+        assert_profile("Alder", {"mill-roof": "awaiting_closing"})
         clock.now.return_value = now - timedelta(days=3)
         assert profiles() == []
     assert (
@@ -139,6 +191,7 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
         == 200
     )
     assert profiles() == [{"username": "Alder"}]
+    assert_profile("Birch", {})
     share(birch, False)
     share(alder, False)
     assert profiles() == []
@@ -165,5 +218,8 @@ def test_current_offer_profiles_require_valid_participation_and_project_consent(
         )
         assert code == 201, result
     assert profiles() == ([{"username": "Alder"}] if decision == "successful" else [])
+    assert_profile("Alder", {"mill-roof": "successful"} if decision == "successful" else {})
+    assert_profile("Birch", {})
     share(alder, False)
     assert profiles() == []
+    assert_profile("Alder", {})

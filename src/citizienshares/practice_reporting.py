@@ -260,6 +260,63 @@ def set_investor_visibility(
     return {"project_id": project_id, "public": public}, 200
 
 
+def public_investor_rows(
+    db: sqlite3.Connection, offers: list[Record], *, user_id: int | None = None
+) -> list[sqlite3.Row]:
+    """Return the state and eligible public participants for each supplied offer edition.
+
+    An edition without a matching public participant has one row with a null username.
+    """
+    if not offers:
+        return []
+    fields = ("project_id", "offer_id", "version", "published_on", "closes_on")
+    editions = [{key: offer[key] for key in fields} for offer in offers]
+    resident_filter = "AND v.user_id = :resident" if user_id is not None else ""
+    return db.execute(
+        f"""WITH terms AS (
+                SELECT json_extract(value, '$.project_id') AS project_id,
+                       json_extract(value, '$.offer_id') AS offer_id,
+                       json_extract(value, '$.version') AS version,
+                       json_extract(value, '$.published_on') AS published_on,
+                       json_extract(value, '$.closes_on') AS closes_on FROM json_each(:editions)
+            ), editions AS (
+                SELECT t.*, CASE WHEN c.summary IS NOT NULL
+                                 THEN json_extract(c.summary, '$.decision')
+                                 WHEN t.published_on > :today THEN 'upcoming'
+                                 WHEN t.closes_on < :today THEN 'awaiting_closing'
+                                 ELSE 'open' END AS status
+                FROM terms t LEFT JOIN practice_closings c USING (project_id, version)
+            ), participants AS (
+                SELECT e.project_id, u.username
+                FROM editions e JOIN practice_public_investors v USING (project_id)
+                JOIN users u ON u.id = v.user_id {resident_filter}
+                WHERE (
+                    (e.status IN ('open', 'awaiting_closing') AND EXISTS (
+                        SELECT 1 FROM practice_receipts r
+                        LEFT JOIN practice_withdrawals w USING (reference)
+                        WHERE r.user_id = v.user_id AND r.project_id = e.project_id
+                          AND r.offer_id = e.offer_id AND r.version = e.version
+                          AND w.reference IS NULL AND substr(r.confirmed_at, 1, 10)
+                              BETWEEN e.published_on AND e.closes_on
+                    )) OR (e.status = 'successful' AND EXISTS (
+                        SELECT 1 FROM practice_allotments a
+                        JOIN practice_receipts r USING (reference)
+                        WHERE r.user_id = v.user_id AND a.project_id = e.project_id
+                          AND r.offer_id = e.offer_id AND a.version = e.version AND a.units > 0
+                    ))
+                )
+            )
+            SELECT e.project_id, e.status, p.username FROM editions e
+            LEFT JOIN participants p USING (project_id)
+            ORDER BY e.project_id, p.username COLLATE NOCASE""",
+        {
+            "editions": json.dumps(editions),
+            "today": datetime.now(UTC).date().isoformat(),
+            "resident": user_id,
+        },
+    ).fetchall()
+
+
 def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record]) -> Record:
     eligible = """FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
                   WHERE r.project_id=? AND r.offer_id=? AND r.version=? AND w.reference IS NULL
@@ -274,35 +331,7 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
     committed = db.execute(f"SELECT COALESCE(SUM(r.amount_minor), 0) {eligible}", edition)
     committed_minor = committed.fetchone()[0]
     current = next((row for row in archived if row["version"] == terms["version"]), None)
-    today = datetime.now(UTC).date().isoformat()
-    if current:
-        status = current["decision"]
-    elif today < terms["published_on"]:
-        status = "upcoming"
-    elif today > terms["closes_on"]:
-        status = "awaiting_closing"
-    else:
-        status = "open"
-    investors = []
-    if status in {"open", "awaiting_closing", "successful"}:
-        args: tuple[object, ...]
-        if status == "successful":
-            members = """SELECT r.user_id FROM practice_allotments a
-                         JOIN practice_receipts r USING (reference)
-                         WHERE a.project_id=? AND r.offer_id=? AND a.version=? AND a.units>0"""
-            args = edition[:3]
-        else:
-            members, args = f"SELECT r.user_id {eligible}", edition
-        investors = [
-            {"username": row[0]}
-            for row in db.execute(
-                f"""SELECT u.username FROM practice_public_investors v
-                    JOIN users u ON u.id=v.user_id
-                    WHERE v.project_id=? AND v.user_id IN ({members})
-                    ORDER BY u.username COLLATE NOCASE""",
-                (terms["project_id"], *args),
-            )
-        ]
+    participants = public_investor_rows(db, [terms])
     return {
         "offer_id": terms["offer_id"],
         "version": terms["version"],
@@ -310,8 +339,10 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
         "target_minor": terms["target_minor"],
         "committed_minor": committed_minor,
         "proceeds_minor": current["proceeds_minor"] if current else None,
-        "status": status,
-        "public_investors": investors,
+        "status": participants[0]["status"],
+        "public_investors": [
+            {"username": row["username"]} for row in participants if row["username"] is not None
+        ],
     }
 
 

@@ -14,6 +14,7 @@
   gap: clamp(1rem, 2.3vw, 2rem);
 }
 .composer-jump { display: none; }
+.board-layout:has(.composer[hidden]) { grid-template-columns: minmax(0, 1fr); max-width: 50rem; }
 
 .ideas-feed, .composer {
   min-width: 0;

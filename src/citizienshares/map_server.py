@@ -16,7 +16,12 @@ from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
 from citizienshares import charity, practice_agreements, practice_reporting
-from citizienshares.accounts import account_database, account_database_path, handle_accounts
+from citizienshares.accounts import (
+    USERNAME,
+    account_database,
+    account_database_path,
+    handle_accounts,
+)
 from citizienshares.charity_web import handle_charity
 from citizienshares.donations import handle_test_checkout
 from citizienshares.guide import handle_guide
@@ -24,6 +29,8 @@ from citizienshares.mollie_share_page import project_page, share_checkout_page
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
+from citizienshares.resident_profile_page import resident_profile_page
+from citizienshares.resident_profiles import public_profile
 from citizienshares.responses import LAYOUT, json_response, page_response
 from citizienshares.waitlist import handle_waitlist
 
@@ -132,6 +139,25 @@ def create_app(
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
+        if resident := re.fullmatch(r"(/api/v1)?/residents/([^/]+)", path):
+            username = resident[2]
+            profile = None
+            if USERNAME.fullmatch(username):
+                with account_database() as db:
+                    db.execute("BEGIN")
+                    profile = public_profile(db, repository, username)
+            if profile is None:
+                response = (
+                    json_response({"error": "Public resident profile not found."}, 404)
+                    if resident[1]
+                    else NotFound("Public resident profile not found.").get_response(
+                        request.environ
+                    )
+                )
+            else:
+                response = json_response(profile) if resident[1] else resident_profile_page(profile)
+            response.cache_control.no_store = True
+            return response
         demo = handle_offer_demo(request, repository)
         if demo is not None:
             return demo

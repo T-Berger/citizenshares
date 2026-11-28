@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$username · Resident profile · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/resident-profile.css">
+</head>
+<body>
+  <a class="skip-link" href="#resident-name">Skip to resident profile</a>
+  <!-- site-header -->
+  <main class="resident-page">
+    <header class="resident-heading">
+      <p>Public resident profile</p>
+      <h1 id="resident-name" tabindex="-1">$username</h1>
+    </header>
+    <div class="resident-activity">
+      <section aria-labelledby="shared-projects">
+        <h2 id="shared-projects">Shared practice projects</h2>
+        $investments
+      </section>
+      <section aria-labelledby="public-suggestions">
+        <h2 id="public-suggestions">Public suggestions</h2>
+        $suggestions
+      </section>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

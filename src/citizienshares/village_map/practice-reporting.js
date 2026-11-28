@@ -119,7 +119,7 @@
     }
   }
 
-  function showInvestorProfiles(parent, project, offer) {
+  function showInvestorProfiles(parent, offer) {
     const section = document.createElement("section");
     section.id = "investor-profiles";
     const heading = element("h3", "Public practice investors");
@@ -131,20 +131,13 @@
       list.className = "investor-list";
       for (const investor of offer.public_investors) {
         const row = document.createElement("li");
-        const details = document.createElement("details");
-        const profile = document.createElement("div");
-        profile.className = "investor-profile";
-        const participation = offer.status === "successful"
-          ? " received a practice share allocation at this offer’s closing."
-          : " has an unwithdrawn practice subscription to this offer.";
-        profile.append(element("p", investor.username + participation),
-          link("View practice offer · Version " + offer.version,
-            "/projects/" + encodeURIComponent(project) + "/offer?version=" + encodeURIComponent(offer.version)));
-        details.append(element("summary", investor.username), profile);
-        row.append(details);
+        row.append(link(investor.username, "/residents/" + encodeURIComponent(investor.username)));
         list.append(row);
       }
-      section.append(element("p", "These residents chose to share their participation in the current offer. Select a username to view their profile."), list);
+      const participation = offer.status === "successful"
+        ? "These residents shared their practice share allocations at closing."
+        : "These residents shared their practice subscriptions to this offer.";
+      section.append(element("p", participation), list);
     } else {
       const empty = {
         upcoming: "Practice investor profiles can appear when this offer opens.",
@@ -172,7 +165,7 @@
       const summary = document.getElementById("funding-summary");
       if (report.current_offer) showOfferProgress(summary, report.current_offer);
       if (Array.isArray(report.current_offer?.public_investors)) {
-        showInvestorProfiles(summary, project, report.current_offer);
+        showInvestorProfiles(summary, report.current_offer);
       }
       summary.append(
         element("h3", "Project totals across all offer versions"),

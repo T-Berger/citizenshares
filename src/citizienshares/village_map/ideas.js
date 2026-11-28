@@ -2,6 +2,7 @@ const ideasApi = "/api/v1/account/ideas";
 const get = id => document.getElementById(id);
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const rendered = new Map();
+const selectedIdea = new URLSearchParams(location.search).get("idea");
 let user = null;
 let nextBefore = null;
 let firstPageLoaded = false;
@@ -162,7 +163,7 @@ function ownerActions(idea, item, article) {
       const nextItem = item.nextElementSibling || item.previousElementSibling;
       item.remove();
       rendered.delete(idea.id);
-      get("feed-status").textContent = rendered.size || nextBefore !== null
+      get("feed-status").textContent = selectedIdea !== null || rendered.size || nextBefore !== null
         ? "Your idea was deleted." : "Your idea was deleted. No suggestions have been posted yet.";
       (nextItem?.querySelector("h3") || get("feed-title")).focus();
     } catch (error) {
@@ -184,6 +185,7 @@ function ownerActions(idea, item, article) {
 function showIdea(idea, prepend = false) {
   if (rendered.has(idea.id)) return null;
   const item = document.createElement("li");
+  item.id = "idea-" + idea.id;
   const article = document.createElement("article");
   const title = node("h3", "", idea.title);
   title.tabIndex = -1;
@@ -199,6 +201,28 @@ function showIdea(idea, prepend = false) {
   else get("ideas-list").append(item);
   rendered.set(idea.id, item);
   return title;
+}
+
+async function loadSelectedIdea() {
+  const more = get("more-ideas");
+  const status = get("feed-status");
+  more.hidden = true;
+  status.textContent = "Loading suggestion…";
+  try {
+    if (!/^[1-9][0-9]{0,18}$/.test(selectedIdea)) {
+      status.textContent = "This suggestion could not be found.";
+      return;
+    }
+    const { idea } = await request(ideasApi + "/" + selectedIdea);
+    showIdea(idea);
+    document.title = idea.title + " · Village ideas · CitizenShares";
+    status.textContent = "";
+    if (location.hash === "#idea-" + idea.id) get("idea-" + idea.id).scrollIntoView();
+  } catch (error) {
+    status.textContent = error.status === 404 ? "This suggestion is no longer available." : "The suggestion could not be loaded.";
+    more.textContent = "Retry loading suggestion";
+    more.hidden = error.status === 404;
+  }
 }
 
 async function loadIdeas() {
@@ -274,6 +298,15 @@ get("idea-form").addEventListener("submit", async event => {
 });
 
 get("retry-account").addEventListener("click", loadAccount);
-get("more-ideas").addEventListener("click", loadIdeas);
-loadIdeas();
+if (selectedIdea === null) {
+  get("more-ideas").addEventListener("click", loadIdeas);
+  loadIdeas();
+} else {
+  get("feed-title").textContent = "Selected suggestion";
+  get("all-ideas").hidden = false;
+  document.querySelector(".composer").hidden = true;
+  document.querySelector(".composer-jump").hidden = true;
+  get("more-ideas").addEventListener("click", loadSelectedIdea);
+  loadSelectedIdea();
+}
 loadAccount();

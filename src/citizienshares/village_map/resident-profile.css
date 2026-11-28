@@ -1,0 +1,38 @@
+.resident-page {
+  width: min(70rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3.5rem, 7vw, 6rem);
+  overflow-wrap: anywhere;
+}
+.resident-heading {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--pine);
+  color: white;
+}
+.resident-heading p { color: var(--lime); font-weight: 650; }
+.resident-heading h1 { margin-top: .55rem; color: white; font-size: clamp(2rem, 5vw, 4.25rem); }
+.resident-activity {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+.resident-activity section {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.resident-activity h2 { color: var(--pine); }
+.resident-activity ul { margin: 0; padding: 0; list-style: none; }
+.resident-activity li { margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid var(--border); }
+.resident-activity h3 { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+.resident-activity a { color: var(--pine); text-underline-offset: .18em; }
+.resident-activity p { max-width: 66ch; margin-top: .5rem; line-height: 1.55; }
+.resident-activity .source, .resident-activity .empty { color: var(--muted); }
+.resident-activity .source { font-size: .92rem; }
+@media (max-width: 700px) {
+  .resident-activity { grid-template-columns: minmax(0, 1fr); }
+}

@@ -463,6 +463,25 @@ class OfferRepository:
             """)
             return [json.loads(row[0]) for row in rows]
 
+    def profile_projects(self, project_ids: set[str]) -> dict[str, tuple[str, Record | None]]:
+        """Listed project names and current offer terms for a resident's contributions."""
+        if not project_ids:
+            return {}
+        with closing(sqlite3.connect(self.database)) as db:
+            rows = db.execute(
+                """SELECT p.project_id, COALESCE(json_extract(p.record, '$.name'),
+                          json_extract(o.record, '$.project_name'), p.project_id), o.record
+                   FROM projects p LEFT JOIN current_offers o USING (project_id)
+                   WHERE p.position IS NOT NULL
+                     AND p.project_id IN (SELECT value FROM json_each(?))
+                   ORDER BY p.position, p.project_id""",
+                (json.dumps(sorted(project_ids)),),
+            )
+            return {
+                project: (name, json.loads(offer) if offer else None)
+                for project, name, offer in rows
+            }
+
     def offer(self, project_id: str, version: str | None = None) -> Record | None:
         with closing(sqlite3.connect(self.database)) as db:
             if version is None:
