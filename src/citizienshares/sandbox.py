@@ -4,11 +4,9 @@ import argparse
 import json
 import os
 import sys
+from urllib.parse import urlsplit
 
 import httpx
-
-from . import agreement_cli, charity_cli, community_cli, practice_cli, practice_register_cli
-from .map_server import serve_map
 
 LINKS_ENDPOINT = "https://api.mollie.com/v2/payment-links"
 
@@ -32,8 +30,9 @@ def create_test_link(client: httpx.Client, api_key: str) -> str:
     )
     response.raise_for_status()
     match response.json():
-        case {"mode": "test", "_links": {"paymentLink": {"href": str(link)}}} if link.startswith(
-            "https://"
+        case {"mode": "test", "_links": {"paymentLink": {"href": str(link)}}} if (
+            urlsplit(link).scheme == "https"
+            and urlsplit(link).hostname == "payment-links.mollie.com"
         ):
             return link
         case _:
@@ -41,6 +40,8 @@ def create_test_link(client: httpx.Client, api_key: str) -> str:
 
 
 def main() -> int:
+    from . import agreement_cli, charity_cli, community_cli, practice_cli, practice_register_cli
+
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("preview", help="Print the example request offline")
@@ -74,6 +75,8 @@ def main() -> int:
     if args.command == "practice":
         return practice_cli.run(args)
     if args.command in {"serve", "map"}:
+        from .map_server import serve_map
+
         if not 0 <= args.port <= 65535:
             serve.error("--port must be between 0 and 65535")
         return serve_map(args.port, organizer=args.organizer)
@@ -95,3 +98,7 @@ def main() -> int:
         return 1
     print(link)
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

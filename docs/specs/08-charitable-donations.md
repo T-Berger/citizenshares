@@ -6,6 +6,8 @@ For a rehearsal without the sample appeal, set `CITIZENSHARES_DISABLE_SAMPLE_APP
 
 ## Try the appeal
 
+The separate [village hall checkout](http://127.0.0.1:8000/donate) opens Mollie’s hosted test page when the operator supplies a test key. The local appeal maintains its own charity statement.
+
 With the local app running, open [the Mill roof appeal](http://127.0.0.1:8000/projects/mill-roof/appeal). Read the recipient, purpose, €1,000 target, €0.10 processing fee, shortfall policy, sample contact and refund terms. Select **Start practice checkout**, then either leave the checkout or confirm the €5 gift. Refreshing in the same browser tab recovers the gift record.
 
 The organizer can rehearse a return using the reference on that record. Replace `GIFT-REFERENCE` with the displayed value. Use the same local data directory as the server.

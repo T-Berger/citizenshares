@@ -107,6 +107,8 @@ To try investing, open a share offer, choose the number of shares and select **S
 
 The Mill roof solar project links to the fictional Feldheim energy assistance fund. Try the local checkout and reopen the receipt after a simulated refund. [Appeal and charity statement](docs/specs/08-charitable-donations.md)
 
+Open [Try a test donation](http://127.0.0.1:8000/donate) to create a one-time hosted €5 test checkout for a fictional village hall appeal. The server requires `MOLLIE_TEST_API_KEY`; it rejects live keys. Mollie handles the test checkout, but this demo does not store donations, confirm payment status, or transfer real money.
+
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root. The preview shows the €5 village hall example offline.
 
 ```sh

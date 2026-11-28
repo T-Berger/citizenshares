@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Try a test donation · CitizenShares</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/donate.css">
+  <script src="/donate.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#donation-title">Skip to test donation</a>
+  <!-- site-header -->
+  <main class="donation-main">
+    <section class="donation-card" aria-labelledby="donation-title">
+      <p class="donation-eyebrow">Mollie integration · test mode</p>
+      <h1 id="donation-title">Try a €5 community donation</h1>
+      <p class="donation-lead">Open a hosted Mollie checkout for the Village Hall Roof Repair demo appeal.</p>
+      <dl class="donation-summary">
+        <div><dt>Demo recipient</dt><dd>Fictional Village Hall Repair Fund</dd></div>
+        <div><dt>Test amount</dt><dd>€5.00</dd></div>
+        <div><dt>Mode</dt><dd>Test only</dd></div>
+      </dl>
+      <p class="donation-notice"><strong>No real money is collected.</strong> The appeal and recipient are fictional. This demo does not record a donation or confirm its payment status.</p>
+      <p class="donation-note">The € amounts shown on the project map are minimum amounts for fictional practice share subscriptions. They are not donation amounts and do not start a payment.</p>
+      <form id="test-donation-form">
+        <button type="submit" id="test-donation-submit">Continue to Mollie test checkout · €5.00</button>
+      </form>
+      <p id="test-donation-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

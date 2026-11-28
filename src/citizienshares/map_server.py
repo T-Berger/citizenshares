@@ -18,6 +18,7 @@ from werkzeug.wrappers import Request, Response
 from citizienshares import charity, practice_agreements, practice_reporting
 from citizienshares.accounts import account_database, account_database_path, handle_accounts
 from citizienshares.charity_web import handle_charity
+from citizienshares.donations import handle_test_checkout
 from citizienshares.guide import handle_guide
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
@@ -86,6 +87,7 @@ def create_app(
     public_files["/offers/compare"] = public_files["/compare.html"]
     public_files["/guide"] = public_files["/guide.html"]
     public_files["/legal-guide"] = public_files["/legal-guide.html"]
+    public_files["/donate"] = public_files["/donate.html"]
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
     category_ids = frozenset(labels)
@@ -112,6 +114,9 @@ def create_app(
         account_response = handle_accounts(request, repository, category_ids)
         if account_response is not None:
             return account_response
+        donation_response = handle_test_checkout(request)
+        if donation_response is not None:
+            return donation_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 

@@ -640,7 +640,7 @@ function showStatus(message) {
 function projectIcon(project) {
   const offer = offerFilters.get(project.id);
   const pin = makeNode("span", "pin-content" + (project.offer_version ? " offer-pin" : ""), "");
-  if (offer) pin.textContent = offer.entry;
+  if (offer) pin.textContent = "min " + offer.entry;
   else pin.append(icon(document.getElementById("icon-" + project.category) ? project.category : "pin"));
   pin.setAttribute("aria-hidden", "true");
   return L.divIcon({ className: "project-pin", html: pin, iconSize: null, iconAnchor: [0, 0] });

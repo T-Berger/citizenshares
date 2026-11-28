@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date
@@ -184,7 +185,7 @@ def test_french_documented_projects_cite_funding_and_use_town_hall_pins(
 @contextmanager
 def local_app(command: str, directory: Path) -> Iterator[httpx.Client]:
     with subprocess.Popen(
-        ["citizenshares", command, "--port", "0"],
+        [sys.executable, "-m", "citizienshares.sandbox", command, "--port", "0"],
         cwd=directory,
         env={**os.environ, "CITIZENSHARES_DB_PATH": str(directory / "offers.sqlite3")},
         stdout=subprocess.PIPE,
@@ -239,6 +240,7 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "account.html").write_text("Resident account")
     (tmp_path / "ideas.html").write_text("Village ideas")
     (tmp_path / "new-project.html").write_text("Add a project")
+    (tmp_path / "donate.html").write_text("Test donation")
     (tmp_path / "categories.json").write_text("[]")
     (tmp_path / "projects.json").write_text("[]")
     monkeypatch.setattr(map_server, "MAP_ASSETS", tmp_path)

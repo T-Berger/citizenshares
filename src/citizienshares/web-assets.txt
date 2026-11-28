@@ -16,6 +16,9 @@ community.js
 compare.css
 compare.html
 compare.js
+donate.css
+donate.html
+donate.js
 guide.css
 guide.html
 guide.js

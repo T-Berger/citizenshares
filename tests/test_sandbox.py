@@ -43,6 +43,7 @@ def test_rejects_wrong_key_before_contacting_mollie(key: str) -> None:
     [
         {"mode": "live", "_links": {"paymentLink": {"href": TEST_LINK}}},
         {"mode": "test", "_links": {}},
+        {"mode": "test", "_links": {"paymentLink": {"href": "https://example.org/pay"}}},
     ],
 )
 def test_rejects_unexpected_response(result: dict[str, object]) -> None:
