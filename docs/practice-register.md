@@ -14,7 +14,7 @@ uv run citizenshares practice-register configure mill-roof 1 4000
 uv run citizenshares practice-register issue mill-roof 1
 ```
 
-Each accepted receipt has one issue instruction. Replaying the same export reports zero newly issued units. The registrar checks the whole export against the remaining cap before issuing any shares.
+Each accepted receipt has one issue instruction. A successful close reserves shares immediately, including before the registrar is appointed. A subsequent edition deducts those reservations when it checks its published target and class cap. A new registrar cap must cover the existing exports. Replaying the same export reports zero newly issued units. The registrar checks the whole export against the remaining cap before issuing any shares.
 
 For a holder who received ten shares, enter the balance from the fictional issuer's independent statement. After an approved three-share transfer, post the revised balances for both parties. The transfer needs two existing resident accounts.
 

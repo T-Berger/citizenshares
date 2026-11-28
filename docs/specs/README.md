@@ -2,9 +2,9 @@
 
 The [platform plan](../platform-plan.md) describes the village investment pilot. These specs break it into tasks a contributor can pick up and verify. Checked boxes identify behavior already present in the repository. Unchecked boxes describe proposed work, including decisions that need an issuer or provider.
 
-## Next contribution
+## Run the investment pilot
 
-Residents can now confirm a practice subscription, withdraw within four days and reopen the dated receipt in My account. Next, match simulated payments to subscriptions (**SUB-04**). At closing, exclude withdrawn orders and track any funds due back to residents (**SUB-03**). [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
+Run `uv run --locked citizenshares rehearse` with Node.js 22 to exercise the complete fictional pilot. For an individual receipt, open the organizer payment desk to review exceptions, inspect the closing decision and export the eligible orders. The remaining live decisions require a real issuer, jurisdiction, authorized provider and private supporting evidence. [Payment desk](../practice-payments.md) · [Launch decision](../pilot-launch-decision.md)
 
 ## Specs and dependencies
 
@@ -13,7 +13,7 @@ Residents can now confirm a practice subscription, withdraw within four days and
 | [01 · Project discovery](01-project-discovery.md) | Browse community projects by region and category on the open-source map and in the accessible directory. | Regional project catalog. Offer filters and summaries also use 02. |
 | [02 · Offer terms](02-offer-terms.md) | Read one fictional solar offer and retrieve the exact terms version. | Existing `mill-roof` project ID. |
 | [03 · Subscriptions and closing](03-subscriptions-and-closing.md) | Follow a simulated commitment through withdrawal, failed close or handoff for allotment. | Offer ID and terms version from 02. |
-| [04 · Share register](04-share-register.md) | Issue, transfer and reconcile fictional shares using a registrar-controlled smart contract. | Share class from 02. Use fixture instructions until the closing handoff in 03 exists. |
+| [04 · Share register](04-share-register.md) | Issue, transfer and reconcile fictional shares using a registrar-controlled smart contract. | Share class from 02. Use the successful closing handoff from 03. |
 | [05 · Project agreements](05-project-agreements.md) | Record independent milestone reviews against the agreed terms on a local test chain. | Project ID and versioned terms from 02. |
 | [06 · Shareholder reporting](06-shareholder-reporting.md) | Read private holdings, operating reports, distributions and meeting notices. | Fixtures first, then confirmed records from 03–05. |
 | [07 · Community participation](07-community-support.md) | Organize a meeting, fill a volunteer request and run an advisory poll. | Project ID from 01. |

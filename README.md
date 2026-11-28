@@ -39,7 +39,7 @@ To retain resident accounts and published projects across Railway deployments, a
 
 ## Help shape the project
 
-We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizenshares/issues/new) · [How to contribute](CONTRIBUTING.md)
+We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Real-money subscriptions still require an authorized provider and a live launch decision. [Open an issue](https://github.com/T-Berger/citizenshares/issues/new) · [How to contribute](CONTRIBUTING.md)
 
 ## Short feature plan
 
@@ -55,7 +55,15 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** Browse the interactive project map by country and region, ask the project guide about public records, compare offers, print a dated specimen or risk disclosure and rehearse a subscription at a simulated provider. Residents can share ideas on the village board, keep a private saved-project list and save practice investments with fictional euros. The optional donation sandbox runs through a separate CLI command. Signed-in residents can confirm a practice subscription, withdraw it within four days and revisit the dated receipt in My account. The Mill roof solar demo runs two Solidity contracts on a test chain in your browser tab. You can issue fictional shares and approve commissioning evidence. Live subscriptions and volunteer bookings are planned. [Try the Mill roof solar contracts](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts)
+**Available in the sandbox.** Residents can compare dated offers, confirm or withdraw a practice subscription, and see payments and holdings in My account. Organizers can reconcile fictional euros, review exceptions and close an offer. The registrar issues eligible shares on a local test chain. Public project pages show funding, reviewed milestones and operating reports. Residents can also attend meetings, volunteer, vote in advisory polls and try a separate €5 charity gift. [Payment desk](docs/practice-payments.md) · [Registrar and shareholder records](docs/practice-register.md) · [Community activities](docs/specs/07-community-support.md)
+
+To run the complete pilot with fresh fictional accounts and temporary databases, install Node.js 22 alongside Python and uv, then run:
+
+```sh
+uv run --locked citizenshares rehearse
+```
+
+The rehearsal covers a withdrawal, a failed close, ten shares issued once, an operating report and a separate gift and refund. A real-money pilot is on hold pending issuer selection, provider approval and signed launch evidence. [Rehearsal](docs/specs/09-pilot-readiness.md) · [Launch decision](docs/pilot-launch-decision.md)
 
 ## Explore the project map
 
@@ -91,9 +99,11 @@ Everyone can read **Village ideas**. Create your own resident login to post a ti
 
 Choose **Add a project** to propose something for your community, or **Develop into a project** on one of your own ideas. Pick a category, enter the town and optional region and country, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
-To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and withdrawal deadline. To cancel within four days of confirmation, open the receipt under **My account → Practice receipts** and withdraw the subscription. The same receipt shows when you withdrew. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
+To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and withdrawal deadline. To cancel within four days of confirmation, open the receipt under **My account → Practice receipts** and withdraw the subscription. The same receipt shows when you withdrew. The receipt tracks the simulated payment. After a successful close, a registrar can issue practice shares to eligible holders. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 
 ## Try the donation sandbox
+
+The Mill roof solar project links to the fictional Feldheim energy assistance fund. Try the local checkout and reopen the receipt after a simulated refund. [Appeal and charity statement](docs/specs/08-charitable-donations.md)
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root. The preview shows the €5 village hall example offline.
 
@@ -102,7 +112,7 @@ uv sync --locked
 uv run citizenshares preview
 ```
 
-To try hosted checkout, put your own Mollie **test** API key in a local, git-ignored `.env` file under `MOLLIE_TEST_API_KEY`. The command prints a single-use link for the test profile. You can simulate payment in Mollie’s checkout and inspect the result in its test dashboard. The starter does not maintain campaign balances. [Mollie test mode](https://docs.mollie.com/reference/testing) · [Payment Links API](https://docs.mollie.com/reference/create-payment-link)
+To try hosted checkout, put your own Mollie **test** API key in a local, git-ignored `.env` file under `MOLLIE_TEST_API_KEY`. The command prints a single-use link for the test profile. You can simulate payment in Mollie’s checkout and inspect the result in its test dashboard. This standalone link is independent of the village charity statement. [Mollie test mode](https://docs.mollie.com/reference/testing) · [Payment Links API](https://docs.mollie.com/reference/create-payment-link)
 
 ```sh
 uv run --env-file .env citizenshares checkout

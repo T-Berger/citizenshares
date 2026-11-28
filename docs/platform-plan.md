@@ -29,7 +29,7 @@ The project directory includes fictional examples in France and Germany. A resid
 
 ## First investment pilot
 
-Use a rooftop solar operating company and one ordinary share class as the design example. A company, country and provider still need to be selected. Each step below is proposed.
+Use a rooftop solar operating company and one ordinary share class as the design example. A company, country and provider still need to be selected. The sandbox rehearses these steps with fictional accounts and a simulated provider. A live pilot requires the separately recorded launch decision.
 
 1. **Find and compare.** Start in the community project directory. Add village, instrument and offer-stage filters alongside the category filter on the map and in the keyboard-accessible list. Show the issuer, minimum subscription, target and closing date. Let residents search by village without sharing their location.
 2. **Read the offer.** Identify the operator, verify the issuer and signatory, and publish the use of proceeds, milestones, fees and downside scenario. Explain voting, dividend and transfer rights, including how hard it may be to sell. Distinguish forecast electricity income from a dividend the issuer has actually declared. Link the provider’s approved offer documents and risk disclosures.
@@ -39,7 +39,7 @@ Use a rooftop solar operating company and one ordinary share class as the design
 
 ## Agreement and share smart contracts
 
-The Mill roof solar rehearsal deploys both contracts in each visitor’s tab. The registrar can issue fictional units against a cap and the reviewer can approve evidence submitted by the issuer. Transfers, corrections, returned evidence and amendments remain planned. [Try the rehearsal](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts) Residents can read published project decisions and aggregate share figures without using a wallet.
+The Mill roof solar browser rehearsal lets a resident explore the two contracts in a local tab. The persistent practice register checks issuance, transfers and corrections against the share contract. The persistent project agreement records dated evidence, independent reviews, amendments and dispute decisions for public inspection. [Registrar workflow](practice-register.md) · [Agreement workflow](practice-agreements.md)
 
 | Contract | First demonstration | Authoritative record |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Assess whether a live ledger is justified and whether its identifiers could iden
 
 A solar project could feature a separate appeal from a local association helping households with energy bills. Place **Donate to the energy assistance fund** under **Community support**, with its own recipient, purpose, goal, terms, Mollie checkout and receipt. Donations count only toward the appeal. Invite neighbors to help as community supporters by joining a village meeting, offering time or answering an advisory poll. Show the poll result and the organizer’s response separately from shareholder votes.
 
-## What the first rehearsal should prove
+## What the first rehearsal verifies
 
 - A resident can find the solar project, read the downside scenario, submit a fictional subscription and exercise an applicable withdrawal. A withdrawn subscription produces no allotment.
 - A second test subscription closes. The registrar issues ten fictional shares once, and the investor sees ten in their holding. A repeated closing notification or a milestone approval cannot issue extra shares. An over-cap issue and an unauthorized transfer both fail.
