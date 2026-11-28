@@ -37,7 +37,7 @@ function checkExecution(execResult, contract) {
 }
 
 // Also used by integration tests to send signed role-specific calls directly to the contracts.
-export async function deployContracts(seed) {
+export async function deployContracts(seed, agreement = { project: "mill-roof", version: 2, terms: TERMS_HASH }, cap = CAP) {
   const common = createCustomCommon({ chainId: 31337, name: "mill-roof-rehearsal" }, Mainnet, { hardfork: Hardfork.Shanghai });
   const vm = await createVM({ common });
   const accounts = {};
@@ -81,14 +81,15 @@ export async function deployContracts(seed) {
     const data = concat([artifacts[contract].bytecode, abi[contract].encodeDeploy(args)]);
     addresses[contract] = await mine(role, contract, data, label);
   }
-  await deploy("ShareRegister", "Registrar", [accounts.Registrar.address.toString(), CAP], "Registrar deployed share register");
+  await deploy("ShareRegister", "Registrar", [accounts.Registrar.address.toString(), cap], "Registrar deployed share register");
   await deploy("ProjectAgreement", "Issuer", [
-    accounts.Issuer.address.toString(), accounts.Reviewer.address.toString(), TERMS_HASH,
+    accounts.Issuer.address.toString(), accounts.Reviewer.address.toString(), id(agreement.project), agreement.version, agreement.terms,
   ], "Issuer deployed project agreement");
 
   async function send(role, contract, method, args, label) {
     const data = abi[contract].encodeFunctionData(method, args);
     await mine(role, contract, data, label, addresses[contract]);
+    return { ...transactions.at(-1) };
   }
   async function read(contract, method, args = []) {
     const { execResult } = await vm.evm.runCall({

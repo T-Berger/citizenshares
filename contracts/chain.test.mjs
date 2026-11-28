@@ -108,3 +108,41 @@ test("an unreadable tab journal remains available until explicitly reset", async
   const recovered = await openChain(tab, { fresh: true });
   assert.equal((await recovered.state()).totalIssued, 0);
 });
+
+test("registrar transfers and linked corrections preserve balances and replay once", async () => {
+  const { holders, send, read } = await deployContracts(crypto.randomUUID());
+  const [a,b] = holders;
+  const first = id("original practice allotment");
+  await send("Registrar","ShareRegister","issue",[first,a,10],"issue");
+  const move = [id("approved movement"),a,b,3];
+  await assert.rejects(send("Issuer","ShareRegister","move",move,"move"),/registrar/);
+  await send("Registrar","ShareRegister","move",move,"move");
+  await send("Registrar","ShareRegister","move",move,"replay");
+  assert.equal(await read("ShareRegister","balanceOf",[a]),7n);
+  assert.equal(await read("ShareRegister","balanceOf",[b]),3n);
+  await assert.rejects(send("Registrar","ShareRegister","move",[id("oversell"),a,b,8],"move"),/Insufficient/);
+  const correction = [id("signed correction"),first,9];
+  await send("Registrar","ShareRegister","correctIssue",correction,"correct");
+  await send("Registrar","ShareRegister","correctIssue",correction,"replay");
+  assert.equal(await read("ShareRegister","totalIssued"),9n);
+  assert.equal(await read("ShareRegister","balanceOf",[a]),6n);
+  assert.equal(await read("ShareRegister","corrected",[first]),true);
+});
+
+test("agreement preserves returned evidence, earlier terms and disputed decisions", async () => {
+  const {send, read} = await deployContracts(crypto.randomUUID());
+  const call = (role,method,...args) => send(role,"ProjectAgreement",method,args,method);
+  const v2 = await read("ProjectAgreement","terms",[2]);
+  await assert.rejects(call("Issuer","submitFor",1,id("missing version")),/superseded terms/);
+  await call("Issuer","submitFor",2,id("draft report"));
+  await call("Reviewer","decide",id("first review"),false,id("meter reading missing"));
+  await call("Issuer","submitFor",2,id("revised inspection"));
+  await call("Reviewer","decide",id("second review"),true,id("accepted"));
+  await call("Issuer","dispute",id("second review"),id("calibration query"));
+  await call("Reviewer","resolve",id("second review"),id("calibration confirmed"));
+  await call("Issuer","amend",2,3,id("amended terms"));
+  assert.equal(await read("ProjectAgreement","terms",[2]),v2);
+  assert.equal(await read("ProjectAgreement","disputes",[id("second review")]),2n);
+  assert.equal(await read("ProjectAgreement","terms",[3]),id("amended terms"));
+  assert.equal(await read("ShareRegister","totalIssued"),0n);
+});
