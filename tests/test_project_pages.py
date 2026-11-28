@@ -57,7 +57,8 @@ def test_navigation_connects_the_public_pages_and_organizer(
     assert deck.status_code == 200 and deck.mimetype == "text/html"
     assert 'id="title-introduction"' in deck.get_data(as_text=True)
     demo_paths = re.findall(r'href="(feature-gifs/[^"]+\.gif)"', deck.text)
-    assert "feature-gifs/mollie-test-checkout.gif" in demo_paths
+    funding_slide = deck.text.partition('id="project-funding"')[2].partition("</section>")[0]
+    assert 'href="feature-gifs/project-to-mollie.gif"' in funding_slide
     for path in demo_paths:
         recording = client.get("/" + path)
         assert recording.status_code == 200 and recording.mimetype == "image/gif"
