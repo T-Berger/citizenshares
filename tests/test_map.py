@@ -30,6 +30,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         ("logistics", "Logistics"),
         ("parking", "Monetized Parking"),
         ("social-events", "Social/Events"),
+        ("school", "School"),
     ]
     assert {project["category"] for project in projects} == {
         category["id"] for category in categories
@@ -44,6 +45,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         "logistics": ("shared-mobility", "village-warehouse"),
         "parking": ("fee-parking",),
         "social-events": ("fieldlink", "shared-workshop", "events-hall"),
+        "school": ("school-library",),
     }.items():
         for project_id in project_ids:
             assert by_id[project_id]["category"] == category_id

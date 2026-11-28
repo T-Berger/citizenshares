@@ -311,6 +311,7 @@
 [data-category="logistics"], .category-pill[value="logistics"] { --category-color: #4b6485; --art-base: #d5dfed; --art-end: #abbcd2; }
 [data-category="parking"], .category-pill[value="parking"] { --category-color: #7a6041; --art-base: #e6dbc4; --art-end: #c9b593; }
 [data-category="social-events"], .category-pill[value="social-events"] { --category-color: #875264; --art-base: #ecd3dc; --art-end: #d9abb8; }
+[data-category="school"], .category-pill[value="school"] { --category-color: #66528a; --art-base: #e1d9ed; --art-end: #c4b4d7; }
 
 .card-art {
   position: relative;

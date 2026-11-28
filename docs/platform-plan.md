@@ -1,6 +1,6 @@
 # Village Infrastructure Projects
 
-The directory groups village infrastructure projects into seven categories. A neighbor can find a project near home, see what it would build and learn how it could earn income. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
+The directory groups village infrastructure projects into eight categories. A neighbor can find a project near home, see what it would build and learn how it could earn income. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
 
 The [use-case spec](specs/10-project-use-cases.md) gives each village business a small offer-writing task. The [delivery backlog](specs/README.md) covers the shared investment flow.
 

@@ -237,6 +237,19 @@
     "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
   },
   {
+    "id": "school-library",
+    "source": "concept",
+    "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
+    "category": "school",
+    "name": "School lending library",
+    "location_precision": "town",
+    "shape": "Village centre (approximate)",
+    "detail": "Families in Feldheim could help stock a school library where pupils could borrow a book to take home each week. Teachers would try a lending shelf with donated books before choosing which titles to buy.",
+    "geometry": { "type": "Point", "coordinates": [12.82, 52.01] }
+  },
+  {
     "id": "harbour-gear-library",
     "source": "concept",
     "village": "Husum",
