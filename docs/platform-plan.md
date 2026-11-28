@@ -1,6 +1,6 @@
 # Investing in village projects
 
-A resident opens the village map to find businesses raising capital nearby. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to investors. The examples below are fictional.
+A neighbor opens the village map to see which local businesses are raising capital and who is behind them. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
 
 | Investment project | Map view | What pays for the business | A question for the investor |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Assess whether a live ledger is justified and whether its identifiers could iden
 
 ## Optional community support
 
-A solar project could feature a separate appeal from a local association helping households with energy bills. Place **Donate to the energy assistance fund** under **Community support**, with its own recipient, purpose, goal, terms, Mollie checkout and receipt. Donations count only toward the appeal. Give non-paying supporters ways to participate, such as joining a meeting, offering time or answering an advisory poll. Show the poll result and the organizer’s response separately from shareholder votes.
+A solar project could feature a separate appeal from a local association helping households with energy bills. Place **Donate to the energy assistance fund** under **Community support**, with its own recipient, purpose, goal, terms, Mollie checkout and receipt. Donations count only toward the appeal. Invite neighbors to help as community supporters by joining a village meeting, offering time or answering an advisory poll. Show the poll result and the organizer’s response separately from shareholder votes.
 
 ## What the first rehearsal should prove
 

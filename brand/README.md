@@ -22,8 +22,10 @@ Use the [standalone mark](mark.svg) for an avatar, favicon, or compact navigatio
 
 The [stylesheet](identity.css) scopes the palette and typography to `.cs-theme`. Apply that class to the page container, `.cs-button` to the primary action, and `.cs-amount` to funding figures. Use sentence case for labels. The type stack uses locally available DM Sans or the reader's system sans serif. The wordmark uses [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans).
 
-## Voice
+## Voice and community names
 
-For a fictional Riverbend village shop, lead with “Review the Riverbend investment offer”. Give its optional charitable appeal a separate action, “Donate to Riverbend’s community pantry”. Both labels make sense when a screen reader reads them on their own.
+Call the people around a project **neighbors**. People who volunteer or give a gift are **community supporters**. In offer documents and financial records, use **investor** for someone investing, **shareholder** for someone who owns shares, and **issuer** for the entity issuing them.
 
-Date each update and name the recipient. For example, “On 12 May, residents had subscribed €8,000 for shop shares. Riverbend Shop Cooperative had issued €6,000 of those shares. Riverbend Pantry Association had received €420 in donations.” Describe investment risks in plain language before residents commit.
+An invitation from the fictional Riverbend shop team might read “A few of us on Mill Lane are working to reopen the village shop. Neighbors are welcome on Saturday to meet the team and ask what owning a share would mean.” Lead with “Review the Riverbend investment offer” and explain the risks before anyone commits. Give the optional appeal its own link, “Donate to Riverbend’s community pantry”.
+
+Date funding updates and name the recipients. “By 12 May, neighbors had subscribed €8,000 for shop shares. Riverbend Shop Cooperative had issued €6,000 of those shares. Riverbend Pantry Association had received €420 in gifts from community supporters.”

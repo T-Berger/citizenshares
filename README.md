@@ -2,13 +2,17 @@
 
 ![Citizienshares.com village wordmark](brand/wordmark.svg)
 
-Citizienshares.com is a proposed investment platform for village projects. A resident could find a rooftop solar business on a map, see how it plans to earn money, review the risk of losing their investment and decide whether to buy shares. After the offer closes, they could track the shares issued to them and what the business does with the capital.
+Imagine neighbors putting solar panels on the village hall. Who would own the panels, what would electricity sales pay for, and who would have a vote? Citizienshares.com is a proposed investment platform where neighbors could find a local business on a map, read its plans and risks, and decide whether to buy shares. After the shares are issued, shareholders could follow the accounts and see what their investment helped build.
 
-A project can also have a **Community support** section. A resident could volunteer or make a separate gift to a named charity, such as a local energy assistance fund. Gifts and volunteer work confer no shares.
+There’s also a place for **community supporters**. A neighbor might help at a village meeting or donate to a local association that helps households with energy bills. Each charitable appeal has its own recipient and goal. Gifts and volunteer work confer no shares.
+
+## Help shape the project
+
+We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizienshares/issues/new) · [How to contribute](CONTRIBUTING.md)
 
 ## Short feature plan
 
-| Stage | Resident experience |
+| Stage | What neighbors can do |
 | --- | --- |
 | 1. Discover investments | Browse a map or accessible list of village projects. Compare the issuer, type of investment, capital target, minimum subscription and offer status. |
 | 2. Assess an offer | Read how the project earns revenue, how capital will be used, which rights the shares carry, what could go wrong, and whether or when an investor can exit. |
