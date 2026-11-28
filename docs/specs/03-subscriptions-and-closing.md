@@ -4,7 +4,7 @@ A resident should be able to see what they committed, how to withdraw and what h
 
 ## Starting point
 
-All tasks are planned. Rehearse with a fictional investor, a simulated partner and a versioned offer. Live onboarding and subscriptions depend on the selected partner’s permissions, investor protections and agreed funds flow. [Offer terms](02-offer-terms.md) · [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
+The account area supports private practice investments using fictional euros. These can be saved or removed. The provider handoff, actual order and closing tasks below are planned. Rehearse with a fictional investor, a simulated partner and a versioned offer. Live onboarding and subscriptions depend on the selected partner’s permissions, investor protections and agreed funds flow. [Offer terms](02-offer-terms.md) · [EU launch brief](../eu-launch.md) · [Pilot readiness](09-pilot-readiness.md)
 
 ## Work items
 

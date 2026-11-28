@@ -18,7 +18,7 @@
         </svg>
         CitizenShares
       </div>
-      <nav class="masthead-nav" aria-label="Village navigation"><a href="/">Village map</a></nav>
+      <nav class="masthead-nav" aria-label="Village navigation"><a href="/">Village map</a><a href="/ideas">Village ideas</a></nav>
     </div>
   </header>
   <main class="account-page">
@@ -27,7 +27,7 @@
     <noscript>Enable JavaScript to manage your account. <a href="/">Back to the village map</a></noscript>
     <section id="guest" class="account-panel sign-in-panel" aria-labelledby="access-title" hidden>
       <h2 id="access-title">Sign in</h2>
-      <p id="access-intro">Sign in to keep a private list of village projects.</p>
+      <p id="access-intro">Sign in to share village ideas and try a practice investment.</p>
       <form id="access-form" method="post">
         <label for="username">Username</label>
         <input name="username" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32">
@@ -61,6 +61,13 @@
               <button type="submit" class="primary">Update password</button>
             </form>
           </details>
+        </section>
+        <section class="account-panel practice-list-panel" aria-labelledby="practice-list-title">
+          <h2 id="practice-list-title" tabindex="-1">My practice investments</h2>
+          <p>These private examples use fictional euros. Saving one does not move money or issue shares.</p>
+          <p id="practice-list-status" role="status"></p>
+          <ul id="practice-list" class="positions"></ul>
+          <a href="/offers/compare" class="browse">Explore the share offers</a>
         </section>
       </div>
     </div>

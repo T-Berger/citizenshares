@@ -63,6 +63,7 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
     public_files["/"] = public_files["/index.html"]
 
     public_files["/account"] = public_files["/account.html"]
+    public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
     directory_page = (
         public_files["/"]
@@ -102,7 +103,7 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["X-Content-Type-Options"] = "nosniff"
             return response
-        account_response = handle_accounts(request, project_ids)
+        account_response = handle_accounts(request, project_ids, repository.offer)
         if account_response is not None:
             return account_response
         if request.method not in {"GET", "HEAD"}:

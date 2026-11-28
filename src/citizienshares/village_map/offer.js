@@ -33,10 +33,97 @@ function setupEstimator(offer, maximumUnits) {
     error.textContent = message;
     input.setAttribute("aria-invalid", String(Boolean(message)));
     output.value = message ? "—" : formatEuros(BigInt(units) * price);
+    element("save-practice").disabled = Boolean(message) || input.disabled;
+    return message ? null : units;
   }
 
+  const draftKey = "citizenshares.practice." + offer.project_id + ".v" + offer.version;
+  try {
+    const draft = sessionStorage.getItem(draftKey);
+    if (draft !== null) {
+      sessionStorage.removeItem(draftKey);
+      input.value = draft;
+      if (updateEstimate() === null) input.value = String(minimum);
+    }
+  } catch {
+    // The estimator still works when a browser blocks tab storage.
+  }
+  element("practice-sign-in").addEventListener("click", () => {
+    const units = updateEstimate();
+    if (units === null) return;
+    try {
+      sessionStorage.setItem(draftKey, String(units));
+    } catch {
+      // Sign-in can continue without carrying over the estimate.
+    }
+  });
   input.addEventListener("input", updateEstimate);
   updateEstimate();
+  setupPractice(offer, updateEstimate);
+}
+
+async function setupPractice(offer, readUnits) {
+  const accountPath = "/api/v1/account";
+  const input = element("units");
+  const save = element("save-practice");
+  const status = element("practice-status");
+  const signIn = element("practice-sign-in");
+  const current = element("practice-current");
+  const accountLink = element("practice-account");
+  signIn.href = "/account?" + new URLSearchParams({ practice: offer.project_id, version: String(offer.version) });
+  current.href = pagePath;
+
+  try {
+    const response = await fetch(accountPath, { cache: "no-store" });
+    if (response.status === 401 || (response.ok && !(await response.json()).user)) {
+      signIn.hidden = false;
+      return;
+    }
+    if (!response.ok) throw new Error("Account unavailable");
+  } catch {
+    status.textContent = "Your account could not be loaded. Reload the page to try again.";
+    return;
+  }
+
+  save.hidden = false;
+  save.addEventListener("click", async () => {
+    const units = readUnits();
+    if (units === null || input.disabled) return;
+    input.disabled = true;
+    save.disabled = true;
+    status.textContent = "Saving your practice investment…";
+    accountLink.hidden = true;
+    try {
+      const response = await fetch(accountPath + "/practice-investments/" + encodeURIComponent(offer.project_id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+        body: JSON.stringify({ version: offer.version, units }),
+      });
+      if (response.status === 401) {
+        save.hidden = true;
+        signIn.hidden = false;
+        status.textContent = "Sign in again to save your practice investment.";
+        signIn.focus();
+      } else if (response.status === 409) {
+        save.hidden = true;
+        current.hidden = false;
+        status.textContent = "The terms have changed. Review the current version before saving a practice investment.";
+        current.focus();
+      } else if (response.status === 400 || response.status === 422) {
+        status.textContent = "The number of shares could not be saved. Check the offer limits and try again.";
+      } else if (response.ok) {
+        status.textContent = "Saved " + formatShares(units) + " for practice at version " + offer.version + ".";
+        accountLink.hidden = false;
+      } else {
+        throw new Error("Practice investment unavailable");
+      }
+    } catch {
+      status.textContent = "Your save could not be confirmed. You can retry with the same amount.";
+    } finally {
+      input.disabled = false;
+      readUnits();
+    }
+  });
 }
 
 function renderOffer(offer, requestedVersion) {

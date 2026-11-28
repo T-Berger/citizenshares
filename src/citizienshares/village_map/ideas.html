@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Village ideas · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/ideas.css">
+  <script src="/ideas.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#ideas-title">Skip to village ideas</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <nav class="masthead-nav" aria-label="Village navigation">
+        <a href="/">Village map</a>
+        <a href="/account">My account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="ideas-page">
+    <h1 id="ideas-title" tabindex="-1">Village ideas</h1>
+    <p class="board-intro">Read public suggestions from neighbors or share an idea for your village.</p>
+    <a class="composer-jump" href="#composer-title">Jump to share an idea</a>
+    <noscript><p>Enable JavaScript to use the board or <a href="/api/v1/account/ideas">read the newest public ideas as JSON</a>.</p></noscript>
+    <div class="board-layout">
+      <section class="ideas-feed" aria-labelledby="feed-title">
+        <h2 id="feed-title" tabindex="-1">Neighbors’ suggestions</h2>
+        <ol id="ideas-list" role="list"></ol>
+        <p id="feed-status" class="notice" role="status"></p>
+        <button id="more-ideas" class="secondary-action" type="button" hidden>Show more</button>
+      </section>
+      <section class="composer" aria-labelledby="composer-title">
+        <h2 id="composer-title" tabindex="-1">Share an idea</h2>
+        <div id="guest" hidden>
+          <p>Sign in to publish a suggestion under your username.</p>
+          <a href="/account?next=ideas" class="primary-action">Sign in or create an account</a>
+        </div>
+        <form id="idea-form" method="post" hidden novalidate>
+          <label for="idea-title">Title</label>
+          <p id="title-hint" class="field-hint">3–100 characters</p>
+          <input id="idea-title" name="title" required aria-describedby="title-hint">
+          <label for="idea-body">Your suggestion</label>
+          <p id="body-hint" class="field-hint">10–1,500 characters</p>
+          <textarea id="idea-body" name="body" rows="5" required aria-describedby="body-hint"></textarea>
+          <p id="disclosure"></p>
+          <button class="primary-action" id="publish" type="submit" aria-describedby="disclosure">Publish idea</button>
+        </form>
+        <p id="post-status" class="notice" role="status"></p>
+        <button id="retry-account" class="secondary-action" type="button" hidden>Retry account check</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

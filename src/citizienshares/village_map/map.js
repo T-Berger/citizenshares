@@ -294,3 +294,14 @@ async function start() {
 }
 
 start();
+
+window.addEventListener("pageshow", async () => {
+  const link = document.getElementById("resident-access");
+  try {
+    const response = await fetch("/api/v1/account", { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    link.textContent = (await response.json()).user ? "My account" : "Sign in";
+  } catch {
+    link.textContent = "My account";
+  }
+});

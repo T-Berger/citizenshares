@@ -108,6 +108,21 @@
 
 .offer-reference { font-size: 0.84rem; }
 
+.practice { margin-top: 1rem; border-top: 1px solid #bdcbbd; }
+.practice p { font-size: 0.9rem; }
+.practice a { display: inline-block; font-weight: 600; }
+#save-practice {
+  padding: 0.55rem 0.85rem;
+  min-height: 44px;
+  border: 1px solid var(--pine);
+  border-radius: 0.45rem;
+  background: var(--pine);
+  color: #fff;
+  font-weight: 650;
+}
+#save-practice:disabled { opacity: 0.55; cursor: default; }
+#practice-status:empty { margin: 0; }
+
 @media (max-width: 760px) {
   .offer-summary { grid-template: "terms" auto "overview" auto / 1fr; }
   .offer-layout { display: block; margin-block: 1.25rem; }

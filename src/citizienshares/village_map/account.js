@@ -1,6 +1,10 @@
+import { formatEuros, formatShares } from "./offer-format.js";
+
 const get = id => document.getElementById(id);
 const projects = new Map();
 let returnProject;
+let returnPage;
+let practiceRequest = 0;
 let registering = false;
 
 function notify(message, error = false) {
@@ -31,9 +35,11 @@ function setFormMode(create) {
   get("access-title").textContent = label;
   get("access-submit").textContent = label;
   get("switch-access").textContent = create ? "Sign in to an existing account" : "Create an account";
-  get("access-intro").textContent = returnProject
-    ? (create ? "Create an account" : "Sign in") + " to save " + returnProject.name + "."
-    : (create ? "Choose a username to start your private project list." : "Sign in to keep a private list of village projects.");
+  let purpose = "share ideas, save projects and try a practice investment.";
+  if (returnProject) purpose = "save " + returnProject.name + ".";
+  else if (returnPage === "/ideas") purpose = "share your idea with the village.";
+  else if (returnPage) purpose = "return to the offer and choose a practice investment.";
+  get("access-intro").textContent = (create ? "Create an account to " : "Sign in to ") + purpose;
   get("password").autocomplete = create ? "new-password" : "current-password";
   get("password").minLength = create ? 12 : 1;
   get("password").value = "";
@@ -49,7 +55,52 @@ function setFormMode(create) {
   }
 }
 
+function showInvestments(items) {
+  const list = get("practice-list");
+  list.replaceChildren();
+  get("practice-list-status").textContent = items.length ? "" : "Your practice list is empty.";
+  for (const item of items) {
+    const row = document.createElement("li");
+    const info = document.createElement("div");
+    const link = document.createElement("a");
+    link.href = "/projects/" + encodeURIComponent(item.project_id) + "/offer?version=" + encodeURIComponent(item.version);
+    link.textContent = item.project_name;
+    const summary = document.createElement("small");
+    summary.textContent = formatShares(item.units) + " at " + formatEuros(item.unit_price_minor) +
+      " each · " + formatEuros(item.amount_minor) + " total · Version " + item.version;
+    info.append(link, summary);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "text-action";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove practice investment in " + item.project_name);
+    remove.addEventListener("click", () => run(remove, async () => {
+      const result = await accountRequest("/practice-investments/" + encodeURIComponent(item.project_id), "DELETE");
+      showInvestments(result.investments);
+      notify("Practice investment removed.");
+      get("practice-list-title").focus();
+    }));
+    row.append(info, remove);
+    list.append(row);
+  }
+}
+
+async function loadInvestments(request) {
+  get("practice-list-status").textContent = "Loading…";
+  try {
+    const result = await accountRequest("/practice-investments");
+    if (request === practiceRequest) showInvestments(result.investments);
+  } catch {
+    if (request === practiceRequest) {
+      get("practice-list-status").textContent = "Your practice investments could not be loaded. Reload to try again.";
+    }
+  }
+}
+
 function render(state) {
+  const generation = ++practiceRequest;
+  get("practice-list").replaceChildren();
+  get("practice-list-status").textContent = "";
   get("guest").hidden = Boolean(state.user);
   get("resident").hidden = !state.user;
   get("saved-list").replaceChildren();
@@ -61,6 +112,7 @@ function render(state) {
     return;
   }
   get("access-form").reset();
+  loadInvestments(generation);
   get("identity").textContent = "Signed in as " + state.user.username;
   get("empty-saves").hidden = state.saved_projects.length > 0;
   for (const id of state.saved_projects) {
@@ -115,6 +167,10 @@ get("access-form").addEventListener("submit", event => {
       location.replace("/projects/" + id);
       return;
     }
+    if (returnPage) {
+      location.replace(returnPage);
+      return;
+    }
     notify("You’re signed in.");
     get("account-title").focus();
   });
@@ -142,8 +198,23 @@ async function load() {
     const response = await fetch("/projects.json");
     if (!response.ok) throw new Error("The project directory could not be loaded.");
     for (const project of await response.json()) projects.set(project.id, project);
-    returnProject = projects.get(new URLSearchParams(location.search).get("project"));
-    render(await accountRequest());
+    const params = new URLSearchParams(location.search);
+    returnProject = projects.get(params.get("project"));
+    const practice = projects.get(params.get("practice"));
+    const version = params.get("version");
+    returnPage = undefined;
+    if (practice && /^[1-9]\d{0,14}$/.test(version || "")) {
+      returnPage = "/projects/" + encodeURIComponent(practice.id) + "/offer?version=" + version;
+    } else if (params.get("next") === "ideas") {
+      returnPage = "/ideas";
+    }
+    const state = await accountRequest();
+    if (state.user && returnPage && !returnProject) {
+      location.replace(returnPage);
+      return;
+    }
+    render(state);
+    if (!state.user && params.get("mode") === "register") setFormMode(true);
     notify("");
   } catch {
     get("guest").hidden = get("resident").hidden = true;
