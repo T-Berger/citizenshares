@@ -99,6 +99,10 @@
 .project-story p, .project-plan p, .project-plan li { line-height: 1.65; }
 .project-story p, .progress-measure p { margin-top: 0.5rem; }
 .project-plan { background: #eff4ea; }
+#funding-summary h3 { margin-top: 1.25rem; color: var(--pine); font-size: 1.05rem; }
+#funding-summary p { margin-top: 0.45rem; }
+#current-offer-progress { font-weight: 650; }
+#funding-summary progress { display: block; width: 100%; height: 1rem; margin-top: 0.55rem; accent-color: var(--pine); }
 .project-plan ol { margin: 1.2rem 0 1.5rem; padding-left: 1.25rem; }
 .project-plan li { padding-left: 0.35rem; }
 .project-plan li + li { margin-top: 0.85rem; }

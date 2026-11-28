@@ -8,7 +8,12 @@ from pathlib import Path
 import pytest
 
 from citizienshares import practice_closing as closing_desk
-from citizienshares import practice_payments, practice_receipts, practice_register
+from citizienshares import (
+    practice_payments,
+    practice_receipts,
+    practice_register,
+    practice_reporting,
+)
 from citizienshares.map_server import PACKAGE
 from citizienshares.offer_repository import OfferRepository
 
@@ -76,6 +81,37 @@ def payment(db: sqlite3.Connection, reference: str, amount: int, kind: str = "cl
         currency="EUR",
         kind=kind,
     )
+
+
+@pytest.mark.parametrize("decision", ["successful", "unsuccessful"])
+def test_progress_uses_current_offer_and_final_closing_proceeds(
+    ledger: sqlite3.Connection, offers: OfferRepository, decision: str
+) -> None:
+    order(ledger, "older-edition")
+    for reference in ("first", "second", "unpaid", "withdrawn", "late"):
+        order(ledger, reference, version=2)
+    ledger.execute("INSERT INTO practice_withdrawals VALUES ('withdrawn', '2027-01-06T00:00:00Z')")
+    ledger.execute(
+        "UPDATE practice_receipts SET confirmed_at='2027-01-06T00:00:00Z' WHERE reference='late'"
+    )
+    report, status = practice_reporting.public_reporting(ledger, offers, "mill-roof")
+    assert status == 200
+    assert report["committed_minor"] == 60000 and report["withdrawn_minor"] == 10000
+    current = report["current_offer"]
+    assert current["version"] == 2 and current["offer_id"] == "mill-roof-ordinary"
+    assert current["unit_price_minor"] == 1000 and current["target_minor"] == 20000
+    assert current["committed_minor"] == 30000 and current["proceeds_minor"] is None
+
+    payment(ledger, "first", 10000)
+    if decision == "successful":
+        payment(ledger, "second", 10000)
+    closing = CLOSE | {"version": 2, "decision": decision}
+    assert closing_desk.close_offer(ledger, offers, closing, NOW)[1] == 201
+    resolved, _ = practice_reporting.public_reporting(ledger, offers, "mill-roof")
+    assert resolved["current_offer"] == current | {
+        "status": decision,
+        "proceeds_minor": 20000 if decision == "successful" else 0,
+    }
 
 
 @pytest.mark.parametrize(("version", "decision"), [(1, "successful"), (2, "unsuccessful")])

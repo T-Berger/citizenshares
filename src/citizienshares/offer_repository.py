@@ -108,6 +108,51 @@ def encode_record(record: Record) -> str:
     return json.dumps(record, ensure_ascii=False, sort_keys=True, allow_nan=False)
 
 
+def _store_first_offer(db: sqlite3.Connection, offer: Record) -> None:
+    project_id = offer["project_id"]
+    db.execute(
+        "INSERT INTO offer_versions (project_id, version, record) VALUES (?, 1, ?)",
+        (project_id, encode_record(offer)),
+    )
+    db.execute("INSERT INTO organizer_offers (project_id) VALUES (?)", (project_id,))
+    db.execute("UPDATE projects SET publishes_offer = 1 WHERE project_id = ?", (project_id,))
+
+
+def _publish_canopy_example(db: sqlite3.Connection, offers: Path) -> None:
+    project_id = "resident-9ea8dcf44f1842f6bf01105c0f628f4b"
+    owner = "DemoMaraWillow"
+    title = "Lindenmarkt Solar Canopy"
+    source = offers / project_id / "1.json"
+    if not source.is_file():
+        return
+    # This release updates a previously published resident proposal on its original volume.
+    # The immutable first offer also records completion across restarts.
+    row = db.execute(
+        """SELECT p.record FROM projects p JOIN resident_projects r USING (project_id)
+           WHERE p.project_id = ? AND r.username = ? COLLATE BINARY
+             AND NOT EXISTS (SELECT 1 FROM offer_versions v WHERE v.project_id = p.project_id)""",
+        (project_id, owner),
+    ).fetchone()
+    if row is None:
+        return
+    project = json.loads(row[0])
+    if (
+        project.get("id") != project_id
+        or project.get("source") != "resident"
+        or project.get("submitted_by") != owner
+        or project.get("name") not in (title, title + " (demo)")
+    ):
+        return
+    offer = read_offer(source, project_id, 1)
+    if offer["project_name"] != title or offer["offer_id"] != f"{project_id}-offer":
+        raise ValueError(f"{source}: unexpected canopy project name or offer ID")
+    project["name"] = title
+    db.execute(
+        "UPDATE projects SET record = ? WHERE project_id = ?", (encode_record(project), project_id)
+    )
+    _store_first_offer(db, offer)
+
+
 class OfferRepository:
     def __init__(self, database: Path | None, catalog: Path, offers: Path) -> None:
         self._temporary: TemporaryDirectory[str] | None = None
@@ -229,6 +274,7 @@ class OfferRepository:
                         )
                     elif stored[0] != payload:
                         raise ValueError(f"Published offer {project_id} version {version} changed")
+            _publish_canopy_example(db, offers)
 
     def has_project(self, project_id: str) -> bool:
         with closing(sqlite3.connect(self.database)) as db:
@@ -374,14 +420,7 @@ class OfferRepository:
                 version=1,
             )
             validate_offer(record, project_id, 1)
-            db.execute(
-                "INSERT INTO offer_versions (project_id, version, record) VALUES (?, 1, ?)",
-                (project_id, encode_record(record)),
-            )
-            db.execute("INSERT INTO organizer_offers (project_id) VALUES (?)", (project_id,))
-            db.execute(
-                "UPDATE projects SET publishes_offer = 1 WHERE project_id = ?", (project_id,)
-            )
+            _store_first_offer(db, record)
         return record
 
     def projects(self) -> list[Record]:

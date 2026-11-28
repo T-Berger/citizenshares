@@ -257,8 +257,11 @@ function showProject(project) {
     get("share-offer").href = projectPath + "/offer";
     get("share-offer").hidden = false;
   }
-  get("project-content").hidden = story.hidden && plan.hidden;
+  get("project-content").hidden = story.hidden && plan.hidden && !project.offer_version;
   drawProject(project);
+  if (location.hash === "#practice-funding" && !get("practice-funding").hidden) {
+    get("practice-funding").scrollIntoView();
+  }
 }
 
 async function loadProject() {

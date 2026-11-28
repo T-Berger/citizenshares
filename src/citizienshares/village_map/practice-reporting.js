@@ -82,20 +82,61 @@
     }
   };
 
+  function showOfferProgress(parent, offer) {
+    const states = {
+      upcoming: "Upcoming offer",
+      open: "Open for practice subscriptions",
+      awaiting_closing: "Awaiting closing decision",
+      successful: "Closed successfully",
+      unsuccessful: "Closed below the minimum"
+    };
+    const closed = offer.proceeds_minor !== null;
+    const amount = closed ? offer.proceeds_minor : offer.committed_minor;
+    const target = offer.target_minor;
+    const ratio = amount / target;
+    const format = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 2});
+    let percent = format.format(ratio);
+    if (amount > 0 && percent === "0%") percent = "less than 0.01%";
+    if (percent === "100%" && amount !== target) {
+      percent = amount < target ? "over 99.99%" : "over 100%";
+    }
+    const summary = element("p", money(amount) + (closed ? " raised at closing" : " committed") +
+      " toward the " + money(target) + " goal (" + percent + ")");
+    summary.id = "current-offer-progress";
+    const progress = document.createElement("progress");
+    progress.max = target;
+    progress.value = Math.min(amount, target);
+    progress.setAttribute("aria-labelledby", summary.id);
+    progress.setAttribute("aria-valuetext", summary.textContent);
+    parent.append(
+      element("h3", "Current practice offer · Version " + offer.version),
+      element("p", states[offer.status] + " · " + money(offer.unit_price_minor) + " per share"),
+      summary, progress
+    );
+    if (closed) {
+      parent.append(element("p", money(offer.committed_minor) +
+        " was committed during this offer after withdrawals."));
+    }
+  }
+
   async function publicReport() {
     const area = document.getElementById("practice-funding");
     if (!area) return;
     try {
       const project = location.pathname.split("/")[2];
       const response = await fetch("/api/v1/projects/" + encodeURIComponent(project) + "/reporting");
-      if (!response.ok) return;
+      if (!response.ok) throw Error();
       const report = await response.json();
       if (!report.has_offer && !report.notices.length) return;
       area.hidden = false;
-      document.getElementById("funding-summary").append(
+      const summary = document.getElementById("funding-summary");
+      if (report.current_offer) showOfferProgress(summary, report.current_offer);
+      summary.append(
+        element("h3", "Project totals across all offer versions"),
         element("p", "Originally committed " + money(report.committed_minor) +
           " · Withdrawn " + money(report.withdrawn_minor) + " · Raised at closing " + money(report.proceeds_minor) + " · Shares issued " + report.issued_units));
       notices(document.getElementById("issuer-notices"), report.notices);
+      if (location.hash === "#practice-funding" && !area.parentElement.hidden) area.scrollIntoView();
     } catch {
       area.hidden = false;
       document.getElementById("funding-summary").textContent = "The practice funding summary could not be loaded.";

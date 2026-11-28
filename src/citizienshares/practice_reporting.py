@@ -214,6 +214,41 @@ def holdings(db: sqlite3.Connection, user_id: int) -> Record:
     return {"holdings": positions}
 
 
+def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record]) -> Record:
+    committed = db.execute(
+        """SELECT COALESCE(SUM(r.amount_minor), 0)
+           FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
+           WHERE r.project_id=? AND r.offer_id=? AND r.version=? AND w.reference IS NULL
+             AND substr(r.confirmed_at, 1, 10) BETWEEN ? AND ?""",
+        (
+            terms["project_id"],
+            terms["offer_id"],
+            terms["version"],
+            terms["published_on"],
+            terms["closes_on"],
+        ),
+    ).fetchone()[0]
+    current = next((row for row in archived if row["version"] == terms["version"]), None)
+    today = datetime.now(UTC).date().isoformat()
+    if current:
+        status = current["decision"]
+    elif today < terms["published_on"]:
+        status = "upcoming"
+    elif today > terms["closes_on"]:
+        status = "awaiting_closing"
+    else:
+        status = "open"
+    return {
+        "offer_id": terms["offer_id"],
+        "version": terms["version"],
+        "unit_price_minor": terms["unit_price_minor"],
+        "target_minor": terms["target_minor"],
+        "committed_minor": committed,
+        "proceeds_minor": current["proceeds_minor"] if current else None,
+        "status": status,
+    }
+
+
 def public_reporting(
     db: sqlite3.Connection, repository: OfferRepository, project_id: str
 ) -> tuple[Record, int]:
@@ -237,10 +272,12 @@ def public_reporting(
         "SELECT COALESCE(SUM(units),0) FROM practice_register_movements WHERE project_id=?",
         (project_id,),
     ).fetchone()[0]
+    terms = repository.offer(project_id)
     return {
         "project_id": project_id,
         "currency": "EUR",
-        "has_offer": repository.offer(project_id) is not None,
+        "has_offer": terms is not None,
+        "current_offer": _offer_progress(db, terms, archived) if terms else None,
         "committed_minor": committed,
         "withdrawn_minor": withdrawn,
         "proceeds_minor": sum(x["proceeds_minor"] for x in archived),

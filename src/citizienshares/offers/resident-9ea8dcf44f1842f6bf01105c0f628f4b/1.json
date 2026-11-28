@@ -1,0 +1,30 @@
+{
+  "project_id": "resident-9ea8dcf44f1842f6bf01105c0f628f4b",
+  "project_name": "Lindenmarkt Solar Canopy",
+  "offer_id": "resident-9ea8dcf44f1842f6bf01105c0f628f4b-offer",
+  "version": 1,
+  "published_on": "2026-11-28",
+  "closes_on": "2027-03-31",
+  "issuer": "Lindenmarkt Market Solar Cooperative (fictional)",
+  "signatory": "Mara Willow, fictional project organizer",
+  "share_class": "Practice member shares",
+  "currency": "EUR",
+  "unit_price_minor": 2500,
+  "minimum_units": 1,
+  "minimum_raise_minor": 4800000,
+  "target_minor": 4800000,
+  "revenue_model": "Stallholders and the shared produce fridge would use electricity from a proposed 24 kWp solar canopy. Savings depend on how much power the market uses while the panels are generating. Income from surplus power would require an export agreement.",
+  "use_of_proceeds": "The €48,000 practice budget allocates €20,000 to panels and inverters, €17,000 to the canopy structure and installation, €7,000 to grid connection and metering, and €4,000 to design, permits and contingency.",
+  "fees": "One practice share costs €25 with no subscription fee. The design and permits allowance covers the project's setup costs.",
+  "milestones": [
+    "Meter stall and fridge demand for a full week, including days when the market is closed.",
+    "Compare two canopy layouts against the meter readings and obtain installation, grid connection and upkeep quotes.",
+    "After commissioning, publish the first full month of generation, on-site use and exports alongside the forecast."
+  ],
+  "missed_minimum": "The full €48,000 is needed for the canopy budget. Below that amount at the practice closing, commitments lapse and no practice shares are issued.",
+  "voting": "Each participating resident would have one member vote regardless of how many practice shares they hold.",
+  "dividends": "Members could vote to distribute a surplus after maintenance and reserves. The practice offer promises no dividend.",
+  "dilution": "A later issue could reduce a member's share of any distributable surplus. Each member would still have one vote.",
+  "transfer": "A transfer would require an eligible buyer and cooperative approval. There is no public market or promised buyback.",
+  "risk": "Quiet market days, winter output and higher connection costs could leave the canopy unable to cover its upkeep. All commitments in this offer are simulated."
+}
