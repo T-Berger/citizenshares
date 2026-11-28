@@ -279,6 +279,15 @@ noscript p {
 }
 .popup-location { display: flex; align-items: center; gap: 0.35rem; color: rgb(255 255 255 / 82%); font-size: 0.76rem; }
 .popup-location svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.popup-terms {
+  margin: 0.65rem 1rem 0;
+  padding: 0.8rem;
+  border-radius: 0.55rem;
+  background: #edf5ba;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
 .popup-summary { margin: 0; padding: 0.9rem 1.1rem 0; color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
 .funding-choices {
   display: grid;
