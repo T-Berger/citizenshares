@@ -207,6 +207,45 @@
       "Report booked days and actual running costs after the first season."
     ]
   },
+  "harbour-gear-library": {
+    "purpose": "Let boat clubs around Husum borrow specialist tools for occasional repairs.",
+    "operations": "Clubs would reserve a sailmaker's sewing machine or a set of rigging tools by the day. A coordinator would check each kit between hires and arrange deliveries to the next harbour.",
+    "benefit": "A small club could mend its sails during the off-season without buying a machine it uses twice a year.",
+    "risk": "If a tool comes back damaged, the next club could lose its booking while the library pays for repairs.",
+    "metric": "Track hire days, missed bookings and repair costs for each kit alongside the cost of moving it between harbours.",
+    "participation": "Clubs could list the tools they need, the weeks they expect to use them and which deliveries they could share.",
+    "milestones": [
+      "Collect a season of requested hire dates from clubs at different harbours.",
+      "Price the first kits and publish the hire and handover terms.",
+      "Report completed hires and missed bookings after the first round of deliveries."
+    ]
+  },
+  "market-delivery-rounds": {
+    "purpose": "Bring orders from several Lüneburg market stalls to a pickup point closer to the customer.",
+    "operations": "Traders would pack prepaid orders in labelled crates. A driver would collect them at the market and deliver them to village pickup hosts on a weekly round, charging traders per crate.",
+    "benefit": "A household could collect orders from several stalls in one stop. Each stall could offer delivery without sending its own van.",
+    "risk": "A stop with few orders still takes driver time and fuel. Adding distant stops too early could make the round lose money.",
+    "metric": "Compare crate fees with driver time and vehicle costs for each round and record how many orders customers collect on time.",
+    "participation": "Pickup hosts could propose opening hours and traders could count orders for each stop before the first route is drawn.",
+    "milestones": [
+      "Map the pickup points that have both a host and interested customers.",
+      "Time a trial round and publish the crate volume needed to cover its costs.",
+      "Compare paid deliveries and actual costs over four market days."
+    ]
+  },
+  "touring-repair-cafe": {
+    "purpose": "Run hands-on repair sessions in a different community each week, starting in Bamberg.",
+    "operations": "A team would carry tools and worktables in a van. Local hosts would pay a session fee and provide space for instructors to help residents patch clothes and mend everyday items.",
+    "benefit": "People could bring a torn coat or a wobbly stool to a nearby hall and learn a repair they can repeat at home.",
+    "risk": "If a host cancels, the team could lose the session fee after paying for travel and the instructors' time.",
+    "metric": "Record attendance and items repaired at each stop, then compare host fees with travel and instructor costs for the tour.",
+    "participation": "Community halls could suggest dates and residents could describe the items they want to bring so the team packs suitable tools.",
+    "milestones": [
+      "Collect proposed dates and repair requests from hosts across the area.",
+      "Publish a trial timetable and the session fee for each host.",
+      "Report attendance, completed repairs and costs after the first tour."
+    ]
+  },
   "cloughjordan-community-farm": {
     "purpose": "Pool household contributions to pay for a shared harvest in County Tipperary.",
     "operations": "The growers deliver vegetables and herbs to a single collection point. Members collect what their households need.",
@@ -296,6 +335,45 @@
       "Survey year-round demand and usable bicycle sizes.",
       "Agree a suitable site and obtain a quote for the first bank of lockers.",
       "Compare three months of occupancy and maintenance with the operating budget."
+    ]
+  },
+  "fish-crate-wash": {
+    "purpose": "Keep a pool of reusable fish crates moving between crews, buyers and market stalls around Concarneau.",
+    "operations": "A cooperative would receive returned crates, wash them in batches and stack them for the next collection. Boats and traders would pay per crate washed.",
+    "benefit": "A small trader could collect clean crates for the next market without owning a washer or finding space to dry a full stack.",
+    "risk": "Even on a quiet landing day, the station would need a worker and hot water. Fees on small batches might leave part of that daily bill unpaid.",
+    "metric": "Record crates washed, fees received and water, energy and staffing costs per shift.",
+    "participation": "Crews and traders could record return times for a week and try a crate handover before committing to a shared schedule.",
+    "milestones": [
+      "Count crate returns and collections across a week of market and landing days.",
+      "Price a washer and run a trial batch with the crate sizes traders use.",
+      "Report crates returned to circulation and the cost per wash after the first month."
+    ]
+  },
+  "travelling-fruit-press": {
+    "purpose": "Bring juice pressing within reach of growers whose harvest is too small to justify buying a press.",
+    "operations": "A crew would tow a press to booked stops around Figeac. Each grower would book a batch, supply fruit and containers, pay a pressing fee and collect the juice from that batch.",
+    "benefit": "Several households could share a nearby stop and use sound windfall apples before they spoil.",
+    "risk": "A late frost could reduce harvests across the route at once. The crew might still owe its trailer lease with fewer paid batches to press.",
+    "metric": "Record booked and completed batches at each stop and compare pressing fees with travel, cleaning and crew costs.",
+    "participation": "Growers could estimate their harvest dates and nominate shared stops with space for the trailer and a water supply.",
+    "milestones": [
+      "Collect tentative batch sizes and picking dates from growers.",
+      "Publish a trial route and the minimum bookings needed at each stop.",
+      "Report batches pressed, litres returned and travel costs after the tour."
+    ]
+  },
+  "salvaged-timber-exchange": {
+    "purpose": "Give boards recovered during local refurbishments a second use in furniture and workshop projects.",
+    "operations": "A reuse store would accept timber on consignment, measure each board and display its dimensions and condition. The store would keep a commission when a board sells.",
+    "benefit": "A joiner could find a short length for a repair while a renovation crew could recover some value from usable boards.",
+    "risk": "Awkward sizes or hidden damage could tie up rack space for months. Without enough sales the commission would fall short of the store's rent.",
+    "metric": "Track boards sold, time on the rack and commission earned against storage and handling costs.",
+    "participation": "Joiners and repair groups could share cut lists and bring samples to see which dimensions match local demand.",
+    "milestones": [
+      "Compare a sample of recovered boards with the sizes local workshops request.",
+      "Publish the intake criteria, rack capacity and proposed commission.",
+      "Report sales and the age of unsold stock after the first quarter."
     ]
   }
 }

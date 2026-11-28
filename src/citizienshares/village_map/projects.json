@@ -2,6 +2,8 @@
   {
     "id": "mill-roof",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "energy",
     "offer_version": 2,
     "name": "Mill roof solar",
@@ -12,6 +14,8 @@
   {
     "id": "heat-loop",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "energy",
     "name": "Village heat loop",
     "shape": "Proposed pipe route",
@@ -27,6 +31,8 @@
   {
     "id": "fieldlink",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "social-events",
     "name": "Fieldlink broadband",
     "shape": "Proposed service area",
@@ -42,6 +48,8 @@
   {
     "id": "village-grocery",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "retail",
     "offer_version": 2,
     "name": "Village grocery",
@@ -52,6 +60,8 @@
   {
     "id": "cafe-bakery",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "retail",
     "name": "Village café & bakery",
     "shape": "Proposed café site",
@@ -61,6 +71,8 @@
   {
     "id": "shared-workshop",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "social-events",
     "name": "Shared village workshop",
     "shape": "Proposed workshop site",
@@ -70,6 +82,8 @@
   {
     "id": "shared-mobility",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "logistics",
     "name": "Shared bikes & cars",
     "shape": "Proposed pickup hub",
@@ -79,6 +93,8 @@
   {
     "id": "community-greenhouse",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "agriculture",
     "name": "Community greenhouse",
     "shape": "Proposed growing site",
@@ -88,6 +104,8 @@
   {
     "id": "home-renovations",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "energy",
     "name": "Home energy renovations",
     "shape": "Proposed service area",
@@ -103,6 +121,8 @@
   {
     "id": "local-farm",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "agriculture",
     "name": "Local produce farm",
     "shape": "Proposed growing area",
@@ -118,6 +138,8 @@
   {
     "id": "solar-farm",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "energy",
     "name": "Community solar farm",
     "shape": "Proposed array footprint",
@@ -133,6 +155,8 @@
   {
     "id": "shop-to-let",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "retail",
     "name": "Shopfront to let",
     "shape": "Proposed shop renovation",
@@ -142,6 +166,8 @@
   {
     "id": "boat-workshop",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "maritime",
     "name": "Inland boat workshop",
     "shape": "Proposed boat shed",
@@ -151,6 +177,8 @@
   {
     "id": "village-warehouse",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "logistics",
     "name": "Village warehouse",
     "shape": "Proposed depot site",
@@ -160,6 +188,8 @@
   {
     "id": "fee-parking",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "parking",
     "name": "Village day parking",
     "shape": "Proposed car park",
@@ -169,6 +199,8 @@
   {
     "id": "events-hall",
     "village": "Feldheim",
+    "region": "Brandenburg",
+    "country": "Germany",
     "category": "social-events",
     "name": "Community events hall",
     "shape": "Proposed hall site",
@@ -176,9 +208,43 @@
     "geometry": { "type": "Point", "coordinates": [12.82285, 52.01485] }
   },
   {
+    "id": "harbour-gear-library",
+    "village": "Husum",
+    "region": "Schleswig-Holstein",
+    "country": "Germany",
+    "category": "maritime",
+    "name": "Harbour gear library",
+    "shape": "Illustrative harbour pickup point",
+    "detail": "Boat clubs along the North Sea coast could share a sailmaker's sewing machine and rigging tools. Hire fees would pay for upkeep and deliveries between harbours. A late return could cost the next club a repair day.",
+    "geometry": { "type": "Point", "coordinates": [9.0497, 54.4751] }
+  },
+  {
+    "id": "market-delivery-rounds",
+    "village": "Lüneburg",
+    "region": "Lower Saxony",
+    "country": "Germany",
+    "category": "logistics",
+    "name": "Market delivery rounds",
+    "shape": "Illustrative market pickup point",
+    "detail": "Market traders could send prepaid orders to village pickup points on one delivery round from Lüneburg. Traders would pay per crate. A lightly loaded van could cost more to run than the round earns.",
+    "geometry": { "type": "Point", "coordinates": [10.4083, 53.2503] }
+  },
+  {
+    "id": "touring-repair-cafe",
+    "village": "Bamberg",
+    "region": "Bavaria",
+    "country": "Germany",
+    "category": "social-events",
+    "name": "Touring repair café",
+    "shape": "Illustrative town-square stop",
+    "detail": "A mobile repair café would take tools and instructors from Bamberg to nearby community halls. Hosts would book sessions for residents to mend clothes and household items. Gaps in the calendar could leave the van idle between paid visits.",
+    "geometry": { "type": "Point", "coordinates": [10.8893, 49.8946] }
+  },
+  {
     "id": "cloughjordan-community-farm",
     "village": "Cloughjordan",
     "region": "County Tipperary",
+    "country": "Ireland",
     "category": "agriculture",
     "name": "Cloughjordan Community Farm",
     "shape": "Village location (approximate)",
@@ -203,6 +269,7 @@
     "id": "farchant-village-shop",
     "village": "Farchant",
     "region": "Bavaria",
+    "country": "Germany",
     "category": "retail",
     "name": "Farchant village shop",
     "shape": "Village location (approximate)",
@@ -227,6 +294,7 @@
     "id": "barlissen-village-heat",
     "village": "Barlissen",
     "region": "Lower Saxony",
+    "country": "Germany",
     "category": "energy",
     "name": "Barlissen village heat network",
     "shape": "Village location (approximate)",
@@ -252,6 +320,7 @@
     "name": "Exelby Green Dragon community pub",
     "village": "Exelby",
     "region": "North Yorkshire",
+    "country": "United Kingdom",
     "category": "social-events",
     "source": "public_reference",
     "shape": "Village location (approximate)",
@@ -276,6 +345,7 @@
     "name": "Lesbury Community Shop",
     "village": "Lesbury",
     "region": "Northumberland",
+    "country": "United Kingdom",
     "category": "retail",
     "source": "public_reference",
     "shape": "Village location (approximate)",
@@ -299,6 +369,7 @@
     "id": "orchard-lane-cold-store",
     "village": "Cloughjordan",
     "region": "County Tipperary",
+    "country": "Ireland",
     "category": "logistics",
     "offer_version": 1,
     "name": "Orchard Lane cold store",
@@ -316,6 +387,7 @@
     "id": "valley-cycle-lockers",
     "village": "Farchant",
     "region": "Bavaria",
+    "country": "Germany",
     "category": "parking",
     "offer_version": 1,
     "name": "Valley cycle lockers",
@@ -328,5 +400,41 @@
         47.5314
       ]
     }
+  },
+  {
+    "id": "fish-crate-wash",
+    "village": "Concarneau",
+    "region": "Bretagne",
+    "country": "France",
+    "location_precision": "town",
+    "category": "maritime",
+    "name": "Fish crate wash station",
+    "shape": "Town reference point at Concarneau town hall",
+    "detail": "A coastal cooperative would wash reusable fish crates for boats and market traders around Concarneau. Users would pay per crate. On quiet landing days, wash fees might fall short of the cost of staffing the station.",
+    "geometry": { "type": "Point", "coordinates": [-3.9195, 47.8709] }
+  },
+  {
+    "id": "travelling-fruit-press",
+    "village": "Figeac",
+    "region": "Occitanie",
+    "country": "France",
+    "location_precision": "town",
+    "category": "agriculture",
+    "name": "Travelling fruit press",
+    "shape": "Town reference point at Figeac town hall",
+    "detail": "A trailer-mounted press would visit orchards and village collection points around Figeac at harvest time. Growers would pay per batch and take their own juice home. A poor harvest could leave too few bookings to pay for the tour.",
+    "geometry": { "type": "Point", "coordinates": [2.0348, 44.61] }
+  },
+  {
+    "id": "salvaged-timber-exchange",
+    "village": "Sélestat",
+    "region": "Grand Est",
+    "country": "France",
+    "location_precision": "town",
+    "category": "retail",
+    "name": "Salvaged timber exchange",
+    "shape": "Town reference point at Sélestat town hall",
+    "detail": "Joiners and reuse groups around Sélestat could sell and buy boards recovered from refurbishments through a shared store. Traders would pay a sales commission. Timber in sizes few buyers need could fill the racks while rent falls due.",
+    "geometry": { "type": "Point", "coordinates": [7.4541, 48.2592] }
   }
 ]

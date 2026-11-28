@@ -18,9 +18,9 @@
   <main class="wizard-page">
     <h1 id="wizard-title" tabindex="-1">Add a project</h1>
     <p id="page-status" role="status"></p>
-    <div id="guest" class="welcome" hidden><h2>Share a village proposal</h2><p>Sign in to draft your project and choose its public location.</p><a id="sign-in" href="/account?next=project-new" class="primary">Sign in or create an account</a></div>
+    <div id="guest" class="welcome" hidden><h2>Share a community proposal</h2><p>Sign in to draft your project and choose its public location.</p><a id="sign-in" href="/account?next=project-new" class="primary">Sign in or create an account</a></div>
     <button id="retry-load" class="secondary" type="button" hidden>Retry loading</button>
-    <noscript><p>Enable JavaScript to prepare and publish a village project.</p></noscript>
+    <noscript><p>Enable JavaScript to prepare and publish a community project.</p></noscript>
     <div id="wizard" hidden>
       <aside class="step-panel" aria-label="Project progress">
         <ol id="steps" aria-label="Four steps">
@@ -48,7 +48,10 @@
         <section class="step" id="location" aria-labelledby="location-title" hidden>
           <h2 id="location-title" tabindex="-1">Public location</h2>
           <label for="village">Village or town</label><input id="village" name="village" required>
-          <p class="site-help">Choose a public project site. Click the map or enter its latitude and longitude below. The selected point will be public.</p>
+          <label for="region">Region or state <span>(optional)</span></label><input id="region" name="region">
+          <label for="country">Country <span>(optional)</span></label><input id="country" name="country" list="country-suggestions">
+          <datalist id="country-suggestions"><option value="France"></option><option value="Germany"></option><option value="Ireland"></option><option value="United Kingdom"></option></datalist>
+          <p class="site-help">Zoom in and click the project site, or enter its latitude and longitude below. The selected point will be public.</p>
           <div id="site-map" role="region" aria-label="Public site map. You can also enter coordinates below." tabindex="0"></div>
           <p id="site-map-status" role="status" hidden></p>
           <div class="coordinates">
@@ -60,7 +63,7 @@
         <section class="step" id="plan" aria-labelledby="plan-title" hidden>
           <h2 id="plan-title" tabindex="-1">Project plan</h2>
           <label for="operations">How would it work?</label><textarea id="operations" name="operations" rows="3" required></textarea>
-          <label for="benefit">How would the village benefit?</label><textarea id="benefit" name="benefit" rows="3" required></textarea>
+          <label for="benefit">How would the community benefit?</label><textarea id="benefit" name="benefit" rows="3" required></textarea>
           <details id="optional-plan">
             <summary>Optional details and milestones</summary>
             <label for="risk">Main risk <span>(optional)</span></label><textarea id="risk" name="risk" rows="2"></textarea>

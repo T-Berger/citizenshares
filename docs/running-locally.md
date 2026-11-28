@@ -49,9 +49,9 @@ The ideas and practice records live in the resident SQLite database. Existing lo
 ## Publish a resident project
 
 1. Choose **Add a project** in the directory and sign in or create a resident account. To start with your own idea, use **Develop into a project** on the ideas board. Its title and description give you a starting point.
-2. Name the project, choose one of the seven directory categories and describe what you want to do. Enter the village and select the proposed public site on the map, or type its latitude and longitude.
+2. Name the project, choose one of the seven directory categories and describe what you want to do. Enter the village or town, optionally add its region and country, and select the proposed public site on the map, or type its latitude and longitude.
 3. Explain how the project would work and who it would help. You can also add a risk, a way for neighbors to participate, a measure of success and up to three milestones. The browser keeps the unfinished draft for your account on this device.
-4. Review what others will see, including the site and your username, then choose **Publish project**. Open the project from the confirmation page, find it under its village and category, or return to it from **My account**. An organizer can attach a fictional offer later through the organizer form.
+4. Review what others will see, including the site and your username, then choose **Publish project**. Open the project from the confirmation page, find it by its country, region, town or category, or return to it from **My account**. An organizer can attach a fictional offer later through the organizer form.
 
 Publication uses a signed-in JSON POST to `/api/v1/account/projects` with the same-origin account header and a version 4 UUID in `request_id`. Successful requests return the project ID, name and public URL. Retrying the same submission returns its original project. Changing its content with the same reference returns HTTP 409.
 
@@ -119,7 +119,7 @@ Hosted organizer access is opt-in. Set `CITIZENSHARES_DB_PATH` to a file on a pe
 
 ## Package an example for a fresh installation
 
-1. Add the project name, village, category, description and geometry to the catalog. The village supplies the search suggestion. Add its profile under the same project ID. [Project catalog](../src/citizienshares/village_map/projects.json) · [Project profiles](../src/citizienshares/project_profiles.json)
+1. Add the project name, town or village, region, country, category, description and geometry to the catalog. Use the same region name as other projects in that region so they appear together in the filter. Add its profile under the same project ID. [Project catalog](../src/citizienshares/village_map/projects.json) · [Project profiles](../src/citizienshares/project_profiles.json)
 2. Add `src/citizienshares/offers/<project-id>/1.json` using the grocery record as the example. Set the project ID, offer ID, version, fictional issuer and terms. Give the business a specific source of revenue, a downside and a milestone that neighbors could check. [Grocery offer record](../src/citizienshares/offers/village-grocery/1.json)
 3. Set the project's `offer_version` to `1` in the catalog and restart the app. The map pin, directory link, detail page and comparison use the same published version. For a revision, add the next numbered file, advance `offer_version` and keep the earlier files intact.
 

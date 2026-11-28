@@ -307,6 +307,9 @@ class OfferRepository:
                         "coordinates": [data["longitude"], data["latitude"]],
                     },
                 }
+                for field in ("region", "country"):
+                    if field in data:
+                        project[field] = data[field]
                 profile = {
                     field: data[field]
                     for field in (

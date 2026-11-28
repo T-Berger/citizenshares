@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Discover village infrastructure projects · CitizenShares</title>
+  <title>Discover community projects across regions · CitizenShares</title>
   <link rel="stylesheet" href="/vendor/leaflet.css">
   <link rel="stylesheet" href="/vendor/accessible-autocomplete/accessible-autocomplete.min.css">
   <link rel="stylesheet" href="/map.css">
@@ -42,14 +42,14 @@
           <p class="hero-description">Fund vetted, income-generating projects built by local communities.</p>
         </div>
         <p id="community-count"></p>
-        <form id="project-search" role="search" aria-label="Find village projects">
+        <form id="project-search" role="search" aria-label="Find community projects">
           <div class="search-segment" id="village-search">
             <svg aria-hidden="true"><use href="#icon-pin"/></svg>
             <div class="search-value">
               <label for="village">Where</label>
-              <div id="village-control"><input type="text" id="village" autocomplete="off" placeholder="Village or project name"></div>
+              <div id="village-control"><input type="text" id="village" autocomplete="off" placeholder="Place or project name"></div>
             </div>
-            <button type="button" id="clear-village" aria-label="Clear village search" hidden>Clear</button>
+            <button type="button" id="clear-village" aria-label="Clear project search" hidden>Clear</button>
           </div>
           <div class="search-segment">
             <svg aria-hidden="true"><use href="#icon-all"/></svg>
@@ -77,7 +77,7 @@
     <section id="projects" class="home-directory discovery-width" aria-labelledby="directory-title">
       <div class="results-heading">
         <div>
-          <h2 id="directory-title" tabindex="-1">Village infrastructure projects</h2>
+          <h2 id="directory-title" tabindex="-1">Community project directory</h2>
           <p id="count" role="status"></p>
           <button type="button" id="clear-map-area" hidden>Clear map area</button>
         </div>
@@ -102,6 +102,16 @@
           <div class="rail-heading">
             <h3 id="filters-heading">Filters</h3>
             <button type="button" id="reset-filters">Reset</button>
+          </div>
+          <div class="location-filters">
+            <div>
+              <label for="country">Country</label>
+              <select id="country" disabled><option value="">All countries</option></select>
+            </div>
+            <div>
+              <label for="region">Region</label>
+              <select id="region" disabled><option value="">All regions</option></select>
+            </div>
           </div>
           <fieldset class="category-group">
             <legend>Project type</legend>
@@ -128,7 +138,7 @@
 
         <div id="list-panel" aria-labelledby="directory-title">
           <p id="catalog-status" role="status" hidden></p>
-          <ul class="catalog-grid" id="project-cards" role="list" aria-label="Village project directory"></ul>
+          <ul class="catalog-grid" id="project-cards" role="list" aria-label="Community project directory"></ul>
           <noscript><p>Enable JavaScript for project search or <a href="/projects.json">read the project catalog</a>.</p></noscript>
         </div>
 
@@ -138,7 +148,7 @@
             <button type="button" id="search-map-area" hidden>Search this area</button>
           </div>
           <div class="map-panel">
-            <div id="map" tabindex="0" aria-label="Village project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
+            <div id="map" tabindex="0" aria-label="Community project locations. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
             <button type="button" id="reset-view" hidden>Reset view</button>
             <p id="map-status" role="status" hidden></p>
           </div>
