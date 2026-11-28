@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Legal startup guide · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/guide.css">
+  <link rel="stylesheet" href="/legal-guide.css">
+  <script type="module" src="/legal-guide.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#role">Skip to the legal startup guide form</a>
+  <!-- site-header -->
+  <main class="guide-page">
+    <header class="guide-heading">
+      <h1>Legal startup guide</h1>
+      <p>Preparing a village project or launching the CitizenShares platform? Use this guide to the EU pilot to gather documents, find official sources and plan what to ask your lawyer.</p>
+    </header>
+    <div class="guide-workspace">
+      <section class="guide-question" aria-labelledby="ask-title">
+        <h2 id="ask-title">What are you planning?</h2>
+        <form id="legal-guide-form" autocomplete="off" method="post">
+          <label for="role">Your role</label>
+          <select id="role" name="role">
+            <option value="organizer">Village project organizer</option>
+            <option value="founder">CitizenShares founding team</option>
+          </select>
+          <label for="question">Your question</label>
+          <textarea id="question" rows="3" maxlength="800" required aria-describedby="question-hint"></textarea>
+          <p id="question-hint">Use fictional or public details. Leave out names, contact details and confidential information. When AI is enabled, OpenAI may receive your role and question. It selects topics from our checklist of official sources and may draft a question about your plans.</p>
+          <button id="ask" type="submit">Prepare my checklist <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="guide-status" role="status"></p>
+        <noscript><p>Enable JavaScript to prepare a checklist.</p></noscript>
+      </section>
+      <aside class="guide-examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try a question</h2>
+        <button type="button" data-role="organizer">Our village wants to reopen a shop. What should we prepare before offering shares to neighbors?</button>
+        <button type="button" data-role="organizer">Our village hall needs a new roof. What should we ask before collecting donations?</button>
+        <button type="button" data-role="founder" hidden>Before CitizenShares lists its first share offer, which responsibilities should we discuss with a crowdfunding partner?</button>
+        <button type="button" data-role="founder" hidden>What should the founding team ask about handling investor data before launching in France?</button>
+        <p class="counsel-note">Use the checklist to prepare for a conversation. A qualified lawyer in the relevant country can advise on your circumstances.</p>
+      </aside>
+    </div>
+    <section id="guide-result" aria-labelledby="checklist-title" hidden>
+      <div class="answer-heading">
+        <h2 id="checklist-title" tabindex="-1">Starting points for counsel</h2>
+        <span id="guide-mode"></span>
+      </div>
+      <p id="asked-question"></p>
+      <section id="meeting-prep" aria-labelledby="meeting-title" hidden>
+        <h3 id="meeting-title">Before your meeting</h3>
+        <p id="intake-question"></p>
+      </section>
+      <ol id="legal-topics"></ol>
+      <a href="#question">Ask another question</a>
+    </section>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

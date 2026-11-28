@@ -1,0 +1,20 @@
+#role {
+  display: block;
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid #8ea297;
+  border-radius: .65rem;
+  padding: .55rem .85rem;
+  color: var(--ink);
+  background: #fafbf8;
+}
+.counsel-note { margin: 1rem 0 0; color: var(--muted); line-height: 1.5; }
+#meeting-prep { padding: 1rem; border-radius: .65rem; background: #edf3e9; }
+#meeting-title { color: var(--pine); }
+#intake-question { margin-top: .35rem; max-width: 75ch; line-height: 1.5; overflow-wrap: anywhere; }
+#legal-topics { padding-inline-start: 1.6rem; overflow-wrap: anywhere; }
+#legal-topics li { padding: 1rem 0; border-top: 1px solid var(--border); }
+#legal-topics li::marker, #legal-topics h3 { color: var(--pine); }
+#legal-topics dl { max-width: 75ch; margin: .75rem 0; line-height: 1.5; }
+#legal-topics dt { margin-top: .6rem; font-weight: 650; }
+#legal-topics dd { margin: .15rem 0 0; }

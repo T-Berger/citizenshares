@@ -67,6 +67,7 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
     public_files["/guide"] = public_files["/guide.html"]
+    public_files["/legal-guide"] = public_files["/legal-guide.html"]
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
     category_ids = frozenset(labels)
