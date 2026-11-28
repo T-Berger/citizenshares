@@ -117,11 +117,16 @@ async function changeSavedState() {
 
 function showSource(note) {
   get("source-fact").textContent = note.fact;
-  const url = URL.canParse(note.url) ? new URL(note.url) : null;
-  const citation = document.createElement(url?.protocol === "https:" ? "a" : "span");
-  if (citation.tagName === "A") citation.href = url.href;
-  citation.textContent = note.title;
-  get("source-citation").append(note.publisher + " · ", citation);
+  const citations = get("source-citation");
+  citations.append(note.publisher);
+  for (const [title, href] of [[note.title, note.url], [note.additional_title, note.additional_url]]) {
+    if (!title) continue;
+    const url = URL.canParse(href) ? new URL(href) : null;
+    const citation = document.createElement(url?.protocol === "https:" ? "a" : "span");
+    if (citation.tagName === "A") citation.href = url.href;
+    citation.textContent = title;
+    citations.append(" · ", citation);
+  }
   get("project-source").hidden = false;
 }
 
@@ -136,9 +141,9 @@ function showProject(project) {
   if (reference) {
     get("proposal-type").textContent = "Documented project · no CitizenShares offer";
     get("operations-title").textContent = "How it works";
-    get("risk-title").textContent = "Considerations for a similar project";
-    get("participation-title").textContent = "Ideas for local participation";
-    get("milestones-title").textContent = "Explore a similar project";
+    get("risk-title").textContent = "Project considerations";
+    get("participation-title").textContent = "Community participation";
+    get("milestones-title").textContent = "Project notes";
     get("measure-title").textContent = "A measure to consider";
     if (project.source_note) showSource(project.source_note);
   }
