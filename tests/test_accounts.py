@@ -20,6 +20,7 @@ ANON: dict[str, object] = {"user": None, "saved_projects": []}
 def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     directory = tmp_path / "resident-data"
     monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(directory))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "catalog.sqlite3"))
     return directory
 
 

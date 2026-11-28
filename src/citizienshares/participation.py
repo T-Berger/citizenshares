@@ -31,7 +31,7 @@ def allowed_methods(action: str) -> tuple[str, ...]:
     if action == "ideas":
         return ("GET", "HEAD", "POST")
     if re.fullmatch(r"ideas/[1-9][0-9]{0,18}", action):
-        return ("DELETE",)
+        return ("GET", "HEAD", "DELETE")
     if action == "practice-investments":
         return ("GET", "HEAD")
     if re.fullmatch(r"practice-investments/[A-Za-z0-9_-]+", action):
@@ -101,6 +101,13 @@ def handle(
     reading = method in {"GET", "HEAD"}
     if action == "ideas" and reading:
         return _ideas_page(db, before, user_id)
+    if action.startswith("ideas/") and reading:
+        idea_id = int(action.removeprefix("ideas/"))
+        if idea_id <= SQLITE_MAX_ID:
+            row = db.execute(IDEA_QUERY + "WHERE ideas.id = ?", (idea_id,)).fetchone()
+            if row is not None:
+                return {"idea": _idea(row, user_id)}, 200
+        return {"error": "Idea not found."}, 404
     if user_id is None:
         return {"error": "Sign in to participate."}, 401
     if method == "DELETE" and data:

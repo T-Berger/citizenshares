@@ -102,6 +102,7 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "compare.html").write_text("Compare offers")
     (tmp_path / "account.html").write_text("Resident account")
     (tmp_path / "ideas.html").write_text("Village ideas")
+    (tmp_path / "new-project.html").write_text("Add a project")
     (tmp_path / "categories.json").write_text("[]")
     (tmp_path / "projects.json").write_text("[]")
     monkeypatch.setattr(map_server, "MAP_ASSETS", tmp_path)

@@ -1,5 +1,6 @@
 """Store the village catalog and immutable published offer versions in SQLite."""
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -8,6 +9,9 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
+from uuid import uuid4
+
+from .project_submission import normalize_submission
 
 type Record = dict[str, Any]
 
@@ -38,6 +42,10 @@ INTEGER_FIELDS = (
 
 class OfferConflictError(ValueError):
     """The project's first immutable offer version already exists."""
+
+
+class ProjectConflictError(ValueError):
+    """The resident already used this submission reference for a different proposal."""
 
 
 def positive_integer(value: object) -> bool:
@@ -107,7 +115,7 @@ class OfferRepository:
             self._temporary = TemporaryDirectory(prefix="citizenshares-")
             database = Path(self._temporary.name) / "offers.sqlite3"
         self.database = database.resolve()
-        self.database.parent.mkdir(parents=True, exist_ok=True)
+        self.database.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         projects = json.loads(catalog.read_text(encoding="utf-8"))
         if not isinstance(projects, list):
             raise ValueError(f"Expected a project array in {catalog}")
@@ -141,8 +149,24 @@ class OfferRepository:
                   AND v.version = (SELECT MAX(version) FROM offer_versions
                                    WHERE project_id = v.project_id)
             """)
-            # Unlist projects omitted by this release while retaining every published version.
-            db.execute("UPDATE projects SET position = NULL")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS resident_projects (
+                    publication_order INTEGER PRIMARY KEY,
+                    project_id TEXT NOT NULL UNIQUE REFERENCES projects(project_id),
+                    username TEXT COLLATE NOCASE NOT NULL, request_id TEXT NOT NULL,
+                    request_digest TEXT NOT NULL, profile TEXT NOT NULL,
+                    UNIQUE (username, request_id)
+                )
+            """)
+            # Resident proposals follow packaged examples in publication order. Omitted
+            # package-owned rows get a NULL position and retain their archived offers.
+            db.execute(
+                """UPDATE projects SET position = (
+                     SELECT ? + r.publication_order - 1 FROM resident_projects r
+                     WHERE r.project_id = projects.project_id
+                   )""",
+                (len(projects),),
+            )
             organizer_projects = {
                 row[0] for row in db.execute("SELECT project_id FROM organizer_offers")
             }
@@ -155,6 +179,12 @@ class OfferRepository:
                     raise ValueError(f"Invalid project ID in {catalog}")
                 if project_id in seen:
                     raise ValueError(f"Duplicate project ID {project_id} in {catalog}")
+                if db.execute(
+                    "SELECT 1 FROM resident_projects WHERE project_id = ?", (project_id,)
+                ).fetchone():
+                    raise ValueError(
+                        f"Packaged project conflicts with resident project {project_id}"
+                    )
                 seen.add(project_id)
                 if "offer_version" in project and not positive_integer(project["offer_version"]):
                     raise ValueError(f"Invalid offer_version for {project_id}")
@@ -195,6 +225,110 @@ class OfferRepository:
                         )
                     elif stored[0] != payload:
                         raise ValueError(f"Published offer {project_id} version {version} changed")
+
+    def has_project(self, project_id: str) -> bool:
+        with closing(sqlite3.connect(self.database)) as db:
+            return (
+                db.execute(
+                    "SELECT 1 FROM projects WHERE project_id = ? AND position IS NOT NULL",
+                    (project_id,),
+                ).fetchone()
+                is not None
+            )
+
+    def project_detail(self, project_id: str) -> Record | None:
+        with closing(sqlite3.connect(self.database)) as db:
+            row = db.execute(
+                """SELECT p.record, r.profile, o.version
+                   FROM projects p LEFT JOIN resident_projects r USING (project_id)
+                   LEFT JOIN current_offers o USING (project_id)
+                   WHERE p.project_id = ? AND p.position IS NOT NULL""",
+                (project_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        record: Record = json.loads(row[0])
+        if row[1] is not None:
+            record["profile"] = json.loads(row[1])
+        if row[2] is not None:
+            record["offer_version"] = row[2]
+        return record
+
+    def resident_projects(self, username: str) -> list[Record]:
+        with closing(sqlite3.connect(self.database)) as db:
+            rows = db.execute(
+                """SELECT p.record FROM resident_projects r JOIN projects p USING (project_id)
+                   WHERE username = ? AND p.position IS NOT NULL
+                   ORDER BY r.publication_order DESC""",
+                (username,),
+            )
+            result = []
+            for (packed,) in rows:
+                project = json.loads(packed)
+                result.append({"id": project["id"], "name": project["name"]})
+            return result
+
+    def publish_project(
+        self, username: str, payload: dict[str, object], category_ids: frozenset[str]
+    ) -> Record:
+        data = normalize_submission(payload, category_ids)
+        digest = hashlib.sha256(encode_record(data).encode()).hexdigest()
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("PRAGMA foreign_keys = ON")
+            db.execute("BEGIN IMMEDIATE")
+            previous = db.execute(
+                "SELECT project_id, request_digest FROM resident_projects "
+                "WHERE username = ? AND request_id = ?",
+                (username, data["request_id"]),
+            ).fetchone()
+            if previous is not None:
+                if previous[1] != digest:
+                    raise ProjectConflictError(
+                        "This submission reference belongs to a different proposal."
+                    )
+                project_id = previous[0]
+            else:
+                project_id = f"resident-{uuid4().hex}"
+                project = {
+                    "id": project_id,
+                    "source": "resident",
+                    "submitted_by": username,
+                    "name": data["name"],
+                    "category": data["category"],
+                    "village": data["village"],
+                    "detail": data["purpose"],
+                    "shape": "Proposed site",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [data["longitude"], data["latitude"]],
+                    },
+                }
+                profile = {
+                    field: data[field]
+                    for field in (
+                        "purpose",
+                        "operations",
+                        "benefit",
+                        "risk",
+                        "participation",
+                        "metric",
+                        "milestones",
+                    )
+                }
+                db.execute(
+                    """INSERT INTO projects (project_id, position, publishes_offer, record)
+                       SELECT ?, COALESCE(MAX(position), -1) + 1, 0, ? FROM projects""",
+                    (project_id, encode_record(project)),
+                )
+                db.execute(
+                    """INSERT INTO resident_projects
+                       (project_id, username, request_id, request_digest, profile)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (project_id, username, data["request_id"], digest, encode_record(profile)),
+                )
+        published = self.project_detail(project_id)
+        assert published is not None
+        return published
 
     def eligible_projects(self) -> list[Record]:
         with closing(sqlite3.connect(self.database)) as db:

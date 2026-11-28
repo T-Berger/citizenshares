@@ -4,13 +4,14 @@ import time
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from werkzeug.test import Client
 from werkzeug.wrappers import Request, Response
 
 from citizienshares.accounts import BASE, COOKIE, SCHEMA, handle_accounts
-from citizienshares.offer_repository import Record
+from citizienshares.offer_repository import OfferRepository, Record
 
 BOARD = f"{BASE}/ideas"
 PRACTICE = f"{BASE}/practice-investments"
@@ -35,9 +36,13 @@ def offers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Record]
 
 
 def resident(offers: dict[str, Record], username: str | None = None) -> Client:
+    catalog = Mock(spec_set=OfferRepository)
+    catalog.offer.side_effect = offers.get
+    catalog.has_project.side_effect = offers.__contains__
+
     @Request.application
     def app(request: Request) -> Response:
-        response = handle_accounts(request, frozenset(offers), offers.get)
+        response = handle_accounts(request, catalog, frozenset())
         assert response is not None
         return response
 

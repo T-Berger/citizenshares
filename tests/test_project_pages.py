@@ -15,6 +15,7 @@ def test_navigation_connects_the_public_pages_and_organizer(
     for path in (
         "/",
         "/projects/mill-roof",
+        "/projects/new",
         "/projects/mill-roof/offer?version=1",
         "/offers/compare",
         "/account",
@@ -36,6 +37,7 @@ def test_every_catalog_project_has_a_public_profile(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path / "accounts"))
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "catalog.sqlite3"))
     client = Client(create_app())
     projects = client.get("/projects.json").json
     category_list = client.get("/categories.json").json

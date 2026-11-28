@@ -22,8 +22,9 @@
     <p id="page-status" role="status"></p>
     <div class="project-hero">
       <header class="project-lead">
-        <p class="proposal-type"><span>Illustrative proposal</span><span id="project-category"></span></p>
+        <p class="proposal-type"><span id="proposal-type"></span><span id="project-category"></span></p>
         <h1 id="project-title" tabindex="-1">Village project</h1>
+        <p id="project-author" hidden></p>
         <p id="purpose"></p>
         <nav class="project-actions" aria-label="Project actions">
           <a class="primary-action" id="share-offer" hidden>Read the share offer</a>
@@ -40,16 +41,16 @@
     </div>
     <noscript><p>Enable JavaScript to explore this project or <a href="/#map">return to the village map</a>.</p></noscript>
     <div id="project-content" hidden>
-      <div class="project-story">
+      <div id="project-story" class="project-story">
         <section aria-labelledby="operations-title"><h2 id="operations-title">How it would work</h2><p id="operations"></p></section>
         <section aria-labelledby="benefit-title"><h2 id="benefit-title">Community benefit</h2><p id="benefit"></p></section>
         <section aria-labelledby="risk-title"><h2 id="risk-title">Main risk</h2><p id="risk"></p></section>
         <section aria-labelledby="participation-title"><h2 id="participation-title">How neighbors could help</h2><p id="participation"></p></section>
       </div>
-      <section class="project-plan" aria-labelledby="milestones-title">
+      <section id="project-plan" class="project-plan" aria-labelledby="milestones-title">
         <h2 id="milestones-title">Proposed milestones</h2>
         <ol id="milestones"></ol>
-        <div class="progress-measure"><h3>How to measure progress</h3><p id="metric"></p></div>
+        <div class="progress-measure"><h3 id="measure-title">How to measure progress</h3><p id="metric"></p></div>
       </section>
     </div>
   </main>

@@ -32,16 +32,14 @@ OFFER_PAGE = re.compile(r"/projects/([^/]+)/offer")
 def create_app(*, local_preview: bool = False, local_organizer: bool = False) -> WSGIApplication:
     configured_path = os.environ.get("CITIZENSHARES_DB_PATH")
     database = Path(configured_path).expanduser() if configured_path else None
-    if database is None and local_preview:
-        database = account_database_path().with_name("offers.sqlite3")
     password = os.environ.get("CITIZENSHARES_ORGANIZER_PASSWORD")
     organizer_enabled = bool(password or local_organizer)
-    if organizer_enabled and database is None:
+    if organizer_enabled and database is None and not local_preview:
         raise ValueError(
             "Configure persistent storage for organizer offers with CITIZENSHARES_DB_PATH."
         )
     repository = OfferRepository(
-        database,
+        database or account_database_path().with_name("offers.sqlite3"),
         MAP_ASSETS / "projects.json",
         PACKAGE / "offers",
     )
@@ -64,22 +62,12 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
 
     public_files["/account"] = public_files["/account.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
+    public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
+    category_ids = frozenset(labels)
     profiles = json.loads((PACKAGE / "project_profiles.json").read_text(encoding="utf-8"))
-    projects = repository.projects()
-    project_ids = frozenset(project["id"] for project in projects)
-    project_records = {}
-    for project in projects:
-        project_id = project["id"]
-        page = f"/projects/{project_id}"
-        public_files[page] = public_files["/project.html"]
-        project_records["/api/v1" + page] = {
-            **project,
-            "category_label": labels[project["category"]],
-            "profile": profiles[project_id],
-        }
 
     @Request.application
     def application(request: Request) -> Response:
@@ -92,18 +80,26 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["X-Content-Type-Options"] = "nosniff"
             return response
-        account_response = handle_accounts(request, project_ids, repository.offer)
+        account_response = handle_accounts(request, repository, category_ids)
         if account_response is not None:
             return account_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
-        if path in project_records:
-            profile = project_records[path].copy()
-            profile.pop("offer_version", None)
-            if current := repository.offer(profile["id"]):
-                profile["offer_version"] = current["version"]
-            return json_response(profile)
+        if path != "/projects/new" and (
+            detail := re.fullmatch(r"(/api/v1)?/projects/([\w-]+)", path)
+        ):
+            project_id = detail[2]
+            project = repository.project_detail(project_id)
+            if project is not None:
+                if detail[1] is None:
+                    return page_response(
+                        public_files["/project.html"], organizer_enabled=organizer_enabled
+                    )
+                project["category_label"] = labels[project["category"]]
+                if "profile" not in project:
+                    project["profile"] = profiles[project_id]
+                return json_response(project)
         if path == "/healthz":
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":

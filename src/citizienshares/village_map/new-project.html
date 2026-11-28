@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Add a project · CitizenShares</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/new-project.css">
+  <script src="/vendor/leaflet.js" defer></script>
+  <script src="/new-project.js" type="module"></script>
+</head>
+<body>
+  <a href="#wizard-title" class="skip-link">Skip to add a project</a>
+  <!-- site-header -->
+  <main class="wizard-page">
+    <h1 id="wizard-title" tabindex="-1">Add a project</h1>
+    <p id="page-status" role="status"></p>
+    <div id="guest" class="welcome" hidden><h2>Share a village proposal</h2><p>Sign in to draft your project and choose its public location.</p><a id="sign-in" href="/account?next=project-new" class="primary">Sign in or create an account</a></div>
+    <button id="retry-load" class="secondary" type="button" hidden>Retry loading</button>
+    <noscript><p>Enable JavaScript to prepare and publish a village project.</p></noscript>
+    <div id="wizard" hidden>
+      <aside class="step-panel" aria-label="Project progress">
+        <ol id="steps" aria-label="Four steps">
+          <li>Basics</li><li>Location</li><li>Plan</li><li>Review</li>
+        </ol>
+        <div class="draft-info">
+          <p id="draft-status" role="status"></p>
+          <button class="text-button" id="discard" type="button" hidden>Discard draft</button>
+          <div id="discard-confirm" role="group" aria-label="Confirm discard" hidden>
+            <p>Discard this draft from this browser?</p>
+            <button class="secondary" id="keep-draft" type="button">Keep draft</button>
+            <button class="text-button" id="confirm-discard" type="button">Discard draft</button>
+          </div>
+        </div>
+      </aside>
+      <form id="project-form" method="post" novalidate>
+        <section class="step" id="basics" aria-labelledby="basics-title">
+          <h2 id="basics-title" tabindex="-1">Project basics</h2>
+          <label for="name">Project name</label><input id="name" name="name" required>
+          <label for="category-select">Category</label>
+          <select id="category-select" name="category" required><option value="">Choose a category</option></select>
+          <label for="purpose">What would the project do?</label><p class="hint" id="purpose-hint">Describe the proposal in 10–500 characters.</p>
+          <textarea id="purpose" name="purpose" rows="4" required aria-describedby="purpose-hint"></textarea>
+        </section>
+        <section class="step" id="location" aria-labelledby="location-title" hidden>
+          <h2 id="location-title" tabindex="-1">Public location</h2>
+          <label for="village">Village or town</label><input id="village" name="village" required>
+          <p class="site-help">Choose a public project site. Click the map or enter its latitude and longitude below. The selected point will be public.</p>
+          <div id="site-map" role="region" aria-label="Public site map. You can also enter coordinates below." tabindex="0"></div>
+          <p id="site-map-status" role="status" hidden></p>
+          <div class="coordinates">
+            <div><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="text" inputmode="decimal" required></div>
+            <div><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="text" inputmode="decimal" required></div>
+          </div>
+          <p class="hint">Use decimal degrees. Southern and western coordinates are negative.</p>
+        </section>
+        <section class="step" id="plan" aria-labelledby="plan-title" hidden>
+          <h2 id="plan-title" tabindex="-1">Project plan</h2>
+          <label for="operations">How would it work?</label><textarea id="operations" name="operations" rows="3" required></textarea>
+          <label for="benefit">How would the village benefit?</label><textarea id="benefit" name="benefit" rows="3" required></textarea>
+          <details id="optional-plan">
+            <summary>Optional details and milestones</summary>
+            <label for="risk">Main risk <span>(optional)</span></label><textarea id="risk" name="risk" rows="2"></textarea>
+            <label for="participation">How could neighbors take part? <span>(optional)</span></label><textarea id="participation" name="participation" rows="2"></textarea>
+            <label for="metric">How could progress be measured? <span>(optional)</span></label><textarea id="metric" name="metric" rows="2"></textarea>
+            <fieldset><legend>Proposed milestones <span>(optional)</span></legend>
+              <p class="hint">Add up to three outcomes, in order.</p>
+              <label for="milestone-1">Milestone 1</label><input id="milestone-1" name="milestone1">
+              <label for="milestone-2">Milestone 2</label><input id="milestone-2" name="milestone2">
+              <label for="milestone-3">Milestone 3</label><input id="milestone-3" name="milestone3">
+            </fieldset>
+          </details>
+        </section>
+        <section class="step" id="review" aria-labelledby="review-title" hidden>
+          <h2 id="review-title" tabindex="-1">Review and publish</h2>
+          <p id="public-disclosure"></p>
+          <div id="review-fields"></div>
+        </section>
+        <p id="form-status" role="status"></p>
+        <div class="wizard-actions">
+          <button id="back" class="secondary" type="button" hidden>Back</button>
+          <button id="continue" class="primary" type="submit">Continue</button>
+        </div>
+      </form>
+    </div>
+    <section class="welcome" id="success" hidden aria-labelledby="success-title">
+      <h2 id="success-title" tabindex="-1">Project published</h2><p id="result-name"></p>
+      <a id="public-project" class="primary">View project</a><a class="map-return" href="/#projects">Back to the project directory</a>
+    </section>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

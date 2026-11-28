@@ -4,7 +4,7 @@ const get = id => document.getElementById(id);
 const projects = new Map();
 let returnProject;
 let returnPage;
-let practiceRequest = 0;
+let accountGeneration = 0;
 let registering = false;
 
 function notify(message, error = false) {
@@ -38,6 +38,7 @@ function setFormMode(create) {
   let purpose = "share ideas, save projects and try a practice investment.";
   if (returnProject) purpose = "save " + returnProject.name + ".";
   else if (returnPage === "/ideas") purpose = "share your idea with the village.";
+  else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
   else if (returnPage) purpose = "return to the offer and choose a practice investment.";
   get("access-intro").textContent = (create ? "Create an account to " : "Sign in to ") + purpose;
   get("password").autocomplete = create ? "new-password" : "current-password";
@@ -89,16 +90,39 @@ async function loadInvestments(request) {
   get("practice-list-status").textContent = "Loading…";
   try {
     const result = await accountRequest("/practice-investments");
-    if (request === practiceRequest) showInvestments(result.investments);
+    if (request === accountGeneration) showInvestments(result.investments);
   } catch {
-    if (request === practiceRequest) {
+    if (request === accountGeneration) {
       get("practice-list-status").textContent = "Your practice investments could not be loaded. Reload to try again.";
     }
   }
 }
 
+async function loadPublishedProjects(generation) {
+  const status = get("published-status");
+  status.textContent = "Loading your proposals…";
+  try {
+    const result = await accountRequest("/projects");
+    if (generation !== accountGeneration) return;
+    const links = result.projects.map(project => {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "/projects/" + encodeURIComponent(project.id);
+      link.textContent = project.name;
+      row.append(link);
+      return row;
+    });
+    get("published-list").replaceChildren(...links);
+    status.textContent = links.length ? "" : "You haven’t published a project yet.";
+  } catch {
+    if (generation === accountGeneration) status.textContent = "Your proposals could not be loaded. Reload to try again.";
+  }
+}
+
 function render(state) {
-  const generation = ++practiceRequest;
+  const generation = ++accountGeneration;
+  get("published-list").replaceChildren();
+  get("published-status").textContent = "";
   get("practice-list").replaceChildren();
   get("practice-list-status").textContent = "";
   get("guest").hidden = Boolean(state.user);
@@ -113,6 +137,7 @@ function render(state) {
   }
   get("access-form").reset();
   loadInvestments(generation);
+  loadPublishedProjects(generation);
   get("identity").textContent = "Signed in as " + state.user.username;
   get("empty-saves").hidden = state.saved_projects.length > 0;
   for (const id of state.saved_projects) {
@@ -218,6 +243,10 @@ async function load() {
       returnPage = "/projects/" + encodeURIComponent(practice.id) + "/offer?version=" + version;
     } else if (params.get("next") === "ideas") {
       returnPage = "/ideas";
+    } else if (params.get("next") === "project-new") {
+      returnPage = "/projects/new";
+      const idea = params.get("idea");
+      if (/^[1-9]\d*$/.test(idea || "")) returnPage += "?idea=" + idea;
     }
     const state = await accountRequest();
     if (state.user && returnPage && !returnProject) {

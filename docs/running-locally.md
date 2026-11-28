@@ -27,6 +27,15 @@ The browser communicates with the same-origin `/api/v1/account` API. Registratio
 
 The ideas and practice records live in the resident SQLite database. Existing logins and bookmarks survive the schema upgrade. The browser posts ideas to `/api/v1/account/ideas`. An authenticated PUT to `/api/v1/account/practice-investments/<project-id>` supplies the offer version and unit count. The server looks up the published price and minimum and calculates the amount in euro cents.
 
+## Publish a resident project
+
+1. Choose **Add a project** in the directory and sign in or create a resident account. To start with your own idea, use **Develop into a project** on the ideas board. Its title and description give you a starting point.
+2. Name the project, choose one of the seven directory categories and describe what you want to do. Enter the village and select the proposed public site on the map, or type its latitude and longitude.
+3. Explain how the project would work and who it would help. You can also add a risk, a way for neighbors to participate, a measure of success and up to three milestones. The browser keeps the unfinished draft for your account on this device.
+4. Review what others will see, including the site and your username, then choose **Publish project**. Open the project from the confirmation page, find it under its village and category, or return to it from **My account**. An organizer can attach a fictional offer later through the organizer form.
+
+Publication uses a signed-in JSON POST to `/api/v1/account/projects` with the same-origin account header and a version 4 UUID in `request_id`. Successful requests return the project ID, name and public URL. Retrying the same submission returns its original project. Changing its content with the same reference returns HTTP 409.
+
 ## Try the project-to-offer flow
 
 1. Open the directory, choose **Energetic Projects** and select **Mill roof solar** from the list or map.
@@ -50,6 +59,8 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/` | The project directory and map |
 | `/projects/<id>`, `/api/v1/projects/<id>` | The project page and its public profile, including geography, risks and milestones |
 | `/account`, `/api/v1/account` | The resident account page and current session state |
+| `/projects/new` | The guided project form |
+| `/api/v1/account/projects` | The signed-in resident’s published projects |
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
 | `/offers/compare` | Compare up to three current offers and open the version shown for each project |
 | `/api/v1/offers` | An array of the current published offer records in directory catalog order |
@@ -63,7 +74,7 @@ Unknown projects and unpublished versions return HTTP 404 from the offer API. Th
 ## How the pieces fit
 
 - **Python** starts a loopback HTTP server, serves bundled browser assets and resolves offer requests. Both CLI names, `citizenshares serve` and `citizenshares map`, use that server. The Python package retains its original spelling, `citizienshares`. [CLI](../src/citizienshares/sandbox.py) · [HTTP server](../src/citizienshares/map_server.py)
-- **SQLite** stores the catalog and versioned offers. Starting the app imports the packaged records. The map, comparison and individual offer API read from this catalog. Set `CITIZENSHARES_DB_PATH` to a writable database file to keep it across restarts. The default works with the packaged demo on a fresh install.
+- **SQLite** stores resident proposals in the same catalog as packaged projects and versioned offers. By default the catalog lives in `offers.sqlite3` beside the accounts database. Set `CITIZENSHARES_DB_PATH` to choose another file. Use a persistent volume to retain both databases across deployments.
 - **The browser** loads the map and directory from the same project catalog. Selecting a project with terms opens an HTML page that requests the current or bookmarked version from the API. Only the street tiles need an external service after installation. The directory, map shapes, offer and calculator work locally. [Map code](../src/citizienshares/village_map/map.js) · [Offer code](../src/citizienshares/village_map/offer.js)
 - **Payments** have their own entry point. The offer and calculator are read-only. The optional `citizenshares preview` command prints a sample donation request offline. Only `citizenshares checkout` contacts Mollie and requires a test key. [Test checkout setup](../README.md#try-the-donation-sandbox)
 

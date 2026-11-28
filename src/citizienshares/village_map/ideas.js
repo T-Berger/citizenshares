@@ -73,6 +73,8 @@ function ownerActions(idea, item) {
   const controls = node("div", "owner-actions", "");
   controls.dataset.owner = idea.username;
   controls.hidden = !user || user.username !== idea.username;
+  const develop = node("a", "develop-project", "Develop into a project");
+  develop.href = "/projects/new?idea=" + encodeURIComponent(idea.id);
   const remove = node("button", "text-action", "Delete");
   remove.type = "button";
   remove.setAttribute("aria-label", "Delete “" + idea.title + "”");
@@ -117,7 +119,7 @@ function ownerActions(idea, item) {
     }
   });
   confirm.append(question, cancel, commit);
-  controls.append(remove, confirm);
+  controls.append(develop, remove, confirm);
   return controls;
 }
 

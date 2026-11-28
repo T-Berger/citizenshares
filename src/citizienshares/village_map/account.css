@@ -151,7 +151,8 @@
   .account-explore { min-height: 12rem; }
 }
 
-.account-page .practice-list-panel { grid-column: 1 / -1; }
+.account-page .practice-list-panel, .account-page .published-panel { grid-column: 1 / -1; }
+#published-list a { overflow-wrap: anywhere; }
 .account-page .positions { margin: 0; padding: 0; list-style: none; }
 .positions li {
   display: flex;

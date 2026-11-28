@@ -24,10 +24,10 @@ To publish a fictional offer on your computer, start the app with `uv run --lock
 ## Deploy the app to Railway
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
-2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The demo initializes its own SQLite database from the packaged offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
+2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The app initializes its SQLite catalog with the packaged projects and offers. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
 3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. The project directory opens at `/`, the village map at `/#map` and the fictional solar offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
 
-To retain resident accounts across Railway deployments, attach a volume to the service. The app uses its mount path automatically. [Railway volumes](https://docs.railway.com/volumes)
+To retain resident accounts and published projects across Railway deployments, attach a volume to the service. The app uses its mount path automatically. [Railway volumes](https://docs.railway.com/volumes)
 
 ## Help shape the project
 
@@ -51,7 +51,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 ## Explore the village map
 
-The **Village Infrastructure Projects** directory groups fictional projects around Feldheim, Germany, into seven categories. Type **Feldheim** in **Search by village** and choose a category to filter both the map and the list. **Clear search** removes the village filter and keeps your category. Select a site, route or service area to read how the project could earn income and what could put it at risk. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village to filter both the map and the list. **Clear search** removes the village filter and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
@@ -66,6 +66,8 @@ Choose **Sign in to save project** and create an account with a username and pas
 ## Share a village idea or try an investment
 
 Everyone can read **Village ideas**. Create your own resident login to post a title and description. Each post shows the username you chose, and you can remove your own posts. [Create an account](http://127.0.0.1:8000/account?mode=register) · [Village ideas](http://127.0.0.1:8000/ideas)
+
+Choose **Add a project** to propose something for your village, or **Develop into a project** on one of your own ideas. Pick a category, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
 To try investing, open a share offer, choose the number of shares and select **Save practice investment**. Your account keeps the terms version, share price and illustrative total. You can change the quantity or remove the practice record. This rehearsal uses fictional euros and issues no shares. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 

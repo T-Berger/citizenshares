@@ -18,6 +18,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Request, Response
 
 from . import participation
+from .offer_repository import OfferRepository, ProjectConflictError
 
 BASE = "/api/v1/account"
 COOKIE = "citizenshares_session"
@@ -261,10 +262,40 @@ def _change_account(
     return _state(db, user)
 
 
+def _resident_projects(
+    request: Request,
+    repository: OfferRepository,
+    category_ids: frozenset[str],
+    token_hash: bytes,
+    data: dict[str, object],
+) -> Response:
+    if not token_hash:
+        return _error("Sign in to manage your projects.", 401)
+    with _database() as db:
+        user = _session(db, token_hash, int(time.time()))
+    if user is None:
+        return _error("Sign in to manage your projects.", 401)
+    username = user["username"]
+    if request.method in {"GET", "HEAD"}:
+        return _json({"projects": repository.resident_projects(username)})
+    if request.headers.get("X-Draft-Owner", username) != username:
+        return _error("Your signed-in account changed. Reopen the draft with its owner.", 409)
+    try:
+        project = repository.publish_project(username, data, category_ids)
+    except ProjectConflictError as error:
+        return _error(str(error), 409)
+    except ValueError as error:
+        return _error(str(error), 400)
+    path = "/projects/" + project["id"]
+    response = _json({"id": project["id"], "name": project["name"], "project_url": path}, 201)
+    response.headers["Location"] = path
+    return response
+
+
 def handle_accounts(
     request: Request,
-    project_ids: frozenset[str],
-    current_offer: participation.CurrentOffer,
+    repository: OfferRepository,
+    category_ids: frozenset[str],
 ) -> Response | None:
     if request.path != BASE and not request.path.startswith(BASE + "/"):
         return None
@@ -273,11 +304,13 @@ def handle_accounts(
     allowed: tuple[str, ...]
     if request.path == BASE:
         allowed = ("GET", "HEAD")
+    elif action == "projects":
+        allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
         allowed = participation_methods
     elif action in {"register", "login", "logout", "password"}:
         allowed = ("POST",)
-    elif action.startswith("saved/") and action.removeprefix("saved/") in project_ids:
+    elif action.startswith("saved/") and repository.has_project(action.removeprefix("saved/")):
         allowed = ("PUT", "DELETE")
     elif request.method == "DELETE" and re.fullmatch(r"saved/[A-Za-z0-9_-]+", action):
         # Residents can remove a previously saved project after it leaves the catalog.
@@ -314,8 +347,8 @@ def handle_accounts(
             return _error("A same-origin account request is required.", 403)
         if request.mimetype != "application/json":
             return _error("Send an application/json object.", 415)
-        # Allow the full Unicode idea length even with escaped JSON characters.
-        body_limit = 32_768 if action == "ideas" else BODY_LIMIT
+        # Allow the full text lengths even with escaped Unicode in JSON.
+        body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
         body = request.stream.read(body_limit + 1)
         if len(body) > body_limit:
             return _error("The account request is too large.", 413)
@@ -327,6 +360,8 @@ def handle_accounts(
             return _error("Expected a JSON object.", 400)
         data = parsed
     try:
+        if action == "projects":
+            return _resident_projects(request, repository, category_ids, token_hash, data)
         with _database() as db:
             now = int(time.time())
             if not reading:
@@ -347,7 +382,7 @@ def handle_accounts(
                     data,
                     user["id"] if user else None,
                     request.args.get("before"),
-                    current_offer,
+                    repository.offer,
                 )
                 return _json(payload, status)
             if reading:

@@ -112,28 +112,39 @@ async function changeSavedState() {
 function showProject(project) {
   if (project.id !== projectId) throw new Error("Unexpected project");
   const { profile } = project;
-  const fields = {
-    "project-title": project.name,
-    purpose: profile.purpose,
-    operations: profile.operations,
-    benefit: profile.benefit,
-    risk: profile.risk,
-    metric: profile.metric,
-    participation: profile.participation,
-  };
-  for (const [id, text] of Object.entries(fields)) get(id).textContent = text;
+  get("project-title").textContent = project.name;
+  get("purpose").textContent = profile.purpose || project.detail;
+  const resident = project.source === "resident";
+  get("proposal-type").textContent = resident ? "Resident proposal" : "Illustrative proposal";
+  if (resident) {
+    get("project-author").textContent = "Proposed by " + project.submitted_by;
+    get("project-author").hidden = false;
+  }
+  for (const id of ["operations", "benefit", "risk", "participation"]) {
+    get(id).textContent = profile[id] || "";
+    get(id).parentElement.hidden = !profile[id];
+  }
+  const story = get("project-story");
+  story.hidden = !story.querySelector("section:not([hidden])");
   document.title = project.name + " · CitizenShares";
   get("project-category").textContent = project.category_label;
-  for (const milestone of profile.milestones) {
+  const milestones = profile.milestones || [];
+  for (const milestone of milestones) {
     const item = document.createElement("li");
     item.textContent = milestone;
     get("milestones").append(item);
   }
+  get("milestones").hidden = get("milestones-title").hidden = !milestones.length;
+  get("metric").textContent = profile.metric || "";
+  get("metric").parentElement.hidden = !profile.metric;
+  const plan = get("project-plan");
+  plan.hidden = !milestones.length && !profile.metric;
+  plan.setAttribute("aria-labelledby", milestones.length ? "milestones-title" : "measure-title");
   if (project.offer_version) {
     get("share-offer").href = projectPath + "/offer";
     get("share-offer").hidden = false;
   }
-  get("project-content").hidden = false;
+  get("project-content").hidden = story.hidden && plan.hidden;
   drawProject(project);
 }
 

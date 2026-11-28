@@ -86,6 +86,7 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
+.develop-project { margin-inline-end: 1rem; }
 .confirmation button { margin-right: 0.8rem; }
 .confirmation .delete-action { color: var(--route); }
 @media (max-width: 760px) {
