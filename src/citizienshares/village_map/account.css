@@ -4,6 +4,9 @@
   color: var(--ink);
 }
 
+.account-page:has(#resident[hidden]) { max-width: 36rem; }
+.guest-browse { margin: 1.25rem 0 0; }
+
 .account-page h1 {
   margin-bottom: clamp(1.4rem, 3vw, 2.4rem);
   font-size: clamp(2.6rem, 5vw, 4.75rem);
@@ -30,8 +33,6 @@
   gap: clamp(1rem, 2.3vw, 2rem);
   align-items: start;
 }
-
-.account-grid.guest-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: stretch; }
 
 .account-panel {
   min-width: 0;
@@ -82,32 +83,7 @@
   font-weight: 600;
 }
 
-.account-explore {
-  position: relative;
-  min-height: 16rem;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background: var(--pine);
-}
-
-.account-explore img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
-.account-explore .explore-link {
-  position: absolute;
-  bottom: 1.5rem;
-  left: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 2.85rem;
-  padding: 0.6rem 1.15rem;
-  border-radius: 2rem;
-  background: #e9f27a;
-  color: #173e31;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.account-explore .explore-link:hover, .account-page .browse:hover { text-decoration: underline; }
+.account-page .browse:hover { text-decoration: underline; }
 
 .account-byline {
   display: flex;
@@ -147,8 +123,7 @@
 
 .settings summary { padding: 0.55rem 0; cursor: pointer; font-weight: 600; }
 @media (max-width: 700px) {
-  .account-grid, .account-grid.guest-grid { grid-template-columns: minmax(0, 1fr); }
-  .account-explore { min-height: 12rem; }
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .account-page .practice-list-panel, .account-page .published-panel { grid-column: 1 / -1; }

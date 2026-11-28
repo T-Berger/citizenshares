@@ -32,7 +32,7 @@ Date funding updates and name the recipients. “By 12 May, neighbors had subscr
 
 ## Village panorama
 
-The original directory panorama depicts an imagined village scene. It remains available for printed and editorial materials. [Village artwork](../src/citizienshares/village_map/village-panorama.jpg)
+The original directory panorama depicts an imagined village scene. It remains available for printed and editorial materials. [Village artwork](village-panorama.jpg)
 
 <details>
 <summary>Illustration prompt</summary>

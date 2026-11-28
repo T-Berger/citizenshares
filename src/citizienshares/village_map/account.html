@@ -16,8 +16,8 @@
     <h1 tabindex="-1" id="account-title">My account</h1>
     <p id="notice" role="status">Loading your account…</p>
     <noscript>Enable JavaScript to manage your account. <a href="/#map">Back to the village map</a></noscript>
-    <div id="guest" class="account-grid guest-grid" hidden>
-      <section class="account-panel sign-in-panel" aria-labelledby="access-title">
+    <div id="guest" hidden>
+      <section class="account-panel" aria-labelledby="access-title">
         <h2 id="access-title">Sign in</h2>
         <p id="access-intro">Sign in to share ideas, save village projects and try a practice investment.</p>
         <form id="access-form" method="post">
@@ -31,10 +31,7 @@
         </form>
         <button type="button" class="text-action" id="switch-access">Create an account</button>
       </section>
-      <div class="account-explore">
-        <img src="/village-panorama.jpg" alt="" decoding="async">
-        <a class="explore-link" href="/#projects">Explore village projects <span aria-hidden="true">↗</span></a>
-      </div>
+      <p class="guest-browse"><a href="/#projects">Explore village projects</a></p>
     </div>
     <div id="resident" hidden>
       <div class="account-byline"><span id="identity"></span><button type="button" class="text-action" id="logout">Sign out</button></div>
