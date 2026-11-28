@@ -51,6 +51,11 @@
   letter-spacing: -0.045em;
 }
 
+.hero-description {
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
 #community-count {
   color: #dfecdd;
   font-size: 0.86rem;
