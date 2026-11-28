@@ -19,9 +19,13 @@ compare.js
 cooperatives.css
 cooperatives.html
 cooperatives.js
+directory-cloughjordan-community-farm.webp
+directory-feature.webp
+directory-investment.js
 donate.css
 donate.html
 donate.js
+favicon.svg
 feature-gifs/enable-project-gifts.gif
 feature-gifs/mollie-test-checkout.gif
 feature-gifs/project-practice-gift.gif
@@ -35,6 +39,8 @@ guide.css
 guide.html
 guide.js
 home.css
+idea-share.css
+idea-share.js
 ideas.css
 ideas.html
 ideas.js
@@ -64,6 +70,10 @@ project.css
 project.html
 project.js
 projects.json
+proposal-planner.css
+proposal-planner.html
+proposal-planner.js
+proposal-workshop.webp
 resident-profile.css
 scic-ballots.js
 scic-controls.js
@@ -76,6 +86,8 @@ solar-chain/demo.css
 solar-chain/demo.js
 solar-chain/index.html
 solar-chain/licenses.txt
+trial-contributions.js
+trial-report.js
 vendor/LICENSE
 vendor/README.md
 vendor/accessible-autocomplete/LICENSE.core-js.txt

@@ -24,6 +24,7 @@ PLAN = {
     "purpose": "Give local growers a place to pack their fruit.",
     "operations": "Growers could reserve the packing tables by the hour.",
     "benefit": "Small farms could prepare deliveries close to home.",
+    "milestones": ["Walk through the shed with the growers."],
     "latitude": 48.7,
     "longitude": 6.2,
 }
@@ -78,6 +79,7 @@ def test_resident_publishes_from_an_idea_to_a_shared_map(
     published = [p for p in visitor.get("/projects.json").get_json() if p["id"] == listing["id"]]
     assert [p["region"] for p in published] == [PLAN["region"]]
     assert published[0]["country"] == PLAN["country"]
+    assert published[0]["next_step"] == "Walk through the shed with the growers."
     for client in (visitor, Client(create_app())):
         assert client.get(url).status_code == 200
         data = client.get("/api/v1" + url).get_json()

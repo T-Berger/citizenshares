@@ -11,7 +11,7 @@ The [map catalog](../../src/citizienshares/village_map/projects.json) groups the
 | Logistics | Shared bikes and cars, warehouse, market delivery rounds, cold storage |
 | Monetized Parking | Paid parking, cycle lockers |
 | Social/Events | Shared workshop, community broadband for venues, events and households, events hall, touring repair café |
-| School | School lending library |
+| Schools | School lending library |
 
 ## Offer examples
 

@@ -30,7 +30,7 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         ("logistics", "Logistics"),
         ("parking", "Monetized Parking"),
         ("social-events", "Social/Events"),
-        ("school", "School"),
+        ("school", "Schools"),
     ]
     assert {project["category"] for project in projects} == {
         category["id"] for category in categories
@@ -131,6 +131,15 @@ def test_public_grants_link_to_their_open_records_separately_from_share_capital(
         assert grant["license"] == license_name and grant["license_url"] == license_url
         assert grant["title"] and amount in grant["fact"]
         assert note["url"] != record
+        assert catalog[project_id].get("reported_investment") == project.get("reported_investment")
+
+    assert "reported_investment" not in catalog["cloughjordan-community-farm"]
+    shares = catalog["lesbury-community-shop"]["reported_investment"]
+    assert (shares["label"], shares["currency"], shares["amount_minor"]) == (
+        "Community shares sold",
+        "GBP",
+        4_430_000,
+    )
     lesbury = catalog["lesbury-community-shop"]["source_note"]
     assert "£44,300" in lesbury["fact"]
     assert "£19,365" in lesbury["open_data"]["fact"]
@@ -533,6 +542,7 @@ def test_persistent_database_is_private_across_app_restarts(
     (tmp_path / "cooperatives.html").write_text("Cooperative workspace")
     (tmp_path / "waitlist.html").write_text("Launch waitlist")
     (tmp_path / "ideas.html").write_text("Village ideas")
+    (tmp_path / "proposal-planner.html").write_text("Proposal planner")
     (tmp_path / "new-project.html").write_text("Add a project")
     (tmp_path / "donate.html").write_text("Test donation")
     (tmp_path / "categories.json").write_text("[]")

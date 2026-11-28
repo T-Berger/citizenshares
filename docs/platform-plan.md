@@ -1,6 +1,23 @@
 # Village Infrastructure Projects
 
-The directory groups village infrastructure projects into eight categories. A neighbor can find a project near home, see what it would build and learn how it could earn income. The first pilot follows one investment from project discovery through subscription, share issuance and the first report to shareholders. The examples below are fictional.
+The directory groups village infrastructure projects into eight categories. The café pilot starts with a question residents can help answer before a cooperative spends money. The solar investment rehearsal follows a subscription through share issuance and the first report to shareholders. Both examples are fictional.
+
+## Village crowdsourcing pilot
+
+**Available in the app.** A resident suggests opening the village café on Saturdays and attaches the idea to the café’s project profile. The organizer asks “Would you visit on a Saturday morning?” and explains that interest from 12 neighbors by Friday would justify considering a trial. Residents can respond or withdraw, see the count, and return to the same conversation for the decision. If only eight people respond, the organizer can explain the shortfall and propose a market-day opening instead. Either outcome gives contributors an answer. [First-release tasks and acceptance scenario](specs/07-community-support.md#try-the-saturday-opening-pilot)
+
+**Organize the trial.** The organizer can post requests for setup hours, borrowed equipment and supplies on the project. Neighbors can revise their pledges, and the organizer records what each neighbor has provided. If 12 chairs are pledged and five have arrived for a 20-chair trial, seven are on the way and eight still need a supplier. [Try pledges and deliveries](specs/07-community-support.md#coordinate-trial-contributions)
+
+**Report the result.** On the public project page, the organizer can publish the number of visitors expected and counted, the budget and actual spending in euros, and a next step. For example, 31 visitors against an estimate of 24 gives the café team a reason to schedule another opening. [Publish a trial report](specs/07-community-support.md#publish-a-trial-report)
+
+| After the trial | Proposed next step | What the community learns |
+| --- | --- | --- |
+| Share a workspace update | Let the organizer choose a summary from the private cooperative workspace to include in a public report. | Neighbors can read the selected update from the public project conversation. |
+| Make a cooperative decision | If the trial leads to a proposal to buy an oven, bring it to a general assembly. First support cooperative-wide membership applications, board admission and dated exits. Use the membership record on the meeting’s eligibility date to run the ballot and record the result in the minutes. | Any resident can suggest the purchase. Under the café’s terms, two admitted members holding one and ten shares respectively each get one vote. |
+
+Participation is open to neighbors regardless of investment or membership. Keep demand responses, volunteer places and in-kind quantities in their own units. Donations, capital subscriptions and formal votes each use their own records. [Community participation](specs/07-community-support.md) · [Café voting terms](../src/citizienshares/village_map/admin/cafe-example.js)
+
+## Village project examples
 
 The [use-case spec](specs/10-project-use-cases.md) gives each village business a small offer-writing task. The [delivery backlog](specs/README.md) covers the shared investment flow.
 

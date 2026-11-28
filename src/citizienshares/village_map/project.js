@@ -135,17 +135,187 @@ function showSource(note) {
 
 const conversationPath = accountPath + projectPath + "/suggestions";
 
-function suggestionItem(suggestion, canReply) {
+const demandTimers = new Map();
+
+function demandTime(timestamp, zone) {
+  try {
+    const time = new Intl.DateTimeFormat("en-GB", {timeZone: zone, dateStyle: "medium", timeStyle: "short"});
+    return time.format(new Date(timestamp)) + " (" + zone + ")";
+  } catch {
+    // A browser with older time-zone data can still show the exact instant.
+    return timestamp + " (project time zone " + zone + ")";
+  }
+}
+
+function connectDemandCheck(item, suggestion, listing) {
+  const find = name => item.querySelector(".demand-" + name);
+  const create = find("create");
+  const createForm = create.querySelector("form");
+  const decision = find("decision");
+  const interest = find("interest");
+  const login = find("login");
+  const status = find("status");
+  const retry = find("retry");
+  const path = conversationPath + "/" + suggestion.id + "/demand";
+  let check;
+  let viewer;
+  let writing = false;
+  let refreshAfterWrite = false;
+  let requestNumber = 0;
+
+  createForm.elements.time_zone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  createForm.elements.deadline.addEventListener("input", () => {
+    createForm.elements.decision_date.min = createForm.elements.deadline.value.slice(0, 10);
+  });
+  login.href = "/account?" + new URLSearchParams({next: "demand", project_id: projectId, idea: suggestion.id});
+
+  function display(data, current = data.suggestions.find(entry => entry.id === suggestion.id)) {
+    clearTimeout(demandTimers.get(suggestion.id));
+    demandTimers.delete(suggestion.id);
+    if (!current) {
+      item.remove();
+      return;
+    }
+    check = current.demand;
+    viewer = data.viewer;
+    create.hidden = !data.can_reply || Boolean(check);
+    find("check").hidden = !check;
+    retry.hidden = true;
+    if (!check) return;
+
+    const dateOnly = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", dateStyle: "medium"});
+    find("question").textContent = check.question;
+    find("count").textContent = (check.closed ? "Final count · " : "") + check.count + " interested · Target " + check.target;
+    find("timing").textContent = (check.closed ? "Responses closed " : "Responses close ") +
+      demandTime(check.deadline, check.time_zone) + ". Decision expected " +
+      dateOnly.format(new Date(check.decision_date + "T00:00:00Z")) + ".";
+    find("purpose").hidden = check.closed;
+    const personal = find("mine");
+    personal.hidden = !viewer || !check.closed;
+    personal.textContent = "";
+    if (!personal.hidden) {
+      personal.textContent = check.my_interest
+        ? "Your interest is included in the final count." : "You had no registered interest at closing.";
+    }
+    interest.hidden = check.closed || !viewer;
+    login.hidden = check.closed || Boolean(viewer);
+    interest.textContent = check.my_interest ? "Withdraw my interest" : "Register my interest";
+    find("pending").hidden = !check.closed || Boolean(check.decision);
+    decision.hidden = !check.closed || !data.can_reply || Boolean(check.decision);
+    find("result").hidden = !check.decision;
+    if (check.decision) {
+      const result = check.decision;
+      const outcomes = {proceed: "Proceed", revise: "Revise", pause: "Pause"};
+      find("outcome").textContent = "Decision · " + outcomes[result.outcome] + " · " +
+        demandTime(result.published_at, check.time_zone);
+      find("reason").textContent = result.reason;
+      find("next").textContent = "Next action · " + result.next_action;
+      find("contributions").hidden = result.outcome === "pause" || get("trial-contributions").hidden;
+      find("report").hidden = get("trial-report-public").hidden;
+    }
+    if (!check.closed) {
+      const remaining = Date.parse(check.deadline) - Date.parse(data.server_now);
+      // Recheck distant deadlines before the browser's maximum timer delay.
+      demandTimers.set(suggestion.id, setTimeout(() => {
+        if (!item.isConnected) return;
+        if (remaining <= 2147483647) {
+          interest.hidden = login.hidden = true;
+          status.textContent = "Checking the final count…";
+        }
+        if (writing) refreshAfterWrite = true;
+        else refresh();
+      }, Math.min(2147483647, Math.max(0, remaining))));
+    }
+  }
+
+  async function refresh() {
+    const number = ++requestNumber;
+    retry.disabled = true;
+    try {
+      const response = await fetch(conversationPath, {cache: "no-store"});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!item.isConnected || number !== requestNumber) return;
+      display(data);
+      status.textContent = "";
+    } catch {
+      if (number !== requestNumber) return;
+      status.textContent = "Could not load the latest demand check.";
+      retry.hidden = false;
+    } finally {
+      retry.disabled = false;
+    }
+  }
+
+  async function write(suffix, method, body, button, message) {
+    if (writing) return;
+    writing = true;
+    ++requestNumber;
+    button.disabled = true;
+    retry.hidden = true;
+    status.textContent = "";
+    try {
+      const headers = {"Content-Type": "application/json", "X-CSRF-Protection": "1"};
+      if (viewer) headers["X-Draft-Owner"] = viewer;
+      const response = await fetch(path + suffix, {method, headers, body: JSON.stringify(body)});
+      const data = await response.json();
+      if (!response.ok) {
+        status.textContent = data.error || "The change could not be saved.";
+        retry.hidden = false;
+        return;
+      }
+      if (!item.isConnected) return;
+      display(data);
+      status.textContent = message;
+      if (button.closest("[hidden]")) find("question").focus();
+    } catch {
+      status.textContent = "Could not confirm the change. Refresh the demand check or try again.";
+      retry.hidden = false;
+    } finally {
+      writing = false;
+      button.disabled = false;
+      if (refreshAfterWrite) {
+        refreshAfterWrite = false;
+        refresh();
+      }
+    }
+  }
+
+  createForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(createForm));
+    fields.target = Number(fields.target);
+    write("", "PUT", fields, event.submitter || createForm.querySelector("button"), "The demand check is open.");
+  });
+  interest.addEventListener("click", () => {
+    const withdrawing = check.my_interest;
+    write("/interest", withdrawing ? "DELETE" : "PUT", {}, interest,
+      withdrawing ? "Your interest was withdrawn." : "Your interest was registered.");
+  });
+  decision.addEventListener("submit", event => {
+    event.preventDefault();
+    write("/decision", "PUT", Object.fromEntries(new FormData(decision)),
+      event.submitter || decision.querySelector("button"), "The decision was published.");
+  });
+  retry.addEventListener("click", refresh);
+  display(listing, suggestion);
+}
+
+function suggestionItem(suggestion, listing) {
   const item = get("project-suggestion").content.firstElementChild.cloneNode(true);
   item.id = "suggestion-" + suggestion.id;
+  connectDemandCheck(item, suggestion, listing);
   item.querySelector(".suggestion-title").textContent = suggestion.title;
   item.querySelector(".suggestion-author").textContent = "Suggested by " + suggestion.username;
   item.querySelector(".suggestion-body").textContent = suggestion.body;
+  const share = item.querySelector(".suggestion-share");
+  share.href = "/ideas/" + encodeURIComponent(suggestion.id);
+  share.setAttribute("aria-label", "Share idea “" + suggestion.title + "”");
   if (suggestion.reply) {
     item.querySelector(".reply-author").textContent = "By " + suggestion.reply.username;
     item.querySelector(".reply-body").textContent = suggestion.reply.body;
     item.querySelector(".organizer-reply").hidden = false;
-  } else if (canReply) {
+  } else if (listing.can_reply) {
     const form = item.querySelector(".reply-form");
     form.hidden = false;
     form.addEventListener("submit", async event => {
@@ -177,7 +347,7 @@ function suggestionItem(suggestion, canReply) {
         const updated = await response.json();
         const saved = updated.suggestions.find(entry => entry.id === suggestion.id);
         if (!saved?.reply) throw new Error();
-        const replacement = suggestionItem(saved, updated.can_reply);
+        const replacement = suggestionItem(saved, updated);
         item.replaceWith(replacement);
         replacement.querySelector(".organizer-reply h4").focus();
       } catch {
@@ -201,8 +371,8 @@ async function loadConversation() {
   try {
     const response = await fetch(conversationPath, { cache: "no-store" });
     if (!response.ok) throw new Error();
-    const { suggestions, can_reply } = await response.json();
-    const items = suggestions.map(suggestion => suggestionItem(suggestion, can_reply));
+    const listing = await response.json();
+    const items = listing.suggestions.map(suggestion => suggestionItem(suggestion, listing));
     get("project-suggestions").replaceChildren(...items);
     status.textContent = items.length ? "" : "No suggestions have been shared for this project yet.";
   } catch {
@@ -232,10 +402,20 @@ function showProject(project) {
     get("measure-title").textContent = "A measure to consider";
     if (project.source_note) showSource(project.source_note);
   }
+  if (resident) {
+    window.showTrialContributions?.(projectId);
+    window.showTrialReport?.(projectId);
+  }
   if (project.submitted_by) {
     get("project-author").textContent = "Proposed by " + project.submitted_by;
     get("project-author").hidden = false;
     get("conversation-retry").addEventListener("click", loadConversation);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        get("project-suggestions").replaceChildren();
+        loadConversation();
+      }
+    });
     loadConversation();
   }
   for (const id of ["operations", "benefit", "risk", "participation"]) {

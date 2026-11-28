@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -38,12 +39,25 @@
     <section class="home-hero" aria-labelledby="home-title">
       <div class="discovery-width hero-inner">
         <div class="hero-copy">
-          <p class="market-label">Community investment marketplace</p>
+          <p id="community-count"></p>
           <h1 id="home-title">Invest where growth feels like home.</h1>
-          <p class="hero-description">Explore documented community projects, resident proposals and funding histories. Join the waitlist to hear when real investing opens.</p>
-          <div class="hero-actions"><a class="launch-action" href="/waitlist">Join the launch waitlist</a><a href="/pitch-deck.html">View the pitch deck</a></div>
+          <p class="hero-description">Explore documented community projects, village proposals and practice offers.</p>
+          <div class="hero-actions">
+            <a class="launch-action" href="/waitlist">Join the launch waitlist</a>
+            <a href="/ideas/plan">Plan a proposal</a>
+            <a href="/pitch-deck.html">View the pitch deck</a>
+          </div>
         </div>
-        <p id="community-count"></p>
+        <figure class="directory-feature">
+          <a class="feature-story" href="/projects/exelby-green-dragon">
+            <img src="/directory-feature.webp" width="1280" height="852" alt="The stone-fronted Green Dragon pub and its outdoor benches.">
+            <span class="feature-caption">
+              <span class="feature-location">Exelby, North Yorkshire</span>
+              <strong>How the village bought the Green Dragon <span aria-hidden="true">→</span></strong>
+            </span>
+          </a>
+          <figcaption id="feature-photo-credit">Photograph by <a href="https://www.geograph.org.uk/photo/6619269">Ian S</a>, 2020 · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · cropped</figcaption>
+        </figure>
         <form id="project-search" role="search" aria-label="Find community projects">
           <div class="search-segment" id="village-search">
             <svg aria-hidden="true"><use href="#icon-pin"/></svg>
@@ -57,13 +71,13 @@
             <svg aria-hidden="true"><use href="#icon-all"/></svg>
             <div class="search-value">
               <label for="category">Project type</label>
-              <select id="category" disabled><option value="all">All categories</option></select>
+              <select id="category" disabled><option value="all">All types</option></select>
             </div>
           </div>
           <div class="search-segment">
             <svg aria-hidden="true"><use href="#icon-budget"/></svg>
             <div class="search-value">
-              <label for="budget">Investment budget</label>
+              <label for="budget">Practice budget</label>
               <select id="budget">
                 <option value="">Any budget</option>
                 <option value="20">Up to €20</option>
@@ -71,7 +85,7 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="search-button"><svg aria-hidden="true"><use href="#icon-search"/></svg>Search</button>
+          <button type="submit" class="search-button"><svg aria-hidden="true"><use href="#icon-search"/></svg><span>Search</span></button>
         </form>
       </div>
     </section>
@@ -79,8 +93,10 @@
     <section id="projects" class="home-directory discovery-width" aria-labelledby="directory-title">
       <div class="results-heading">
         <div>
-          <h2 id="directory-title" tabindex="-1">Community project directory</h2>
-          <p id="count" role="status"></p>
+          <div class="directory-label">
+            <h2 id="directory-title" tabindex="-1">Project directory</h2>
+            <p id="count" role="status"></p>
+          </div>
           <p id="catalog-status" role="status" tabindex="-1" hidden></p>
           <button type="button" id="clear-empty-search" hidden>Clear search</button>
           <button type="button" id="clear-map-area" hidden>Clear map area</button>
@@ -104,38 +120,43 @@
       <div class="discovery-layout">
         <aside class="filter-rail" aria-labelledby="filters-heading">
           <div class="rail-heading">
-            <h3 id="filters-heading">Filters</h3>
-            <button type="button" id="reset-filters">Reset</button>
+            <h3 id="filters-heading">
+              <span id="filter-title">Filters</span>
+              <button type="button" id="filter-toggle" aria-expanded="false" aria-controls="filter-fields" hidden>Filters <span id="filter-count"></span></button>
+            </h3>
+            <button type="button" id="reset-filters" aria-label="Reset all filters">Reset</button>
           </div>
-          <div class="location-filters">
-            <div>
-              <label for="country">Country</label>
-              <select id="country" disabled><option value="">All countries</option></select>
+          <div id="filter-fields">
+            <div class="location-filters">
+              <div>
+                <label for="country">Country</label>
+                <select id="country" disabled><option value="">All countries</option></select>
+              </div>
+              <div>
+                <label for="region">Region</label>
+                <select id="region" disabled><option value="">All regions</option></select>
+              </div>
+              <label class="documented-filter"><input id="documented-only" type="checkbox" disabled>Documented projects only</label>
             </div>
-            <div>
-              <label for="region">Region</label>
-              <select id="region" disabled><option value="">All regions</option></select>
-            </div>
-            <label class="documented-filter"><input id="documented-only" type="checkbox" disabled>Documented projects only</label>
-          </div>
-          <fieldset class="category-group">
-            <legend>Project type</legend>
-            <div id="category-pills"></div>
-          </fieldset>
-          <div class="offer-filters">
-            <div>
-              <label for="instrument">Investment instrument</label>
-              <select id="instrument" disabled><option value="">All instruments</option></select>
-            </div>
-            <div>
-              <label for="offer-stage">Offer stage</label>
-              <select id="offer-stage" disabled>
-                <option value="">All stages</option>
-                <option value="proposal">No published offer</option>
-                <option value="upcoming">Before practice offer opens</option>
-                <option value="current">Within practice offer period</option>
-                <option value="past">Past practice offer closing date</option>
-              </select>
+            <fieldset class="category-group">
+              <legend>Project type</legend>
+              <div id="category-pills"></div>
+            </fieldset>
+            <div class="offer-filters">
+              <div>
+                <label for="instrument">Investment instrument</label>
+                <select id="instrument" disabled><option value="">All instruments</option></select>
+              </div>
+              <div>
+                <label for="offer-stage">Offer stage</label>
+                <select id="offer-stage" disabled>
+                  <option value="">All stages</option>
+                  <option value="proposal">No published offer</option>
+                  <option value="upcoming">Before practice offer opens</option>
+                  <option value="current">Within practice offer period</option>
+                  <option value="past">Past practice offer closing date</option>
+                </select>
+              </div>
             </div>
           </div>
           <p id="offer-filter-status" role="status"></p>
@@ -164,7 +185,7 @@
     <section id="how-it-works" class="how-it-works discovery-width" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
       <div class="how-links">
-        <div><h3>Explore a project</h3><p>Find its location, proposed milestones and ways to take part.</p><a href="#projects">Browse projects</a></div>
+        <div><h3>Explore a project</h3><p>Find its location, proposed milestones and ways to take part.</p><a href="#projects">Browse projects</a> <a href="/pitch-deck.html">View the pitch deck</a></div>
         <div><h3>Read the terms</h3><p>Compare share prices, minimum investments and risks in the practice offers.</p><a href="/offers/compare">Compare offers</a> <a href="/guide">Ask the project guide</a></div>
         <div><h3>Bring a proposal</h3><p>Describe a public site, how the project would work and who it could help.</p><a href="/projects/new">Add a project</a><a href="/legal-guide">Explore the legal startup guide</a><!-- organizer-link --></div>
         <div><h3>Run a cooperative project</h3><p>Track the next milestone and discuss progress with your shareholders in a private workspace.</p><a href="/cooperatives">Open the cooperative workspace</a></div>

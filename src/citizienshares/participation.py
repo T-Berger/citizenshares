@@ -61,6 +61,13 @@ IDEA_QUERY = (
 )
 
 
+def find_idea(db: sqlite3.Connection, idea_id: int) -> sqlite3.Row | None:
+    if not 0 < idea_id <= SQLITE_MAX_ID:
+        return None
+    row: sqlite3.Row | None = db.execute(IDEA_QUERY + "WHERE ideas.id = ?", (idea_id,)).fetchone()
+    return row
+
+
 def _ideas_page(db: sqlite3.Connection, before: str | None, viewer: int | None) -> Result:
     query = IDEA_QUERY
     args: list[int] = []
@@ -107,11 +114,9 @@ def handle(
     if action == "ideas" and reading:
         return _ideas_page(db, before, user_id)
     if action.startswith("ideas/") and reading:
-        idea_id = int(action.removeprefix("ideas/"))
-        if idea_id <= SQLITE_MAX_ID:
-            row = db.execute(IDEA_QUERY + "WHERE ideas.id = ?", (idea_id,)).fetchone()
-            if row is not None:
-                return {"idea": _idea(row, user_id)}, 200
+        row = find_idea(db, int(action.removeprefix("ideas/")))
+        if row is not None:
+            return {"idea": _idea(row, user_id)}, 200
         return {"error": "Idea not found."}, 404
     if user_id is None:
         return {"error": "Sign in to participate."}, 401

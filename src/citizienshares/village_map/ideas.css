@@ -88,7 +88,9 @@
   text-underline-offset: 0.18em;
 }
 .develop-project { margin-inline-end: 1rem; }
-.conversation-link { display: inline-block; margin-top: 0.6rem; }
+.idea-links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .4rem; }
+.idea-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.share-idea { font-weight: 650; }
 .project-picker { margin-top: 0.4rem; }
 .project-picker summary { width: fit-content; color: var(--pine); cursor: pointer; }
 .project-picker form { display: grid; gap: 0.45rem; margin-top: 0.6rem; }

@@ -71,6 +71,58 @@ def test_navigation_connects_the_public_pages_and_organizer(
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
+def test_directory_serves_its_featured_profile_and_documentary_photos(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    client = Client(create_app())
+    home = client.get("/").text
+    assert 'href="/projects/exelby-green-dragon"' in home
+    assert 'src="/directory-feature.webp"' in home
+    assert client.get("/projects/exelby-green-dragon").status_code == 200
+    for path in ("/directory-feature.webp", "/directory-cloughjordan-community-farm.webp"):
+        asset = client.get(path)
+        assert asset.status_code == 200 and asset.mimetype == "image/webp", path
+        assert asset.data[:4] == b"RIFF" and asset.data[8:12] == b"WEBP", path
+
+
+def test_proposal_planner_is_linked_and_serves_its_public_assets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path / "accounts"))
+    client = Client(create_app())
+    assert 'href="/ideas/plan"' in client.get("/").text
+
+    page = client.get("/ideas/plan")
+    assert page.status_code == 200 and page.mimetype == "text/html"
+    html_asset = client.get("/proposal-planner.html")
+    assert html_asset.status_code == 200 and html_asset.data == page.data
+    for path, mime_types in (
+        ("/proposal-planner.css", {"text/css"}),
+        ("/proposal-planner.js", {"text/javascript", "application/javascript"}),
+        ("/proposal-workshop.webp", {"image/webp"}),
+    ):
+        asset = client.get(path)
+        assert asset.status_code == 200 and asset.mimetype in mime_types, path
+        assert asset.data.strip(), path
+
+    for bookmark in ("/village-square", "/village-square.html"):
+        redirect = client.get(bookmark)
+        assert redirect.status_code == 308 and redirect.location == "/ideas/plan", bookmark
+    for retired in (
+        "/village-square.css",
+        "/village-square.js",
+        "/village-square-art.js",
+        "/village-square-preview.webp",
+    ):
+        assert client.get(retired).status_code == 404, retired
+
+    # Visiting the planner alone must not create a resident record or publish an idea.
+    assert not (tmp_path / "accounts").exists()
+    assert client.get("/api/v1/account/ideas").get_json()["ideas"] == []
+
+
 def test_every_catalog_project_has_a_public_profile(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -104,6 +156,8 @@ def test_every_catalog_project_has_a_public_profile(
         for field in ("purpose", "operations", "benefit", "risk", "metric", "participation"):
             assert isinstance(profile[field], str) and profile[field].strip()
         assert len(profile["milestones"]) == len(set(profile["milestones"])) == 3
+        if project["source"] == "concept":
+            assert project["next_step"] == profile["milestones"][0]
         records = [data]
         if "offer_version" in project:
             offer = client.get("/api/v1" + path + "/offer").get_json()

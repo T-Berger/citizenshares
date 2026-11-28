@@ -247,7 +247,7 @@ def test_account_migration_preserves_existing_resident_data(
     assert restarted.get(BOARD).get_json()["ideas"][0]["mine"] is True
     assert restarted.get(PRACTICE).get_json()["investments"][0]["units"] == 4
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 11
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 13
         if previous_version == 6:
             existing = db.execute(
                 "SELECT name, cooperative, manager FROM coop_projects WHERE id = ?", ("a" * 32,)

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan a village proposal · CitizenShares</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/proposal-planner.css">
+  <script defer src="/proposal-planner.js"></script>
+</head>
+<body class="proposal-page">
+  <a class="planner-skip" href="#planner-title">Skip to proposal planner</a>
+  <!-- site-header -->
+  <main class="planner" aria-labelledby="planner-title">
+    <header class="planner-intro">
+      <div class="planner-heading">
+        <a class="planner-back" href="/ideas"><span aria-hidden="true">←</span> Village ideas</a>
+        <h1 id="planner-title">Plan a village proposal</h1>
+        <p>Describe a local need and a practical first step. Shape a draft to discuss with your neighbors.</p>
+      </div>
+      <figure class="planner-photo">
+        <img src="/proposal-workshop.webp" alt="A workbench and a bicycle in an imagined village repair workshop." width="1080" height="608">
+      </figure>
+    </header>
+    <div class="planner-desk">
+      <section class="planner-inputs" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Project notes</h2>
+        <form id="planner-form">
+          <div class="planner-short-fields">
+            <div class="planner-field">
+              <label for="proposal-focus">Proposed use</label>
+              <select id="proposal-focus" name="focus">
+                <option value="">Choose a use</option>
+                <option value="workshop">Repair workshop</option>
+                <option value="grocery">Village grocery</option>
+                <option value="greenhouse">Shared greenhouse</option>
+                <option value="hall">Village hall</option>
+                <option value="solar">Solar canopy</option>
+                <option value="orchard">Community orchard</option>
+                <option value="other">Another use</option>
+              </select>
+            </div>
+            <div class="planner-field">
+              <label for="proposal-place">Place or site</label>
+              <input id="proposal-place" name="place" maxlength="80" placeholder="e.g. Mill Lane village hall">
+            </div>
+          </div>
+          <div class="planner-field">
+            <label for="proposal-need">What local need would it meet?</label>
+            <textarea id="proposal-need" name="need" rows="3" maxlength="550" placeholder="Who would use it, and what would it make easier?"></textarea>
+          </div>
+          <div class="planner-field">
+            <label for="proposal-step">What could neighbors do first?</label>
+            <textarea id="proposal-step" name="step" rows="2" maxlength="450" placeholder="A conversation, a site visit or a small trial"></textarea>
+          </div>
+        </form>
+        <a href="#preview-heading" class="planner-jump">Review proposal preview <span aria-hidden="true">↓</span></a>
+      </section>
+      <section class="planner-preview" aria-labelledby="preview-heading">
+        <div class="planner-preview-heading">
+          <h2 id="preview-heading" tabindex="-1">Proposal preview</h2>
+          <span class="planner-private">Unpublished</span>
+        </div>
+        <div id="draft-placeholder" class="planner-example">
+          <p class="planner-example-label">Example proposal</p>
+          <h3>A repair workshop at Mill Lane village hall</h3>
+          <p>Neighbors need a place to mend household items and borrow tools.</p>
+          <p>Ask the hall committee about a monthly repair morning.</p>
+          <button type="button" id="use-example" class="planner-link">Use this example <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="draft-content" hidden>
+          <div class="planner-field">
+            <label class="planner-document-label" for="draft-title">Title</label>
+            <input id="draft-title" maxlength="100">
+          </div>
+          <div class="planner-field">
+            <label class="planner-document-label" for="draft-body">Suggestion</label>
+            <textarea id="draft-body" rows="6" maxlength="1500"></textarea>
+          </div>
+          <button type="button" id="regenerate-draft" class="planner-link" hidden>Rewrite from current notes</button>
+          <div class="planner-actions">
+            <button type="button" id="open-ideas" class="planner-primary">Open in Village ideas <span aria-hidden="true">→</span></button>
+            <button type="button" id="copy-proposal" class="planner-link">Copy draft</button>
+          </div>
+        </div>
+        <div id="draft-conflict" class="planner-conflict" hidden>
+          <p>You have another draft in Village ideas. Which would you like to open?</p>
+          <button type="button" id="open-existing" class="planner-link">Open existing draft</button>
+          <button type="button" id="replace-draft" class="planner-link">Replace with this proposal</button>
+        </div>
+        <div id="manual-copy" class="planner-field" hidden>
+          <label for="copy-text">Select and copy your draft</label>
+          <textarea id="copy-text" rows="5" readonly></textarea>
+        </div>
+        <p id="planner-status" role="status"></p>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to draft a proposal, or <a href="/ideas">browse Village ideas</a>.</p></noscript>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

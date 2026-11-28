@@ -2,7 +2,9 @@
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
+from pathlib import Path
 from urllib.parse import quote
 
 from . import practice_agreements, practice_register
@@ -317,7 +319,7 @@ def public_investor_rows(
     ).fetchall()
 
 
-def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record]) -> Record:
+def _offer_progress(db: sqlite3.Connection, terms: Record) -> Record:
     eligible = """FROM practice_receipts r LEFT JOIN practice_withdrawals w USING (reference)
                   WHERE r.project_id=? AND r.offer_id=? AND r.version=? AND w.reference IS NULL
                     AND substr(r.confirmed_at, 1, 10) BETWEEN ? AND ?"""
@@ -330,7 +332,11 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
     )
     committed = db.execute(f"SELECT COALESCE(SUM(r.amount_minor), 0) {eligible}", edition)
     committed_minor = committed.fetchone()[0]
-    current = next((row for row in archived if row["version"] == terms["version"]), None)
+    current = db.execute(
+        "SELECT json_extract(summary, '$.proceeds_minor') FROM practice_closings "
+        "WHERE project_id=? AND version=?",
+        (terms["project_id"], terms["version"]),
+    ).fetchone()
     participants = public_investor_rows(db, [terms])
     return {
         "offer_id": terms["offer_id"],
@@ -338,7 +344,7 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
         "unit_price_minor": terms["unit_price_minor"],
         "target_minor": terms["target_minor"],
         "committed_minor": committed_minor,
-        "proceeds_minor": current["proceeds_minor"] if current else None,
+        "proceeds_minor": current[0] if current else None,
         "status": participants[0]["status"],
         "public_investors": [
             {"username": row["username"]} for row in participants if row["username"] is not None
@@ -346,18 +352,42 @@ def _offer_progress(db: sqlite3.Connection, terms: Record, archived: list[Record
     }
 
 
+# Each archived version has one immutable close, including zero proceeds on a failed close.
+CLOSING_TOTALS = """
+    SELECT project_id, COUNT(*) AS closing_count,
+           SUM(json_extract(summary, '$.proceeds_minor')) AS proceeds_minor
+    FROM main.practice_closings
+    GROUP BY project_id
+"""
+
+
+def directory_proceeds(path: Path, repository: OfferRepository) -> dict[str, dict[str, int]]:
+    if not path.exists():
+        return {}
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        # Version 5 introduced practice closings. Browsing leaves older ledgers untouched.
+        if db.execute("PRAGMA main.user_version").fetchone()[0] < 5:
+            return {}
+        db.execute("ATTACH DATABASE ? AS catalog", (repository.database.as_uri() + "?mode=ro",))
+        rows = db.execute(
+            f"""SELECT t.project_id, t.closing_count, t.proceeds_minor FROM ({CLOSING_TOTALS}) t
+                JOIN catalog.current_offers USING (project_id)"""
+        )
+        return {
+            project_id: {"closing_count": count, "proceeds_minor": proceeds}
+            for project_id, count, proceeds in rows
+        }
+
+
 def public_reporting(
     db: sqlite3.Connection, repository: OfferRepository, project_id: str
 ) -> tuple[Record, int]:
     if not repository.has_project(project_id):
         return {"error": "Project not found."}, 404
-    archived = [
-        json.loads(row[0])
-        for row in db.execute(
-            "SELECT summary FROM practice_closings WHERE project_id=? ORDER BY version",
-            (project_id,),
-        )
-    ]
+    close = db.execute(
+        f"SELECT proceeds_minor FROM ({CLOSING_TOTALS}) WHERE project_id=?", (project_id,)
+    ).fetchone()
     committed, withdrawn = db.execute(
         """SELECT COALESCE(SUM(r.amount_minor), 0),
                   COALESCE(SUM(CASE WHEN w.reference IS NOT NULL THEN r.amount_minor END), 0)
@@ -374,10 +404,10 @@ def public_reporting(
         "project_id": project_id,
         "currency": "EUR",
         "has_offer": terms is not None,
-        "current_offer": _offer_progress(db, terms, archived) if terms else None,
+        "current_offer": _offer_progress(db, terms) if terms else None,
         "committed_minor": committed,
         "withdrawn_minor": withdrawn,
-        "proceeds_minor": sum(x["proceeds_minor"] for x in archived),
+        "proceeds_minor": close[0] if close else 0,
         "issued_units": units,
         "notices": _notices(db, project_id),
         "complaints": CONTACT,

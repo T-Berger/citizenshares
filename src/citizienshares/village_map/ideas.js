@@ -1,4 +1,5 @@
 const ideasApi = "/api/v1/account/ideas";
+const squareDraftKey = "citizenshares.squareDraft.v1";
 const get = id => document.getElementById(id);
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const rendered = new Map();
@@ -6,6 +7,82 @@ const selectedIdea = new URLSearchParams(location.search).get("idea");
 let user = null;
 let nextBefore = null;
 let firstPageLoaded = false;
+let draftKey = null;
+
+function readDraft(key) {
+  if (!key) return null;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(key));
+    return draft && typeof draft.title === "string" && typeof draft.body === "string" ? draft : null;
+  } catch {
+    return null;
+  }
+}
+
+function openDraft() {
+  let square = readDraft(squareDraftKey);
+  let squareKey = squareDraftKey;
+  let storageNotice = "";
+  const accountKey = user ? "citizenshares.ideaDraft.v1." + user.username : null;
+  if (user) {
+    squareKey += "." + user.username;
+    const previous = readDraft(squareKey);
+    if (square) {
+      const differs = previous && (previous.title !== square.title || previous.body !== square.body);
+      if (differs && !window.confirm("Replace your earlier proposal draft with this one? Cancel keeps your earlier draft.")) {
+        square = previous;
+      }
+      try {
+        sessionStorage.setItem(squareKey, JSON.stringify(square));
+        sessionStorage.removeItem(squareDraftKey);
+      } catch {
+        storageNotice = "This tab could not save your draft. Copy the text before leaving.";
+      }
+    } else {
+      square = previous;
+    }
+  }
+  const key = square ? squareKey : accountKey;
+  if (key === draftKey) return;
+  const draft = square ?? readDraft(accountKey);
+  draftKey = key;
+  get("idea-title").value = draft?.title ?? "";
+  get("idea-body").value = draft?.body ?? "";
+  get("discard-draft").hidden = !draft;
+  get("draft-status").textContent = draft ? "Your unpublished draft is open in this tab." : "";
+  if (square && readDraft(accountKey)) {
+    get("draft-status").textContent += " Your other idea draft is also saved in this tab.";
+  }
+  if (storageNotice) get("draft-status").textContent = storageNotice;
+}
+
+function saveDraft() {
+  if (!draftKey) return;
+  const draft = { title: get("idea-title").value, body: get("idea-body").value };
+  get("discard-draft").hidden = false;
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  } catch {
+    get("draft-status").textContent = "This tab could not save your edits. Copy your draft before leaving.";
+  }
+}
+
+function clearDraft() {
+  const key = draftKey;
+  get("idea-form").reset();
+  get("idea-title").removeAttribute("aria-invalid");
+  get("idea-body").removeAttribute("aria-invalid");
+  get("discard-draft").hidden = true;
+  get("draft-status").textContent = "";
+  try {
+    if (key) sessionStorage.removeItem(key);
+  } catch {
+    get("draft-status").textContent = "This tab could not clear the saved copy of your draft.";
+    return;
+  }
+  draftKey = null;
+  updateSession(user);
+}
 
 async function request(url, method = "GET", body = {}) {
   const options = { method, cache: "no-store" };
@@ -32,19 +109,20 @@ function node(tag, className, text) {
 
 function updateSession(nextUser, expired = false) {
   user = nextUser;
+  if (!expired) openDraft();
   const retainDraft = expired && (get("idea-title").value || get("idea-body").value);
   get("guest").hidden = Boolean(user);
-  get("idea-form").hidden = !user && !retainDraft;
+  get("idea-form").hidden = !user && !retainDraft && draftKey !== squareDraftKey;
   get("publish").disabled = !user;
   get("disclosure").textContent = user
-    ? "Anyone can read your username (" + user.username + "), title and suggestion after you publish."
+    ? "Anyone can read and share your idea after you publish it under your username (" + user.username + ")."
     : "";
   for (const controls of get("ideas-list").querySelectorAll(".owner-actions")) {
     controls.hidden = !user || controls.dataset.owner !== user.username;
   }
   if (expired) {
     get("post-status").textContent = retainDraft
-      ? "Your session expired. Copy your draft before signing in again."
+      ? "Your session expired. Sign in again to publish your draft."
       : "Your session expired. Sign in again to manage your ideas.";
   }
 }
@@ -70,10 +148,10 @@ async function loadAccount() {
   }
 }
 
-function conversationLink(projectId, title) {
+function conversationLink(projectId, idea) {
   const link = node("a", "conversation-link", "View project conversation");
-  link.href = "/projects/" + encodeURIComponent(projectId) + "#conversation";
-  link.setAttribute("aria-label", "View project conversation for “" + title + "”");
+  link.href = "/projects/" + encodeURIComponent(projectId) + "#suggestion-" + idea.id;
+  link.setAttribute("aria-label", "View project conversation for “" + idea.title + "”");
   return link;
 }
 
@@ -115,8 +193,8 @@ function projectPicker(idea, article) {
     select.disabled = submit.disabled = true;
     try {
       await request("/api/v1/account/projects/" + encodeURIComponent(projectId) + "/suggestions/" + idea.id, "PUT");
-      const link = conversationLink(projectId, idea.title);
-      article.querySelector(".owner-actions").before(link);
+      const link = conversationLink(projectId, idea);
+      article.querySelector(".idea-links").append(link);
       details.remove();
       link.focus();
     } catch (error) {
@@ -194,7 +272,13 @@ function showIdea(idea, prepend = false) {
   date.dateTime = idea.created_at;
   byline.append(date);
   article.append(title, byline, node("p", "idea-body", idea.body));
-  if (idea.project_id) article.append(conversationLink(idea.project_id, idea.title));
+  const links = node("div", "idea-links", "");
+  const share = node("a", "share-idea", "Share idea");
+  share.href = "/ideas/" + encodeURIComponent(idea.id);
+  share.setAttribute("aria-label", "Share idea “" + idea.title + "”");
+  links.append(share);
+  if (idea.project_id) links.append(conversationLink(idea.project_id, idea));
+  article.append(links);
   if (idea.mine) article.append(ownerActions(idea, item, article));
   item.append(article);
   if (prepend) get("ideas-list").prepend(item);
@@ -275,12 +359,13 @@ get("idea-form").addEventListener("submit", async event => {
   if (!validate(title, 3, 100, "Enter a title between 3 and 100 characters.")) return;
   if (!validate(body, 10, 1500, "Enter a suggestion between 10 and 1,500 characters.")) return;
   publish.disabled = true;
+  get("discard-draft").disabled = true;
   title.readOnly = body.readOnly = true;
   get("post-status").textContent = "Publishing…";
   try {
     const { idea } = await request(ideasApi, "POST", { title: title.value.trim(), body: body.value.trim() });
     const heading = showIdea(idea, true);
-    get("idea-form").reset();
+    clearDraft();
     get("post-status").textContent = "Your idea is public.";
     get("feed-status").textContent = "";
     heading?.focus();
@@ -293,11 +378,20 @@ get("idea-form").addEventListener("submit", async event => {
     }
   } finally {
     publish.disabled = !user;
+    get("discard-draft").disabled = false;
     title.readOnly = body.readOnly = false;
   }
 });
 
+get("idea-form").addEventListener("input", saveDraft);
+get("discard-draft").addEventListener("click", () => {
+  clearDraft();
+  get("post-status").textContent = "Draft discarded.";
+  get("composer-title").focus();
+});
 get("retry-account").addEventListener("click", loadAccount);
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+updateSession(null);
 if (selectedIdea === null) {
   get("more-ideas").addEventListener("click", loadIdeas);
   loadIdeas();

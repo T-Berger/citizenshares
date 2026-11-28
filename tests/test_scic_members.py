@@ -220,10 +220,10 @@ def test_existing_workspace_installs_governance_without_replacing_later_account_
             "scic_statutes",
         ):
             db.execute(f"DROP TABLE {table}")
-        db.execute("PRAGMA user_version=12")
+        db.execute("PRAGMA user_version=13")
         db.commit()
     assert manager.get(project + "/register").get_json()["members"] == []
     assert manager.post(project + "/register", headers=HEADERS, json=ORG).status_code == 201
     assert manager.get(project).get_json()["project"]["next_milestone"] == "Receive the survey."
     with closing(sqlite3.connect(store)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 12
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 13

@@ -1,0 +1,9 @@
+The panorama and gable mark are resized copies of the CitizenShares artwork in brand/.
+
+DM Sans comes from the Google Fonts repository. The font license is in OFL.txt.
+https://github.com/google/fonts/tree/main/ofl/dmsans
+
+UnifontEX supplies glyphs missing from DM Sans. unifont-ex.ttf.xz contains
+the unmodified UnifontExMono.ttf, compressed with XZ. Its embedded SIL Open
+Font License and copyright notices are reproduced in UnifontEX-OFL.txt.
+https://github.com/stgiga/UnifontEX/tree/c926e9a579f5a908149eec1d7b728d1a306d36a9

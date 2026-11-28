@@ -53,7 +53,9 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 ## Short feature plan
 
-The delivery backlog breaks this plan into small tasks and acceptance scenarios, starting with the runnable solar offer. [Specs and tasks](docs/specs/README.md)
+**Café crowdsourcing pilot.** Would enough neighbors visit a village café on Saturdays to justify a trial opening? On a resident project, the organizer can open a demand check beneath a suggestion. Neighbors can register or withdraw interest until the deadline. Everyone can see the total and read the organizer’s decision, reason and next step when published. The organizer can also request time, equipment or materials for the trial. Neighbors pledge quantities, and the organizer records deliveries or hours completed. Each request shows how much has arrived, how much is still promised and how much needs a volunteer or supplier. After the trial, the organizer can publish expected and actual turnout, compare spending with the budget and tell neighbors what happens next. [Try the café pilot](docs/specs/07-community-support.md#try-the-saturday-opening-pilot)
+
+**Investment roadmap.** The solar pilot follows a resident from finding an offer through receiving a shareholder report. [Specs and tasks](docs/specs/README.md)
 
 | Stage | What neighbors can do |
 | --- | --- |
@@ -63,7 +65,7 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 | 4. Follow the business | See the agreed milestones, reviewer decisions, operating reports and any distributions declared. Prototype one smart contract for the project agreement and another for authorized changes to the share register. |
 | 5. Support a local cause | Follow meetings, volunteer or choose a separately labeled charity appeal. Its recipient, target, payment, receipt and progress are independent of the investment offer. |
 
-**Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
+**Proposed first investment pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
 **Available in the sandbox.** Residents can compare dated offers, confirm or withdraw a practice subscription, and see payments and holdings in My account. Organizers can reconcile fictional euros, review exceptions and close an offer. The registrar issues eligible shares on a local test chain. Public project pages show funding, reviewed milestones and operating reports. Residents can also attend meetings, volunteer, vote in advisory polls and try a separate €5 charity gift. [Payment desk](docs/practice-payments.md) · [Registrar and shareholder records](docs/practice-register.md) · [Community activities](docs/specs/07-community-support.md)
 
@@ -109,15 +111,19 @@ Choose **Sign in to save project** and create an account with a username and pas
 
 ## Share a village idea or try an investment
 
+Choose **Plan a village proposal** on the homepage. Describe the intended use, its location, the need it would meet and a practical first step. An editable draft takes shape as you answer. Copy it for a conversation with neighbors or open it in Village ideas to review and publish when ready. [Open the local proposal planner](http://127.0.0.1:8000/ideas/plan)
+
 Everyone can read **Village ideas**. Create your own resident login to post a title and description. To share your suggestion with a resident project, choose **Add to a project profile** on your post. The project's organizer can reply beneath it, and anyone can follow **View project conversation** from the board. Removing your post also removes the conversation from the project. [Create an account](http://127.0.0.1:8000/account?mode=register) · [Village ideas](http://127.0.0.1:8000/ideas)
+
+Choose **Share idea** on a published suggestion to open its public link and social cards. Start a post on Facebook, LinkedIn or X, or send the idea to a WhatsApp group. For Instagram, download the square PNG for a feed post or the portrait PNG for a Story. The page includes a caption you can copy and a link back to the full suggestion.
 
 Choose **Add a project** to propose something for your community, or **Develop into a project** on one of your own ideas. Pick a category, enter the town and optional region and country, place the site on the map and explain how it would work. You can return to your draft on the same browser. Review the listing and publish it under your username for neighbors to find. [Add a project](http://127.0.0.1:8000/projects/new) · [Walk through publication](docs/running-locally.md#publish-a-resident-project)
 
 To try investing, open a share offer, choose the number of shares and select **Save estimate**. You can change the quantity or remove that estimate. To keep a dated receipt, choose **Review practice investment**, sign in and confirm the quantity. The private receipt records the exact offer version, unit price, total and withdrawal deadline. To cancel within four days of confirmation, open the receipt under **My account → Practice receipts** and withdraw the subscription. The same receipt shows when you withdrew. The receipt tracks the simulated payment. After a successful close, a registrar can issue practice shares to eligible holders. Real-money subscriptions remain planned. [Explore share offers](http://127.0.0.1:8000/offers/compare)
 
-## Try the donation sandbox
-
 Open a project with an open share offer and select **Buy test shares**. Choose the quantity, sign in if needed, then continue to Mollie. CitizenShares shows the test payment status when you return. [Try Village heat loop](https://citizenshares-production.up.railway.app/projects/heat-loop)
+
+## Try the donation sandbox
 
 Choose **Donate** on the Mill roof solar card, map pin or project page to try a €5 gift to the fictional Feldheim energy assistance fund. Residents can turn on donations for their own projects under **My account → My published proposals → Activate donations**. In organizer mode, **Manage project donations** also lets you activate or deactivate any project concept or resident proposal. Each appeal has its own recipient, receipts and statement. [Practice donations and activation](docs/specs/08-charitable-donations.md)
 

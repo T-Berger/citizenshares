@@ -442,14 +442,18 @@ class OfferRepository:
     def projects(self) -> list[Record]:
         with closing(sqlite3.connect(self.database)) as db:
             rows = db.execute("""
-                SELECT p.record, o.version FROM projects p
+                SELECT p.record, o.version, json_extract(r.profile, '$.milestones[0]')
+                FROM projects p
                 LEFT JOIN current_offers o USING (project_id)
+                LEFT JOIN resident_projects r USING (project_id)
                 WHERE p.position IS NOT NULL
                 ORDER BY p.position, p.project_id
             """)
             catalog = []
-            for payload, version in rows:
+            for payload, version, first_milestone in rows:
                 project = json.loads(payload)
+                if first_milestone:
+                    project["next_step"] = first_milestone
                 if version is not None:
                     project["offer_version"] = version
                 catalog.append(project)

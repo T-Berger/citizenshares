@@ -20,7 +20,9 @@ from werkzeug.wrappers import Request, Response
 from . import (
     charity,
     community,
+    contributions,
     cooperatives,
+    demand_checks,
     mollie_shares,
     participation,
     practice_agreements,
@@ -33,6 +35,7 @@ from . import (
     practice_settlement,
     project_suggestions,
     scic_workflow,
+    trial_reports,
 )
 from .offer_repository import OfferRepository, ProjectConflictError
 
@@ -125,19 +128,18 @@ def account_database() -> Iterator[sqlite3.Connection]:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + scic_workflow.SCHEMA + "PRAGMA user_version = 8; COMMIT;"
             )
-        if version < 9:
-            db.executescript(
-                "BEGIN IMMEDIATE;\n" + mollie_shares.SCHEMA + "PRAGMA user_version = 9; COMMIT;"
-            )
-        if version < 10:
+        if version < 13:
+            # The two histories used versions 9 and 10 for different tables.
+            # Install both sets of additive schemas for databases from either history.
             db.executescript(
                 "BEGIN IMMEDIATE;\n"
+                + mollie_shares.SCHEMA
                 + practice_reporting.VISIBILITY_SCHEMA
-                + "PRAGMA user_version = 10; COMMIT;"
-            )
-        if version < 11:
-            db.executescript(
-                "BEGIN IMMEDIATE;\n" + charity.APPEAL_SCHEMA + "PRAGMA user_version = 11; COMMIT;"
+                + charity.APPEAL_SCHEMA
+                + demand_checks.SCHEMA
+                + contributions.SCHEMA
+                + trial_reports.SCHEMA
+                + "PRAGMA user_version = 13; COMMIT;"
             )
         with db:
             yield db
@@ -364,7 +366,12 @@ def handle_accounts(
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
     mollie_route = mollie_shares.ROUTE.fullmatch(action)
+    contribution_route = contributions.ROUTE.fullmatch(action)
     donation_setting = re.fullmatch(r"projects/([A-Za-z0-9_-]+)/donations", action)
+    trial_report = re.fullmatch(r"projects/([A-Za-z0-9_-]+)/trial-report", action)
+    resident_project_route = (
+        suggestion_route or contribution_route or donation_setting or trial_report
+    )
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings", "investor-visibility"}:
         allowed = ("GET", "HEAD")
@@ -379,9 +386,13 @@ def handle_accounts(
     elif mollie_route:
         allowed = ("GET", "HEAD") if mollie_route[1] else ("POST",)
     elif suggestion_route:
-        allowed = ("PUT",) if suggestion_route[2] else ("GET", "HEAD")
+        allowed = project_suggestions.methods(suggestion_route)
+    elif contribution_route:
+        allowed = ("PUT",) if contribution_route[2] else ("GET", "HEAD", "POST")
     elif donation_setting:
         allowed = ("PUT",)
+    elif trial_report:
+        allowed = ("GET", "HEAD", "PUT")
     elif community_route and repository.has_project(community_route[1]):
         allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
@@ -425,8 +436,10 @@ def handle_accounts(
             return _error("Send an application/json object.", 415)
         # Allow the full text lengths even with escaped Unicode in JSON.
         body_limit = {"ideas": 32_768, "projects": 65_536}.get(action, BODY_LIMIT)
-        if cooperative_route or (suggestion_route and suggestion_route[3]):
+        if cooperative_route or trial_report or (suggestion_route and suggestion_route[3]):
             body_limit = 32_768
+        if suggestion_route and suggestion_route[3] == "/demand/decision":
+            body_limit = 65_536
         if cooperative_route and cooperative_route["statutes"]:
             body_limit = 524_288
         body = request.stream.read(body_limit + 1)
@@ -448,7 +461,11 @@ def handle_accounts(
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
-            elif cooperative_route or action in {"practice-settlement", "holdings"}:
+            elif (
+                cooperative_route
+                or resident_project_route
+                or action in {"practice-settlement", "holdings"}
+            ):
                 db.execute("BEGIN")
             now = int(time.time())
             if mollie_route:
@@ -482,7 +499,7 @@ def handle_accounts(
                 if status >= 400 and not reading:
                     db.rollback()
                 return _json(payload, status)
-            if community_route or suggestion_route or donation_setting:
+            if community_route or resident_project_route:
                 user = _session(db, token_hash, now)
                 if (
                     not reading
@@ -490,8 +507,8 @@ def handle_accounts(
                     and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
                 ):
                     return _error("Your signed-in account changed. Reload the project.", 409)
-                if donation_setting:
-                    project_id = donation_setting[1]
+                if resident_project_route:
+                    project_id = resident_project_route[1]
                     author = repository.project_author(project_id)
                     project = repository.project_detail(project_id)
                     if (
@@ -500,21 +517,30 @@ def handle_accounts(
                         or project.get("source") == "public_reference"
                     ):
                         return _error("Resident project not found.", 404)
-                    if user is None:
-                        return _error("Sign in to manage your project's donations.", 401)
-                    if user["username"] != author:
-                        return _error("Only the project organizer can change donations.", 403)
-                    if set(data) != {"active"} or type(data["active"]) is not bool:
-                        return _error("Choose whether practice donations are active.", 400)
-                    charity.set_appeal_active(db, project, data["active"])
-                    return _json({"active": data["active"], "paused": charity.appeals_paused()})
-                if suggestion_route:
-                    author = repository.project_author(suggestion_route[1])
-                    if author is None:
+                    if donation_setting:
+                        if user is None:
+                            return _error("Sign in to manage your project's donations.", 401)
+                        if user["username"] != author:
+                            return _error("Only the project organizer can change donations.", 403)
+                        if set(data) != {"active"} or type(data["active"]) is not bool:
+                            return _error("Choose whether practice donations are active.", 400)
+                        charity.set_appeal_active(db, project, data["active"])
+                        return _json({"active": data["active"], "paused": charity.appeals_paused()})
+                    if suggestion_route:
+                        payload, status = project_suggestions.handle(
+                            db, suggestion_route, request.method, author, data, user, now
+                        )
+                    elif project.get("source") != "resident":
                         return _error("Resident project not found.", 404)
-                    payload, status = project_suggestions.handle(
-                        db, suggestion_route, author, data, user, now
-                    )
+                    elif trial_report:
+                        payload, status = trial_reports.handle(
+                            db, project_id, request.method, author, data, user, now
+                        )
+                    else:
+                        assert contribution_route is not None
+                        payload, status = contributions.handle(
+                            db, contribution_route, request.method, author, data, user
+                        )
                 else:
                     assert community_route is not None
                     payload, status = community.handle(

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -11,6 +12,8 @@
   <link rel="stylesheet" href="/project.css">
   <script src="/vendor/leaflet.js" defer></script>
   <script src="/practice-reporting.js" defer></script>
+  <script src="/trial-contributions.js" defer></script>
+  <script src="/trial-report.js" defer></script>
   <script src="/project.js" defer></script>
   <script src="/community.js" type="module"></script>
 </head>
@@ -35,6 +38,7 @@
           <a class="primary-action" id="share-offer" hidden>Read the share offer</a>
           <a id="view-portfolio" href="#project-portfolio" hidden>Project portfolio</a>
           <a id="view-investors" href="#investor-profiles" hidden>Investor profiles</a>
+          <a class="save-action trial-report-link" href="#trial-report" hidden>Read trial report</a>
           <a class="save-action" id="sign-in" hidden>Sign in to save project</a>
           <button class="save-action" id="save-project" type="button" hidden>Save project</button>
         </nav>
@@ -79,6 +83,7 @@
           <h3 class="suggestion-title"></h3>
           <p class="suggestion-author"></p>
           <p class="suggestion-body"></p>
+          <a class="suggestion-share">Share idea</a>
           <div class="organizer-reply" hidden>
             <h4 tabindex="-1">Organizer reply</h4>
             <p class="reply-author"></p>
@@ -89,8 +94,134 @@
             <button type="submit">Publish reply</button>
             <p class="reply-status" role="status"></p>
           </form>
+          <details class="demand-create" hidden>
+            <summary>Create a demand check</summary>
+            <form class="demand-form">
+              <label>Question<input name="question" maxlength="300" placeholder="Would you visit the café on Saturday mornings?" required></label>
+              <div class="demand-fields">
+                <label>Interest target<input name="target" type="number" min="1" max="1000000" placeholder="12" required></label>
+                <label>Response deadline<input name="deadline" type="datetime-local" required></label>
+                <label>Time zone<input name="time_zone" placeholder="Europe/Berlin" required></label>
+                <label>Expected decision date<input name="decision_date" type="date" required></label>
+              </div>
+              <button type="submit">Open demand check</button>
+            </form>
+          </details>
+          <div class="demand-check" hidden>
+            <h4 class="demand-question" tabindex="-1"></h4>
+            <p class="demand-count"></p>
+            <p class="demand-timing"></p>
+            <p class="demand-purpose">Interest is nonbinding. You can withdraw until the response deadline.</p>
+            <p class="demand-mine" hidden></p>
+            <a class="demand-login" hidden>Sign in to register interest</a>
+            <button class="demand-interest" type="button" hidden></button>
+            <p class="demand-pending" hidden>Awaiting the organizer’s decision.</p>
+            <div class="demand-result" hidden>
+              <h5 class="demand-outcome"></h5>
+              <p class="demand-reason"></p>
+              <p class="demand-next"></p>
+              <a class="demand-contributions" href="#trial-contributions" hidden>View trial contributions</a>
+              <a class="demand-report trial-report-link" href="#trial-report" hidden>Read trial report</a>
+            </div>
+            <form class="demand-form demand-decision" hidden>
+              <label>Decision<select name="outcome" required>
+                <option value="">Choose an outcome</option>
+                <option value="proceed">Proceed</option>
+                <option value="revise">Revise</option>
+                <option value="pause">Pause</option>
+              </select></label>
+              <label>Reason<textarea name="reason" rows="2" maxlength="1500" required></textarea></label>
+              <label>Next action<textarea name="next_action" rows="2" maxlength="1500" required></textarea></label>
+              <button type="submit">Publish decision</button>
+            </form>
+          </div>
+          <p class="demand-status" role="status"></p>
+          <button class="demand-retry" type="button" hidden>Refresh demand check</button>
         </article></li>
       </template>
+    </section>
+    <section id="trial-contributions" class="project-story" aria-labelledby="trial-title" hidden>
+      <h2 id="trial-title" tabindex="-1">Trial contributions</h2>
+      <p id="trial-empty" hidden>No contributions have been requested yet.</p>
+      <details id="trial-create" hidden>
+        <summary>Request a contribution</summary>
+        <form id="trial-create-form" class="trial-form">
+          <label>Contribution type<select name="kind" required>
+            <option value="">Choose a type</option>
+            <option value="time">Skilled time</option>
+            <option value="equipment">Equipment loan</option>
+            <option value="materials">Materials</option>
+          </select></label>
+          <label>Request title<input name="title" maxlength="120" placeholder="Chairs for Saturday" required></label>
+          <div class="trial-quantities">
+            <label>Quantity needed<input name="target" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="20" required></label>
+            <label>Unit<input name="unit" maxlength="40" placeholder="chairs" required></label>
+          </div>
+          <button type="submit">Publish request</button>
+        </form>
+      </details>
+      <div id="trial-requests"></div>
+      <a class="trial-report-link" href="#trial-report" hidden>Read trial report</a>
+      <p><a id="trial-login" hidden>Sign in to pledge</a></p>
+      <p id="trial-status" role="status"></p>
+      <button id="trial-retry" type="button" hidden>Refresh contributions</button>
+      <template id="trial-request">
+        <article class="trial-request">
+          <h3 tabindex="-1"></h3>
+          <p class="trial-type"></p>
+          <dl class="trial-totals"></dl>
+          <p class="trial-mine" hidden></p>
+          <form class="trial-pledge trial-form" hidden>
+            <label><span></span><input name="quantity" type="number" inputmode="decimal" step="0.01" required></label>
+            <div class="trial-actions">
+              <button type="submit">Save pledge</button>
+              <button type="button" class="trial-withdraw" hidden>Withdraw remaining pledge</button>
+            </div>
+          </form>
+          <details class="trial-manage" hidden>
+            <summary>Manage pledges</summary>
+            <div class="trial-pledges"></div>
+          </details>
+          <p class="trial-feedback" role="status"></p>
+        </article>
+      </template>
+    </section>
+    <section id="trial-report" class="project-story" aria-labelledby="trial-report-title" hidden>
+      <h2 id="trial-report-title" tabindex="-1">Trial report</h2>
+      <div id="trial-report-public" hidden>
+        <p id="trial-report-dates"></p>
+        <div class="trial-report-metrics">
+          <div><h3>Turnout</h3>
+            <dl><div><dt>Expected</dt><dd id="report-expected"></dd></div>
+              <div><dt>Actual</dt><dd id="report-actual"></dd></div>
+              <div><dt>Difference</dt><dd id="report-turnout-difference"></dd></div></dl>
+          </div>
+          <div><h3>Costs</h3>
+            <dl><div><dt>Budget</dt><dd id="report-budget"></dd></div>
+              <div><dt>Actual costs</dt><dd id="report-cost"></dd></div>
+              <div><dt>Difference</dt><dd id="report-cost-difference"></dd></div></dl>
+          </div>
+        </div>
+        <h3>Next steps</h3>
+        <p id="report-next-steps"></p>
+      </div>
+      <details id="trial-report-editor" hidden>
+        <summary>Write trial report</summary>
+        <form id="trial-report-form" class="trial-form">
+          <div class="trial-quantities">
+            <label>Expected turnout (people)<input name="expected_turnout" inputmode="numeric" pattern="[0-9]+" required></label>
+            <label>Actual turnout (people)<input name="actual_turnout" inputmode="numeric" pattern="[0-9]+" required></label>
+          </div>
+          <div class="trial-quantities">
+            <label>Budget (EUR)<input name="budget_minor" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="0.00" required></label>
+            <label>Actual costs (EUR)<input name="actual_cost_minor" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="0.00" required></label>
+          </div>
+          <label>Next steps<textarea name="next_steps" rows="3" maxlength="1500" required></textarea></label>
+          <button type="submit">Publish report</button>
+        </form>
+      </details>
+      <p id="trial-report-status" role="status"></p>
+      <button id="trial-report-retry" type="button" hidden>Refresh trial report</button>
     </section>
     <section id="community-support" class="project-story" aria-labelledby="community-title" hidden>
       <h2 id="community-title">Community support</h2>

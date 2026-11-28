@@ -2,6 +2,12 @@
 
 Use Codex for small, reviewable changes. For example, ask it to add the verified organizer’s legal name to a campaign preview and check that the name is visible before checkout. Use fictional campaign and donor data in prompts, fixtures and screenshots.
 
+## Project subagents
+
+- Delegate questions and reviews about checkout, payment mode, recipient identity or settlement to `payment_reviewer`.
+- Delegate reviews of public navigation, campaign previews, accessibility or resident-facing copy to `public_journey_reviewer`.
+- When a task covers both areas, give each reviewer a distinct question. Use their findings to complete the task in the main chat.
+
 ## Development
 
 - Use Python 3.13 and uv. Run `uv sync --locked` from the repository root. When changing dependencies, update `pyproject.toml` and `uv.lock` together.

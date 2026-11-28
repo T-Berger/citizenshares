@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from werkzeug.exceptions import MethodNotAllowed, NotFound
 from werkzeug.serving import make_server
-from werkzeug.utils import send_file
+from werkzeug.utils import redirect, send_file
 from werkzeug.wrappers import Request, Response
 
 from citizienshares import charity, practice_agreements, practice_reporting
@@ -25,6 +25,7 @@ from citizienshares.accounts import (
 from citizienshares.charity_web import handle_charity
 from citizienshares.donations import handle_test_checkout
 from citizienshares.guide import handle_guide
+from citizienshares.idea_share import handle_idea_share
 from citizienshares.mollie_share_page import project_page, share_checkout_page
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository, Record
@@ -105,6 +106,7 @@ def create_app(
     public_files["/cooperatives"] = public_files["/cooperatives.html"]
     public_files["/waitlist"] = public_files["/waitlist.html"]
     public_files["/ideas"] = public_files["/ideas.html"]
+    public_files["/ideas/plan"] = public_files["/proposal-planner.html"]
     public_files["/projects/new"] = public_files["/new-project.html"]
     public_files["/projects/mill-roof/contracts"] = public_files["/solar-chain/index.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
@@ -170,9 +172,21 @@ def create_app(
                 response = json_response(profile) if resident[1] else resident_profile_page(profile)
             response.cache_control.no_store = True
             return response
+
+        idea_share = handle_idea_share(request)
+        if idea_share is not None:
+            return idea_share
+        if path in {"/village-square", "/village-square.html"}:
+            return redirect("/ideas/plan", code=308)
         demo = handle_offer_demo(request, repository)
         if demo is not None:
             return demo
+        if path == "/api/v1/practice/project-proceeds":
+            try:
+                totals = practice_reporting.directory_proceeds(account_database_path(), repository)
+            except (OSError, sqlite3.Error):
+                return json_response({"error": "Practice closing totals are unavailable."}, 503)
+            return json_response({"currency": "EUR", "projects": totals})
         if match := re.fullmatch(r"/api/v1/projects/([\w-]+)/reporting", path):
             with account_database() as db:
                 db.execute("BEGIN")
@@ -210,6 +224,11 @@ def create_app(
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":
             projects = repository.projects()
+            for entry in projects:
+                if entry.get("source") == "concept" and (
+                    milestones := profiles.get(entry["id"], {}).get("milestones")
+                ):
+                    entry["next_step"] = milestones[0]
             _add_appeal_links(projects)
             return json_response(projects)
         if path == "/api/v1/offers":
