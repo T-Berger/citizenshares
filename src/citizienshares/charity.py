@@ -64,6 +64,10 @@ CREATE INDEX IF NOT EXISTS charity_adjustments_by_gift ON charity_adjustments(re
 UTC_NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')"
 
 
+class UnverifiedPayment(ValueError):
+    """The local provider record is missing or disagrees with the stored gift."""
+
+
 def appeal_link(project_id: str) -> dict[str, str] | None:
     if project_id in APPEALS and os.environ.get("CITIZENSHARES_DISABLE_SAMPLE_APPEALS") != "1":
         return {
@@ -84,16 +88,24 @@ def readiness(db: sqlite3.Connection, project_id: str) -> Record:
     row = db.execute(
         "SELECT * FROM charity_profiles WHERE profile = ?", (appeal["profile"],)
     ).fetchone()
-    result = dict(row)
-    result["practice_checkout_enabled"] = appeal_link(project_id) is not None and all(
-        result[field]
-        for field in (
-            "national_review",
-            "registration",
-            "provider_acceptance",
-            "payments_enabled",
-            "settlements_enabled",
-        )
+    result: Record = (
+        dict(row)
+        if row is not None
+        else {
+            "profile": appeal["profile"],
+            "national_review": "",
+            "registration": "",
+            "provider_acceptance": "",
+            "payments_enabled": False,
+            "settlements_enabled": False,
+        }
+    )
+    evidence = ("national_review", "registration", "provider_acceptance")
+    result["practice_checkout_enabled"] = (
+        appeal_link(project_id) is not None
+        and all(isinstance(result[field], str) and result[field].strip() for field in evidence)
+        and result["payments_enabled"] == 1
+        and result["settlements_enabled"] == 1
     )
     return {
         **result,
@@ -115,14 +127,19 @@ def set_readiness(db: sqlite3.Connection, project_id: str, changes: Record) -> R
             key not in ("national_review", "registration", "provider_acceptance")
             or not isinstance(value, str)
             or len(value) > 200
+            or (value and not value.isprintable())
             or value != value.strip()
         ):
             raise ValueError("Provide a sample review reference or a boolean capability.")
     current.update(changes)
     db.execute(
-        """UPDATE charity_profiles SET national_review=:national_review, registration=:registration,
-           provider_acceptance=:provider_acceptance, payments_enabled=:payments_enabled,
-           settlements_enabled=:settlements_enabled WHERE profile=:profile""",
+        """INSERT INTO charity_profiles VALUES (
+               :profile,:national_review,:registration,:provider_acceptance,
+               :payments_enabled,:settlements_enabled)
+           ON CONFLICT(profile) DO UPDATE SET national_review=excluded.national_review,
+               registration=excluded.registration, provider_acceptance=excluded.provider_acceptance,
+               payments_enabled=excluded.payments_enabled,
+               settlements_enabled=excluded.settlements_enabled""",
         current,
     )
     return readiness(db, project_id)
@@ -148,13 +165,31 @@ def _gift(db: sqlite3.Connection, project_id: str, key: str) -> sqlite3.Row:
     return row
 
 
+def _verified_payment(db: sqlite3.Connection, gift: sqlite3.Row) -> sqlite3.Row:
+    row: sqlite3.Row | None = db.execute(
+        "SELECT * FROM charity_provider_payments WHERE payment_id=? AND profile=?",
+        (gift["payment_id"], _appeal(gift["project_id"])["profile"]),
+    ).fetchone()
+    if (
+        row is None
+        or gift["currency"] != "EUR"
+        or (row["mode"], row["profile"], row["amount_minor"], row["currency"])
+        != ("test", gift["profile"], gift["amount_minor"], "EUR")
+    ):
+        raise UnverifiedPayment(
+            "The provider record could not be verified against the charity’s test profile and gift."
+        )
+    return row
+
+
 def gift_receipt(db: sqlite3.Connection, project_id: str, key: str) -> Record:
     gift = _gift(db, project_id, key)
-    payment_status, confirmed_at, fee_minor = db.execute(
-        """SELECT p.status, r.confirmed_at, r.fee_minor FROM charity_provider_payments p
-           LEFT JOIN charity_receipts r ON r.reference=? WHERE p.payment_id=?""",
-        (gift["reference"], gift["payment_id"]),
+    payment_status = _verified_payment(db, gift)["status"]
+    receipt = db.execute(
+        "SELECT confirmed_at, fee_minor FROM charity_receipts WHERE reference=?",
+        (gift["reference"],),
     ).fetchone()
+    confirmed_at, fee_minor = receipt if receipt is not None else (None, 0)
     adjustments = [
         dict(row)
         for row in db.execute(
@@ -208,19 +243,7 @@ def confirm_payment(db: sqlite3.Connection, reference: str) -> Record:
     gift = db.execute("SELECT * FROM charity_gifts WHERE reference=?", (reference,)).fetchone()
     if gift is None:
         raise ValueError("Practice gift not found.")
-    provider = db.execute(
-        "SELECT * FROM charity_provider_payments WHERE payment_id=? AND profile=?",
-        (gift["payment_id"], _appeal(gift["project_id"])["profile"]),
-    ).fetchone()
-    if provider is None or (
-        provider["mode"],
-        provider["profile"],
-        provider["amount_minor"],
-        provider["currency"],
-    ) != ("test", gift["profile"], gift["amount_minor"], gift["currency"]):
-        raise ValueError(
-            "The provider record does not match the test profile, currency and gift amount."
-        )
+    provider = _verified_payment(db, gift)
     if provider["status"] == "paid":
         db.execute(
             f"INSERT OR IGNORE INTO charity_receipts VALUES (?, {UTC_NOW}, ?)",
@@ -233,9 +256,7 @@ def simulate_checkout(db: sqlite3.Connection, project_id: str, key: str, status:
     if status not in ("paid", "abandoned"):
         raise ValueError("Choose paid or abandoned for the simulated checkout.")
     gift = _gift(db, project_id, key)
-    current = db.execute(
-        "SELECT status FROM charity_provider_payments WHERE payment_id=?", (gift["payment_id"],)
-    ).fetchone()[0]
+    current = _verified_payment(db, gift)["status"]
     if current != status:
         if current != "open":
             raise ValueError("This practice checkout has already finished.")

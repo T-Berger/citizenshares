@@ -167,6 +167,8 @@ function showProject(project) {
   plan.hidden = !milestones.length && !profile.metric;
   plan.setAttribute("aria-labelledby", milestones.length ? "milestones-title" : "measure-title");
   if (!reference && project.offer_version) {
+    get("agreement-link").href = projectPath + "/agreement";
+    get("agreement-link").hidden = false;
     get("share-offer").href = projectPath + "/offer";
     get("share-offer").hidden = false;
   }

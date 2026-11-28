@@ -7,6 +7,7 @@ import sys
 
 import httpx
 
+from . import agreement_cli, charity_cli, community_cli, practice_cli, practice_register_cli
 from .map_server import serve_map
 
 LINKS_ENDPOINT = "https://api.mollie.com/v2/payment-links"
@@ -51,7 +52,27 @@ def main() -> int:
     serve.add_argument(
         "--organizer", action="store_true", help="Enable offer publishing on this trusted computer"
     )
+    agreement_cli.add_arguments(commands)
+    commands.add_parser("rehearse", help="Run the complete fictional pilot in temporary storage")
+    charity_cli.add_arguments(commands)
+    community_cli.add_parser(commands)
+    practice_register_cli.register_commands(commands)
+    practice_cli.add_arguments(commands)
     args = parser.parse_args()
+    if args.command == "rehearse":
+        from .pilot_rehearsal import run
+
+        return run()
+    if args.command == "agreement":
+        return agreement_cli.run(args)
+    if args.command == "charity":
+        return charity_cli.run(args)
+    if args.command == "community":
+        return community_cli.run(args)
+    if args.command == "practice-register":
+        return practice_register_cli.run(args)
+    if args.command == "practice":
+        return practice_cli.run(args)
     if args.command in {"serve", "map"}:
         if not 0 <= args.port <= 65535:
             serve.error("--port must be between 0 and 65535")

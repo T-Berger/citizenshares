@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/map.css">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/account.css">
+  <script src="/practice-reporting.js" defer></script>
   <script src="/account.js" type="module"></script>
 </head>
 <body>
@@ -41,6 +42,10 @@
           <p>Each receipt records a practice investment in fictional euros. You can withdraw before the deadline shown on your receipt.</p>
           <p id="receipt-status" role="status"></p>
           <ul id="receipt-list" aria-label="Practice investment receipts"></ul>
+        </section>
+        <section class="account-panel" aria-labelledby="holdings-title">
+          <h2 id="holdings-title">My practice shares</h2>
+          <div id="practice-holdings" aria-live="polite"></div>
         </section>
         <section class="account-panel" aria-labelledby="saved-title">
           <h2 id="saved-title">Saved projects</h2>

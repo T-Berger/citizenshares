@@ -112,3 +112,18 @@
   #project-map { height: clamp(14rem, 35svh, 21rem); min-height: 0; }
   .project-navigation { margin-bottom: 0.7rem; }
 }
+
+#community-support { margin-top: 1.5rem; }
+#community-activities { display: grid; gap: 1.1rem; }
+#community-activities article { border-top: 1px solid var(--border); padding-top: 1rem; overflow-wrap: anywhere; }
+#community-activities h3, #community-activities h4 { margin-block: 0.55rem; color: var(--pine); }
+#community-activities p, #community-activities ul { margin-block: 0.45rem; }
+#community-activities ul { padding-left: 1.5rem; }
+#community-activities form, #community-activities fieldset { display: grid; justify-items: start; gap: 0.5rem; }
+#community-activities form { margin-top: 0.75rem; }
+#community-activities fieldset { border: 0; padding: 0; }
+#community-activities input[type="text"] { max-width: 100%; min-height: 2.6rem; padding: 0.5rem; border: 1px solid var(--muted); border-radius: 0.35rem; font: inherit; }
+#community-activities button { padding: 0.45rem 0.95rem; min-height: 2.75rem; border: 0; border-radius: 2rem; background: var(--pine); color: white; font: inherit; }
+#community-status:not(:empty) { margin-block: 0.75rem; }
+
+#decisions details p { overflow-wrap: anywhere; }

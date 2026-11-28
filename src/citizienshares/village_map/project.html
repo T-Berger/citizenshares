@@ -10,7 +10,9 @@
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/project.css">
   <script src="/vendor/leaflet.js" defer></script>
+  <script src="/practice-reporting.js" defer></script>
   <script src="/project.js" defer></script>
+  <script src="/community.js" type="module"></script>
 </head>
 <body>
   <a href="#project-title" class="skip-link">Skip to project</a>
@@ -50,12 +52,22 @@
         <section aria-labelledby="risk-title"><h2 id="risk-title">Main risk</h2><p id="risk"></p></section>
         <section aria-labelledby="participation-title"><h2 id="participation-title">How neighbors could help</h2><p id="participation"></p></section>
       </div>
+      <section id="practice-funding" class="project-plan" aria-labelledby="funding-title" hidden>
+        <h2 id="funding-title">Practice funding and shareholder reports</h2>
+        <div id="funding-summary"></div><div id="issuer-notices"></div>
+      </section>
       <section id="project-plan" class="project-plan" aria-labelledby="milestones-title">
         <h2 id="milestones-title">Proposed milestones</h2>
         <ol id="milestones"></ol>
+        <p><a id="agreement-link" hidden>Read the agreement decisions</a></p>
         <div class="progress-measure"><h3 id="measure-title">How to measure progress</h3><p id="metric"></p></div>
       </section>
     </div>
+    <section id="community-support" class="project-story" aria-labelledby="community-title" hidden>
+      <h2 id="community-title">Community support</h2>
+      <p id="community-status" role="status"></p>
+      <div id="community-activities"></div>
+    </section>
   </main>
   <!-- site-footer -->
 </body>

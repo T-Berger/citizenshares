@@ -15,7 +15,9 @@ from werkzeug.serving import make_server
 from werkzeug.utils import send_file
 from werkzeug.wrappers import Request, Response
 
-from citizienshares.accounts import account_database_path, handle_accounts
+from citizienshares import charity, practice_agreements, practice_reporting
+from citizienshares.accounts import account_database, account_database_path, handle_accounts
+from citizienshares.charity_web import handle_charity
 from citizienshares.guide import handle_guide
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
@@ -31,33 +33,48 @@ OFFER_API = re.compile(r"/api/v1/projects/([^/]+)/offer(?:/versions/([1-9][0-9]*
 OFFER_PAGE = re.compile(r"/projects/([^/]+)/offer")
 
 
-def create_app(*, local_preview: bool = False, local_organizer: bool = False) -> WSGIApplication:
+def offer_repository() -> OfferRepository:
     configured_path = os.environ.get("CITIZENSHARES_DB_PATH")
-    database = Path(configured_path).expanduser() if configured_path else None
-    password = os.environ.get("CITIZENSHARES_ORGANIZER_PASSWORD")
-    organizer_enabled = bool(password or local_organizer)
-    if organizer_enabled and database is None and not local_preview:
-        raise ValueError(
-            "Configure persistent storage for organizer offers with CITIZENSHARES_DB_PATH."
-        )
-    repository = OfferRepository(
-        database or account_database_path().with_name("offers.sqlite3"),
+    return OfferRepository(
+        Path(configured_path).expanduser()
+        if configured_path
+        else account_database_path().with_name("offers.sqlite3"),
         MAP_ASSETS / "projects.json",
         PACKAGE / "offers",
     )
+
+
+def create_app(
+    *,
+    local_preview: bool = False,
+    local_organizer: bool = False,
+    repository: OfferRepository | None = None,
+) -> WSGIApplication:
+    password = os.environ.get("CITIZENSHARES_ORGANIZER_PASSWORD")
+    organizer_enabled = bool(password or local_organizer)
+    if organizer_enabled and not os.environ.get("CITIZENSHARES_DB_PATH") and not local_preview:
+        raise ValueError(
+            "Configure persistent storage for organizer offers with CITIZENSHARES_DB_PATH."
+        )
+    if repository is None:
+        repository = offer_repository()
     # Exclude private SQLite files even when storage is configured under the static root.
     database_files = {
         Path(str(file) + suffix)
         for file in (repository.database, account_database_path())
         for suffix in ("", "-journal", "-shm", "-wal")
     }
-    public_files = {
-        "/" + asset.relative_to(MAP_ASSETS).as_posix(): asset.resolve()
-        for asset in MAP_ASSETS.rglob("*")
-        if asset.is_file()
-        and asset.resolve().is_relative_to(MAP_ASSETS)
-        and asset.resolve() not in database_files
-    }
+    # Only package assets are public. A co-located backup or registrar export stays private.
+    public_files: dict[str, Path] = {}
+    for name in (PACKAGE / "web-assets.txt").read_text(encoding="utf-8").splitlines():
+        asset = MAP_ASSETS / name
+        resolved = asset.resolve()
+        if (
+            asset.is_file()
+            and resolved == MAP_ASSETS.resolve() / name
+            and resolved not in database_files
+        ):
+            public_files["/" + name] = resolved
     if "/index.html" not in public_files:
         raise FileNotFoundError("The village map is missing from this installation.")
     public_files["/"] = public_files["/index.html"]
@@ -85,6 +102,9 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["X-Content-Type-Options"] = "nosniff"
             return response
+        gift = handle_charity(request)
+        if gift is not None:
+            return gift
         guide = handle_guide(request, repository, local_preview=local_preview)
         if guide is not None:
             guide.headers["Cache-Control"] = "no-store"
@@ -98,6 +118,18 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
         demo = handle_offer_demo(request, repository)
         if demo is not None:
             return demo
+        if match := re.fullmatch(r"/api/v1/projects/([\w-]+)/reporting", path):
+            with account_database() as db:
+                db.execute("BEGIN")
+                report, status = practice_reporting.public_reporting(db, repository, match[1])
+                return json_response(report, status)
+        if match := re.fullmatch(r"(/api/v1)?/projects/([\w-]+)/agreement", path):
+            if not repository.has_project(match[2]):
+                raise NotFound()
+            if not match[1]:
+                return page_response(public_files["/agreement.html"])
+            with account_database() as db:
+                return json_response({"decisions": practice_agreements.timeline(db, match[2])})
         if path != "/projects/new" and (
             detail := re.fullmatch(r"(/api/v1)?/projects/([\w-]+)", path)
         ):
@@ -115,7 +147,13 @@ def create_app(*, local_preview: bool = False, local_organizer: bool = False) ->
         if path == "/healthz":
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":
-            return json_response(repository.projects())
+            projects = repository.projects()
+            for entry in projects:
+                if entry.get("source") != "public_reference" and (
+                    appeal := charity.appeal_link(entry["id"])
+                ):
+                    entry["appeal"] = appeal
+            return json_response(projects)
         if path == "/api/v1/offers":
             return json_response(repository.current_offers())
         if match := OFFER_API.fullmatch(path):

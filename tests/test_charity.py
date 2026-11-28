@@ -186,6 +186,14 @@ def test_public_appeal_and_private_rehearsal(
     public = client.get(API).get_json()
     assert public["statement"]["gift_count"] == 1
     assert paid["reference"] not in str(public) and paid["payment_id"] not in str(public)
+    assert KEY not in str(paid)
+    for identifier in (paid["reference"], paid["payment_id"]):
+        other = Client(create_app())
+        response = other.post(API + "/receipt", json={"key": identifier}, headers=HEADERS)
+        assert response.status_code == 400 and "gift" not in response.get_json()
+    # Published gift pages and opaque-key private responses are never cached.
+    assert client.get(API).cache_control.no_store
+    assert client.post(API + "/receipt", json=body, headers=HEADERS).cache_control.no_store
 
 
 def test_unpublished_appeal_preserves_gift_records(
@@ -195,12 +203,16 @@ def test_unpublished_appeal_preserves_gift_records(
     monkeypatch.delenv("CITIZENSHARES_DB_PATH", raising=False)
     monkeypatch.delenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", raising=False)
     client = Client(create_app())
+    links = {p["id"]: p["appeal"] for p in client.get("/projects.json").get_json() if "appeal" in p}
+    assert links == {PROJECT: charity.appeal_link(PROJECT)}
+    assert client.get(links[PROJECT]["href"]).status_code == 200
     client.post(API + "/checkout", json={"key": KEY}, headers=HEADERS)
     assert (
         client.post(API + "/pay", json={"key": KEY}, headers=HEADERS).get_json()["gift"]["status"]
         == "paid"
     )
     monkeypatch.setenv("CITIZENSHARES_DISABLE_SAMPLE_APPEALS", "1")
+    assert all("appeal" not in p for p in client.get("/projects.json").get_json())
     assert charity.appeal_link(PROJECT) is None
     assert client.get("/projects/mill-roof/appeal").status_code == 404
     assert (
@@ -212,3 +224,34 @@ def test_unpublished_appeal_preserves_gift_records(
         ]
         == "paid"
     )
+
+
+def test_missing_profile_disables_checkouts_until_all_evidence_is_present(
+    db: sqlite3.Connection,
+) -> None:
+    db.execute("DELETE FROM charity_profiles")
+    readiness = charity.readiness(db, PROJECT)
+    assert not readiness["practice_checkout_enabled"] and not readiness["live_checkout_enabled"]
+    with pytest.raises(ValueError, match="unavailable"):
+        charity.checkout(db, PROJECT, KEY)
+    assert not charity.set_readiness(db, PROJECT, {"payments_enabled": True})[
+        "practice_checkout_enabled"
+    ]
+    for field in ("national_review", "registration", "provider_acceptance"):
+        charity.set_readiness(db, PROJECT, {field: "Fictional review reference"})
+    assert charity.set_readiness(db, PROJECT, {"settlements_enabled": True})[
+        "practice_checkout_enabled"
+    ]
+
+
+def test_unverified_provider_never_exposes_or_confirms_a_receipt(db: sqlite3.Connection) -> None:
+    gift = charity.checkout(db, PROJECT, KEY)
+    db.execute("UPDATE charity_provider_payments SET currency='USD'")
+    with pytest.raises(charity.UnverifiedPayment):
+        charity.gift_receipt(db, PROJECT, KEY)
+    with pytest.raises(charity.UnverifiedPayment):
+        charity.simulate_checkout(db, PROJECT, KEY, "paid")
+    with pytest.raises(charity.UnverifiedPayment):
+        charity.confirm_payment(db, gift["reference"])
+    assert db.execute("SELECT status FROM charity_provider_payments").fetchone()[0] == "open"
+    assert charity.statement(db, PROJECT)["gift_count"] == 0

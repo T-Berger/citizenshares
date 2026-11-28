@@ -47,6 +47,7 @@ function setFormMode(create) {
   let purpose = "share ideas, save projects and try a practice investment.";
   if (returnProject) purpose = "save " + returnProject.name + ".";
   else if (returnPage === "/ideas") purpose = "share your idea with the village.";
+  else if (returnPage?.endsWith("#community-support")) purpose = "participate in this project's community activities.";
   else if (returnPage?.split("?")[0] === "/projects/new") purpose = "add your project to the village directory.";
   else if (returnPage?.includes("/offer/provider?")) purpose = "return to your selected quantity and confirm a practice investment.";
   else if (returnPage) purpose = "return to the offer and choose a practice investment.";
@@ -119,6 +120,56 @@ function receiptTime(value) {
   return time;
 }
 
+function receiptFacts(fields) {
+  const details = document.createElement("dl");
+  for (const [label, value] of fields) {
+    const pair = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const definition = document.createElement("dd");
+    definition.append(value);
+    pair.append(term, definition);
+    details.append(pair);
+  }
+  return details;
+}
+
+const paymentLabels = {
+  missing: "No payment matched", short: "Underpaid · in review", reversed: "Reversed · in review",
+  overpaid: "Overpaid · in review", matched: "Matched to subscription",
+};
+const closingLabels = { open: "Open", successful: "Closed successfully", failed: "Closed unsuccessfully" };
+const handoffLabels = { pending: "Awaiting closing", excluded: "Excluded from allotment", exported: "Sent to registrar" };
+
+async function loadSettlement(rows) {
+  const slots = rows.map(row => row.querySelector("[data-settlement]"));
+  const unavailable = "Payment and closing details are unavailable. Reload to check again.";
+  try {
+    const { subscriptions } = await accountRequest("/practice-settlement");
+    const records = new Map(subscriptions.map(record => [record.reference, record]));
+    for (const slot of slots) {
+      if (!slot.isConnected) continue;
+      const record = records.get(slot.dataset.settlement);
+      if (!record) {
+        slot.textContent = unavailable;
+        continue;
+      }
+      let returned = "None recorded";
+      if (record.return_status === "due") returned = formatEuros(record.return_minor) + " due";
+      if (record.return_status === "confirmed") returned = formatEuros(record.return_minor) + " confirmed by the provider";
+      slot.replaceChildren(receiptFacts([
+        ["Payment", paymentLabels[record.payment_status]], ["Cleared funds", formatEuros(record.cleared_minor)],
+        ["Offer closing", closingLabels[record.closing_status]],
+        ["Allotment instruction", handoffLabels[record.handoff_status] || "Unavailable"],
+        ["Return of funds", returned],
+        ["Registered allotment", record.allotted_units === null ? "No issuance recorded" : formatShares(record.allotted_units)],
+      ]));
+    }
+  } catch {
+    for (const slot of slots) if (slot.isConnected) slot.textContent = unavailable;
+  }
+}
+
 function endWithdrawalPeriod(button) {
   const row = button.closest("li");
   const focused = document.activeElement === button;
@@ -142,6 +193,11 @@ function checkWithdrawalDeadlines() {
 
 async function withdrawReceipt(row, button, receipt) {
   button.disabled = true;
+  // Detach the previous view so an older settlement response cannot overwrite the withdrawal.
+  const previous = row.querySelector("[data-settlement]");
+  const pending = previous.cloneNode(false);
+  previous.replaceWith(pending);
+  pending.textContent = "Checking your withdrawal…";
   const status = get("receipt-status");
   status.textContent = "Submitting your withdrawal…";
   try {
@@ -149,6 +205,7 @@ async function withdrawReceipt(row, button, receipt) {
     if (!row.isConnected) return;
     const updated = receiptRow(result.receipt);
     row.replaceWith(updated);
+    loadSettlement([updated]);
     updated.focus();
     status.textContent = "Withdrawal confirmed for " + receipt.project_name + " (" + receipt.reference + ").";
   } catch (error) {
@@ -160,10 +217,12 @@ async function withdrawReceipt(row, button, receipt) {
       return;
     }
     if (error.status === 409) {
+      loadSettlement([row]);
       endWithdrawalPeriod(button);
       status.textContent = "The simulated withdrawal deadline has passed for " + receipt.reference + ".";
       row.focus();
     } else {
+      pending.textContent = "Reload your receipt for the latest payment and closing details.";
       status.textContent = "Withdrawal could not be verified. Reload your receipts to check the outcome or try again.";
     }
   } finally {
@@ -179,8 +238,7 @@ function receiptRow(receipt) {
   const title = document.createElement("h3");
   title.textContent = receipt.project_name;
   const amount = document.createElement("strong");
-  amount.textContent = formatEuros(receipt.amount_minor);
-  const details = document.createElement("dl");
+  amount.textContent = "Original commitment " + formatEuros(receipt.amount_minor);
   const terms = document.createElement("a");
   terms.href = "/projects/" + encodeURIComponent(receipt.project_id) + "/offer?version=" + encodeURIComponent(receipt.version);
   terms.textContent = receipt.offer_id + " · Version " + receipt.version;
@@ -192,16 +250,16 @@ function receiptRow(receipt) {
     ["Simulated withdrawal deadline", receiptTime(receipt.withdrawal_deadline)],
   ];
   if (receipt.withdrawn_at) fields.push(["Withdrawal confirmed", receiptTime(receipt.withdrawn_at)]);
-  for (const [label, value] of fields) {
-    const pair = document.createElement("div");
-    const term = document.createElement("dt");
-    term.textContent = label;
-    const definition = document.createElement("dd");
-    definition.append(value);
-    pair.append(term, definition);
-    details.append(pair);
-  }
-  row.append(title, amount, details);
+  row.append(title, amount, receiptFacts(fields));
+  const settlement = document.createElement("section");
+  settlement.className = "receipt-settlement";
+  const heading = document.createElement("h4");
+  heading.textContent = "Practice payment and closing";
+  const slot = document.createElement("div");
+  slot.dataset.settlement = receipt.reference;
+  slot.textContent = "Loading payment and closing details…";
+  settlement.append(heading, slot);
+  row.append(settlement);
   if (!receipt.withdrawn_at) {
     const actions = document.createElement("div");
     actions.className = "receipt-actions";
@@ -229,6 +287,7 @@ async function loadReceipts(generation) {
     receiptClockOrigin = clockOrigin;
     const rows = receipts.map(receiptRow);
     get("receipt-list").replaceChildren(...rows);
+    if (rows.length) loadSettlement(rows);
     checkWithdrawalDeadlines();
     status.textContent = rows.length ? "" : "Your first receipt will appear here when you confirm a practice investment.";
     const selected = rows.find(row => "#" + encodeURIComponent(row.id) === location.hash);
@@ -261,6 +320,7 @@ async function loadPublishedProjects(generation) {
 
 function render(state) {
   const generation = ++accountGeneration;
+  window.refreshPracticeHoldings(Boolean(state.user));
   clearTimeout(withdrawalTimer);
   get("published-list").replaceChildren();
   get("published-status").textContent = "";
@@ -394,6 +454,8 @@ async function load() {
       }
     } else if (params.get("next") === "ideas") {
       returnPage = "/ideas";
+    } else if (params.get("next") === "community" && projects.has(params.get("project_id"))) {
+      returnPage = "/projects/" + encodeURIComponent(params.get("project_id")) + "#community-support";
     } else if (params.get("next") === "project-new") {
       returnPage = "/projects/new";
       const idea = params.get("idea");

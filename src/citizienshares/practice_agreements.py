@@ -137,6 +137,24 @@ def publish(
         if any(previous[k] != v for k, v in fields.items()):
             raise ValueError("This public reference already identifies another decision.")
         return previous
+    if kind in {"accept", "return"}:
+        submitted = next(
+            (
+                item
+                for item in reversed(entries)
+                if item["kind"] == "submit" and item["version"] == version
+            ),
+            None,
+        )
+        if submitted is None:
+            raise ValueError("Submit evidence for this agreement version before reviewing it.")
+        fields["submission"] = submitted["reference"]
+        fields["reviewed_fingerprint"] = submitted["evidence"]
+    if kind == "amend":
+        fields["predecessor"] = next(
+            (item["version"] for item in reversed(entries) if item["kind"] == "amend"),
+            agreement["initial_version"],
+        )
     payload = {
         "project": project,
         "version": agreement["initial_version"],

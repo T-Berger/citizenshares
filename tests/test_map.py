@@ -157,7 +157,13 @@ def test_persistent_database_is_private_across_app_restarts(
     )
     assert created.status_code == 201
     assert (tmp_path / "offers.sqlite3").is_file()
+    # Even if an organizer saves a backup or exported handoff inside the asset root,
+    # only declared package resources may be published.
+    (tmp_path / "registrar-handoff.json").write_text('{"fixture": "private"}')
+    (tmp_path / "accounts-backup.sqlite3").write_bytes(b"fixture")
     client = Client(map_server.create_app())
+    for private_path in ("/registrar-handoff.json", "/accounts-backup.sqlite3"):
+        assert client.get(private_path).status_code == 404
     assert client.get("/api/v1/offers").json == []
     assert client.get("/offers.sqlite3").status_code == 404
     assert (tmp_path / "accounts.sqlite3").is_file()

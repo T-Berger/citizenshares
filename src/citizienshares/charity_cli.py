@@ -88,7 +88,13 @@ def run(args: argparse.Namespace) -> int:
                         args.amount_minor,
                         args.state,
                     )
-    except (ValueError, sqlite3.Error, OSError) as exc:
+    except (sqlite3.Error, OSError):
+        print(
+            "The local charity ledger is unavailable. Check the configured data directory.",
+            file=sys.stderr,
+        )
+        return 1
+    except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=False))

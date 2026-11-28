@@ -135,6 +135,16 @@ function createFundingPanel(project) {
       }
       return;
     }
+    if (!investment && project.appeal) {
+      const link = makeNode("a", "popup-practice", project.appeal.label);
+      link.href = project.appeal.href;
+      details.replaceChildren(
+        makeNode("strong", "funding-description-title", "Separate charity appeal"),
+        makeNode("p", "", "Read the recipient’s terms and try a gift in fictional euros."),
+        link,
+      );
+      return;
+    }
     details.replaceChildren(
       makeNode("strong", "funding-description-title", investment ? "A possible investment route" : "A separate way to help"),
       makeNode("p", "", investment

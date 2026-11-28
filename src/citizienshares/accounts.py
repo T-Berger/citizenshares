@@ -17,7 +17,19 @@ from urllib.parse import urlsplit
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Request, Response
 
-from . import participation, practice_receipts
+from . import (
+    charity,
+    community,
+    participation,
+    practice_agreements,
+    practice_closing,
+    practice_payments,
+    practice_receipts,
+    practice_register,
+    practice_register_chain,
+    practice_reporting,
+    practice_settlement,
+)
 from .offer_repository import OfferRepository, ProjectConflictError
 
 BASE = "/api/v1/account"
@@ -69,7 +81,7 @@ def account_database_path() -> Path:
 
 
 @contextmanager
-def _database() -> Iterator[sqlite3.Connection]:
+def account_database() -> Iterator[sqlite3.Connection]:
     path = account_database_path()
     path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     if not path.exists():
@@ -78,15 +90,22 @@ def _database() -> Iterator[sqlite3.Connection]:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version < 4:
+        if version < 5:
             # Each migration can safely be retried when workers race on first use.
             db.executescript(
                 "BEGIN IMMEDIATE;\n"
                 + (SCHEMA if version == 0 else "")
                 + (participation.SCHEMA if version < 2 else "")
                 + (practice_receipts.SCHEMA if version < 3 else "")
-                + practice_receipts.WITHDRAWAL_SCHEMA
-                + "PRAGMA user_version = 4; COMMIT;"
+                + (practice_receipts.WITHDRAWAL_SCHEMA if version < 4 else "")
+                + practice_payments.SCHEMA
+                + practice_closing.SCHEMA
+                + practice_register.SCHEMA
+                + practice_register_chain.SCHEMA
+                + practice_agreements.SCHEMA
+                + community.SCHEMA
+                + charity.SCHEMA
+                + "PRAGMA user_version = 5; COMMIT;"
             )
         with db:
             yield db
@@ -273,7 +292,7 @@ def _resident_projects(
 ) -> Response:
     if not token_hash:
         return _error("Sign in to manage your projects.", 401)
-    with _database() as db:
+    with account_database() as db:
         user = _session(db, token_hash, int(time.time()))
     if user is None:
         return _error("Sign in to manage your projects.", 401)
@@ -304,13 +323,16 @@ def handle_accounts(
     action = request.path[len(BASE) :].removeprefix("/")
     withdrawal = re.fullmatch(r"practice-receipts/(CS-[0-9a-f]{32})/withdraw", action)
     participation_methods = participation.allowed_methods(action)
+    community_route = community.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
-    if request.path == BASE:
+    if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
     elif action in {"projects", "practice-receipts"}:
         allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
         allowed = participation_methods
+    elif community_route and repository.has_project(community_route[1]):
+        allowed = community.methods(community_route)
     elif withdrawal or action in {"register", "login", "logout", "password"}:
         allowed = ("POST",)
     elif action.startswith("saved/") and repository.has_project(action.removeprefix("saved/")):
@@ -365,15 +387,33 @@ def handle_accounts(
     try:
         if action == "projects":
             return _resident_projects(request, repository, category_ids, token_hash, data)
-        with _database() as db:
+        with account_database() as db:
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
+            elif action in {"practice-settlement", "holdings"}:
+                db.execute("BEGIN")
             now = int(time.time())
-            if action == "practice-receipts" or withdrawal:
+            if community_route:
+                user = _session(db, token_hash, now)
+                if (
+                    not reading
+                    and user
+                    and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
+                ):
+                    return _error("Your signed-in account changed. Reload the project.", 409)
+                payload, status = community.handle(
+                    db, community_route, request.method, data, user, now
+                )
+                return _json(payload, status)
+            if action in {"practice-receipts", "practice-settlement", "holdings"} or withdrawal:
                 user = _session(db, token_hash, now)
                 if user is None:
                     return _error("Sign in to manage your practice investments.", 401)
+                if action == "holdings":
+                    return _json(practice_reporting.holdings(db, user["id"]))
+                if action == "practice-settlement":
+                    return _json(practice_settlement.history(db, user["id"]))
                 if reading:
                     return _json(practice_receipts.history(db, user["id"]))
                 if request.headers.get("X-Draft-Owner", user["username"]) != user["username"]:

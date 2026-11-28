@@ -126,9 +126,11 @@ def handle_charity(request: Request) -> Response | None:
         return None
     try:
         response = _handle(request, match[2], bool(match[1]), match[3])
+    except charity.UnverifiedPayment as exc:
+        response = json_response({"error": str(exc)}, 503)
     except ValueError as exc:
         response = json_response({"error": str(exc)}, 400)
-    except (sqlite3.OperationalError, OSError):
+    except (sqlite3.DatabaseError, OSError):
         response = json_response({"error": "The charity desk is temporarily unavailable."}, 503)
     response.cache_control.no_store = True
     return response

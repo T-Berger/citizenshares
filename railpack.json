@@ -1,5 +1,6 @@
 {
   "$schema": "https://schema.railpack.com",
+  "packages": {"node": "22"},
   "exclude": [".git", ".venv", "**/__pycache__", ".env", ".env.*", ".*_cache", "dist"],
   "deploy": {
     "startCommand": "exec gunicorn 'citizienshares.map_server:create_app()'"
