@@ -6,27 +6,36 @@ let returnProject;
 let returnPage;
 let accountGeneration = 0;
 let registering = false;
+let withdrawalTimer;
+let receiptClockOrigin;
 
 function notify(message, error = false) {
   get("notice").textContent = message;
   get("notice").dataset.error = String(error);
 }
 
-async function accountRequest(path = "", method = "GET", values = {}) {
+async function accountResponse(path = "", method = "GET", values = {}) {
   const options = { method, cache: "no-store" };
   if (method !== "GET") {
     options.headers = { "Content-Type": "application/json", "X-CSRF-Protection": "1" };
     options.body = JSON.stringify(values);
   }
   const response = await fetch("/api/v1/account" + path, options);
-  const data = await response.json();
   if (!response.ok) {
+    const data = await response.json();
     if (response.status === 401 && !get("resident").hidden) {
       render({ user: null, saved_projects: [] });
     }
-    throw new Error(data.error || "The account request failed. Please try again.");
+    const error = new Error(data.error || "The account request failed. Please try again.");
+    error.status = response.status;
+    throw error;
   }
-  return data;
+  return response;
+}
+
+async function accountRequest(path, method, values) {
+  const response = await accountResponse(path, method, values);
+  return response.json();
 }
 
 function setFormMode(create) {
@@ -100,7 +109,7 @@ async function loadInvestments(request) {
 }
 
 const receiptDate = new Intl.DateTimeFormat("en-IE", {
-  year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
+  year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
 });
 
 function receiptTime(value) {
@@ -108,6 +117,59 @@ function receiptTime(value) {
   time.dateTime = value;
   time.textContent = receiptDate.format(new Date(value));
   return time;
+}
+
+function endWithdrawalPeriod(button) {
+  const row = button.closest("li");
+  const focused = document.activeElement === button;
+  button.replaceWith("The simulated withdrawal period has ended.");
+  if (focused) row.focus();
+}
+
+function checkWithdrawalDeadlines() {
+  clearTimeout(withdrawalTimer);
+  // Without a server clock, let the withdrawal endpoint decide eligibility.
+  if (!Number.isFinite(receiptClockOrigin)) return;
+  let nextDeadline = Infinity;
+  const now = receiptClockOrigin + performance.now();
+  for (const button of get("receipt-list").querySelectorAll("button[data-deadline]")) {
+    const deadline = Date.parse(button.dataset.deadline);
+    if (deadline > now) nextDeadline = Math.min(nextDeadline, deadline);
+    else if (!button.disabled) endWithdrawalPeriod(button);
+  }
+  if (Number.isFinite(nextDeadline)) withdrawalTimer = setTimeout(checkWithdrawalDeadlines, nextDeadline - now);
+}
+
+async function withdrawReceipt(row, button, receipt) {
+  button.disabled = true;
+  const status = get("receipt-status");
+  status.textContent = "Submitting your withdrawal…";
+  try {
+    const result = await accountRequest("/practice-receipts/" + encodeURIComponent(receipt.reference) + "/withdraw", "POST");
+    if (!row.isConnected) return;
+    const updated = receiptRow(result.receipt);
+    row.replaceWith(updated);
+    updated.focus();
+    status.textContent = "Withdrawal confirmed for " + receipt.project_name + " (" + receipt.reference + ").";
+  } catch (error) {
+    if (!row.isConnected) {
+      if (error.status === 401 && !get("guest").hidden) {
+        notify("Sign in again to check your receipt.", true);
+        get("username").focus();
+      }
+      return;
+    }
+    if (error.status === 409) {
+      endWithdrawalPeriod(button);
+      status.textContent = "The simulated withdrawal deadline has passed for " + receipt.reference + ".";
+      row.focus();
+    } else {
+      status.textContent = "Withdrawal could not be verified. Reload your receipts to check the outcome or try again.";
+    }
+  } finally {
+    button.disabled = false;
+    checkWithdrawalDeadlines();
+  }
 }
 
 function receiptRow(receipt) {
@@ -122,12 +184,15 @@ function receiptRow(receipt) {
   const terms = document.createElement("a");
   terms.href = "/projects/" + encodeURIComponent(receipt.project_id) + "/offer?version=" + encodeURIComponent(receipt.version);
   terms.textContent = receipt.offer_id + " · Version " + receipt.version;
-  for (const [label, value] of [
-    ["Receipt reference", receipt.reference], ["Offer terms", terms],
+  const fields = [
+    ["Receipt reference", receipt.reference], ["Status", receipt.withdrawn_at ? "Withdrawn" : "Confirmed"],
+    ["Offer terms", terms],
     ["Quantity", formatShares(receipt.units) + " at " + formatEuros(receipt.unit_price_minor) + " each"],
     ["Confirmed", receiptTime(receipt.confirmed_at)],
     ["Simulated withdrawal deadline", receiptTime(receipt.withdrawal_deadline)],
-  ]) {
+  ];
+  if (receipt.withdrawn_at) fields.push(["Withdrawal confirmed", receiptTime(receipt.withdrawn_at)]);
+  for (const [label, value] of fields) {
     const pair = document.createElement("div");
     const term = document.createElement("dt");
     term.textContent = label;
@@ -137,6 +202,19 @@ function receiptRow(receipt) {
     details.append(pair);
   }
   row.append(title, amount, details);
+  if (!receipt.withdrawn_at) {
+    const actions = document.createElement("div");
+    actions.className = "receipt-actions";
+    const withdraw = document.createElement("button");
+    withdraw.type = "button";
+    withdraw.className = "text-action";
+    withdraw.dataset.deadline = receipt.withdrawal_deadline;
+    withdraw.textContent = "Withdraw practice subscription";
+    withdraw.setAttribute("aria-label", withdraw.textContent + " for " + receipt.project_name + " (" + receipt.reference + ")");
+    withdraw.addEventListener("click", () => withdrawReceipt(row, withdraw, receipt));
+    actions.append(withdraw);
+    row.append(actions);
+  }
   return row;
 }
 
@@ -144,10 +222,14 @@ async function loadReceipts(generation) {
   const status = get("receipt-status");
   status.textContent = "Loading your receipts…";
   try {
-    const { receipts } = await accountRequest("/practice-receipts");
+    const response = await accountResponse("/practice-receipts");
+    const clockOrigin = Date.parse(response.headers.get("Date")) - performance.now();
+    const { receipts } = await response.json();
     if (generation !== accountGeneration) return;
+    receiptClockOrigin = clockOrigin;
     const rows = receipts.map(receiptRow);
     get("receipt-list").replaceChildren(...rows);
+    checkWithdrawalDeadlines();
     status.textContent = rows.length ? "" : "Your first receipt will appear here when you confirm a practice investment.";
     const selected = rows.find(row => "#" + encodeURIComponent(row.id) === location.hash);
     if (selected) selected.focus();
@@ -179,6 +261,7 @@ async function loadPublishedProjects(generation) {
 
 function render(state) {
   const generation = ++accountGeneration;
+  clearTimeout(withdrawalTimer);
   get("published-list").replaceChildren();
   get("published-status").textContent = "";
   get("practice-list").replaceChildren();

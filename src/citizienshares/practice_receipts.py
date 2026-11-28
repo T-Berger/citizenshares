@@ -22,16 +22,27 @@ CREATE TABLE IF NOT EXISTS practice_receipts (
 CREATE INDEX IF NOT EXISTS practice_receipts_history ON practice_receipts(user_id, id DESC);
 """
 
+WITHDRAWAL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS practice_withdrawals (
+    reference TEXT NOT NULL PRIMARY KEY REFERENCES practice_receipts(reference),
+    withdrawn_at TEXT NOT NULL
+);
+"""
+
 RECEIPT_FIELDS = (
     "reference, project_id, project_name, offer_id, version, units, "
     "unit_price_minor, amount_minor, currency, confirmed_at, withdrawal_deadline"
+)
+RECEIPT_SELECT = (
+    f"SELECT {RECEIPT_FIELDS}, withdrawn_at FROM practice_receipts "
+    "LEFT JOIN practice_withdrawals USING (reference)"
 )
 SIMULATED_WITHDRAWAL_PERIOD = timedelta(days=4)
 
 
 def history(db: sqlite3.Connection, user_id: int) -> dict[str, object]:
     rows = db.execute(
-        f"SELECT {RECEIPT_FIELDS} FROM practice_receipts WHERE user_id = ? ORDER BY id DESC",
+        f"{RECEIPT_SELECT} WHERE user_id = ? ORDER BY id DESC",
         (user_id,),
     )
     return {"receipts": [dict(row) for row in rows]}
@@ -65,8 +76,7 @@ def confirm(
 
     # The account handler holds BEGIN IMMEDIATE through lookup and insert, also across workers.
     existing = db.execute(
-        f"SELECT {RECEIPT_FIELDS} FROM practice_receipts "
-        "WHERE user_id = ? AND confirmation_key = ?",
+        f"{RECEIPT_SELECT} WHERE user_id = ? AND confirmation_key = ?",
         (user_id, key),
     ).fetchone()
     if existing is not None:
@@ -110,4 +120,27 @@ def confirm(
                     :confirmed_at, :withdrawal_deadline)""",
         {**receipt, "user_id": user_id, "confirmation_key": key},
     )
-    return {"receipt": receipt}, 201
+    return {"receipt": {**receipt, "withdrawn_at": None}}, 201
+
+
+def withdraw(
+    db: sqlite3.Connection, user_id: int, reference: str, now: int
+) -> tuple[dict[str, object], int]:
+    row = db.execute(
+        f"{RECEIPT_SELECT} WHERE user_id = ? AND reference = ?", (user_id, reference)
+    ).fetchone()
+    if row is None:
+        return {"error": "Practice receipt not found."}, 404
+    receipt = dict(row)
+    if receipt["withdrawn_at"] is not None:
+        return {"receipt": receipt}, 200
+    withdrawn = datetime.fromtimestamp(now, UTC)
+    if withdrawn >= datetime.fromisoformat(receipt["withdrawal_deadline"]):
+        return {"error": "The withdrawal deadline for this practice investment has passed."}, 409
+
+    receipt["withdrawn_at"] = withdrawn.strftime("%Y-%m-%dT%H:%M:%SZ")
+    db.execute(
+        "INSERT INTO practice_withdrawals (reference, withdrawn_at) VALUES (?, ?)",
+        (reference, receipt["withdrawn_at"]),
+    )
+    return {"receipt": receipt}, 200

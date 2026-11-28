@@ -227,6 +227,67 @@ def test_simultaneous_retries_create_one_receipt(volume: Path) -> None:
     assert len(receipts) == 1 and {ref for _, ref in outcomes} == {receipts[0]["reference"]}
 
 
+def test_legacy_receipt_withdrawal_survives_restart_and_retries(
+    volume: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner = register()
+    receipt = owner.post(RECEIPTS, json=ORDER, headers=HEADERS).get_json()["receipt"]
+    assert receipt["withdrawn_at"] is None
+    # Version 3 stored confirmed receipts before withdrawal history existed.
+    with closing(sqlite3.connect(volume / "accounts.sqlite3")) as db, db:
+        db.execute("DROP TABLE practice_withdrawals")
+        db.execute("PRAGMA user_version = 3")
+    assert owner.get(RECEIPTS).get_json() == {"receipts": [receipt]}
+    url = f"{RECEIPTS}/{receipt['reference']}/withdraw"
+    deadline = datetime.fromisoformat(receipt["withdrawal_deadline"])
+    last_second = deadline - timedelta(seconds=1)
+    monkeypatch.setattr("citizienshares.accounts.time.time", lambda: last_second.timestamp())
+
+    response = owner.post(url, json={}, headers=HEADERS)
+    assert response.status_code == 200 and response.cache_control.no_store
+    withdrawn = response.get_json()["receipt"]
+    assert datetime.fromisoformat(withdrawn["withdrawn_at"]) == last_second
+    assert withdrawn == receipt | {"withdrawn_at": withdrawn["withdrawn_at"]}
+
+    monkeypatch.setattr("citizienshares.accounts.time.time", lambda: deadline.timestamp() + 1)
+    fresh = Client(create_app())
+    assert fresh.post(BASE + "/login", json=RESIDENT, headers=HEADERS).status_code == 200
+    for path, body in ((url, {}), (RECEIPTS, ORDER)):
+        replay = fresh.post(path, json=body, headers=HEADERS)
+        assert replay.status_code == 200 and replay.get_json() == {"receipt": withdrawn}
+    assert fresh.get(RECEIPTS).get_json() == {"receipts": [withdrawn]}
+
+
+def test_unwithdrawn_receipt_cannot_be_withdrawn_at_or_after_deadline(
+    volume: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner = register()
+    receipt = owner.post(RECEIPTS, json=ORDER, headers=HEADERS).get_json()["receipt"]
+    url = f"{RECEIPTS}/{receipt['reference']}/withdraw"
+    deadline = datetime.fromisoformat(receipt["withdrawal_deadline"]).timestamp()
+    for instant in (deadline, deadline + 1):
+        monkeypatch.setattr("citizienshares.accounts.time.time", lambda now=instant: now)
+        assert owner.post(url, json={}, headers=HEADERS).status_code == 409
+    assert owner.get(RECEIPTS).get_json() == {"receipts": [receipt]}
+
+
+def test_withdrawal_requires_the_receipt_owner_and_same_origin(volume: Path) -> None:
+    owner = register()
+    receipt = owner.post(RECEIPTS, json=ORDER, headers=HEADERS).get_json()["receipt"]
+    url = f"{RECEIPTS}/{receipt['reference']}/withdraw"
+    guest = Client(create_app())
+    assert guest.post(url, json={}, headers=HEADERS).status_code == 401
+    other = register("WillowBrook")
+    denied = other.post(url, json={}, headers=HEADERS)
+    unknown = other.post(f"{RECEIPTS}/CS-{uuid4().hex}/withdraw", json={}, headers=HEADERS)
+    assert denied.status_code == unknown.status_code == 404
+    assert denied.get_json() == unknown.get_json()
+    assert owner.post(url, json={}).status_code == 403
+    foreign = HEADERS | {"Origin": "https://outside.example"}
+    assert owner.post(url, json={}, headers=foreign).status_code == 403
+    assert owner.get(RECEIPTS).get_json() == {"receipts": [receipt]}
+
+
 def test_switching_accounts_invalidates_the_previously_reviewed_confirmation(volume: Path) -> None:
     browser = register()
     reviewed_by = browser.get(BASE).get_json()["user"]["username"]

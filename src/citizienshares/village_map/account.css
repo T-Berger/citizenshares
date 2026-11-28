@@ -142,6 +142,7 @@
 #receipt-list dl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.7rem 1.8rem; margin: 0.4rem 0 0; }
 #receipt-list dt { color: var(--muted); font-size: 0.85rem; }
 #receipt-list dd { margin: 0.2rem 0 0; }
+#receipt-list .receipt-actions { grid-column: 1 / -1; color: var(--muted); }
 #published-list a { overflow-wrap: anywhere; }
 .account-page .positions { margin: 0; padding: 0; list-style: none; }
 .positions li {
