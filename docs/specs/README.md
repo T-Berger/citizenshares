@@ -4,7 +4,7 @@ The [platform plan](../platform-plan.md) describes the village investment pilot.
 
 ## Next contribution
 
-Start with **SUB-03**. Residents can confirm a fictional subscription and reopen the original receipt in My account. Next, let the resident withdraw within the simulated period, keep a dated record of that decision and exclude the withdrawn units from closing. [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
+Residents can now confirm a practice subscription, withdraw within four days and reopen the dated receipt in My account. Next, match simulated payments to subscriptions (**SUB-04**). At closing, exclude withdrawn orders and track any funds due back to residents (**SUB-03**). [Subscription tasks](03-subscriptions-and-closing.md) · [Offer terms tasks](02-offer-terms.md)
 
 ## Specs and dependencies
 

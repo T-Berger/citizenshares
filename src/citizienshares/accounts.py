@@ -78,14 +78,15 @@ def _database() -> Iterator[sqlite3.Connection]:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version < 3:
+        if version < 4:
             # Each migration can safely be retried when workers race on first use.
             db.executescript(
                 "BEGIN IMMEDIATE;\n"
                 + (SCHEMA if version == 0 else "")
                 + (participation.SCHEMA if version < 2 else "")
-                + practice_receipts.SCHEMA
-                + "PRAGMA user_version = 3; COMMIT;"
+                + (practice_receipts.SCHEMA if version < 3 else "")
+                + practice_receipts.WITHDRAWAL_SCHEMA
+                + "PRAGMA user_version = 4; COMMIT;"
             )
         with db:
             yield db
@@ -301,6 +302,7 @@ def handle_accounts(
     if request.path != BASE and not request.path.startswith(BASE + "/"):
         return None
     action = request.path[len(BASE) :].removeprefix("/")
+    withdrawal = re.fullmatch(r"practice-receipts/(CS-[0-9a-f]{32})/withdraw", action)
     participation_methods = participation.allowed_methods(action)
     allowed: tuple[str, ...]
     if request.path == BASE:
@@ -309,7 +311,7 @@ def handle_accounts(
         allowed = ("GET", "HEAD", "POST")
     elif participation_methods:
         allowed = participation_methods
-    elif action in {"register", "login", "logout", "password"}:
+    elif withdrawal or action in {"register", "login", "logout", "password"}:
         allowed = ("POST",)
     elif action.startswith("saved/") and repository.has_project(action.removeprefix("saved/")):
         allowed = ("PUT", "DELETE")
@@ -364,21 +366,28 @@ def handle_accounts(
         if action == "projects":
             return _resident_projects(request, repository, category_ids, token_hash, data)
         with _database() as db:
-            now = int(time.time())
             if not reading:
                 # Serialize mutations, including credential verification and session rotation.
                 db.execute("BEGIN IMMEDIATE")
-            if action == "practice-receipts":
+            now = int(time.time())
+            if action == "practice-receipts" or withdrawal:
                 user = _session(db, token_hash, now)
                 if user is None:
-                    return _error("Sign in to see or confirm a practice investment.", 401)
+                    return _error("Sign in to manage your practice investments.", 401)
                 if reading:
                     return _json(practice_receipts.history(db, user["id"]))
                 if request.headers.get("X-Draft-Owner", user["username"]) != user["username"]:
                     return _error(
                         "Your signed-in account changed. Review the investment again.", 409
                     )
-                payload, status = practice_receipts.confirm(db, user["id"], data, repository, now)
+                if withdrawal:
+                    if data:
+                        return _error("Expected an empty JSON object.", 400)
+                    payload, status = practice_receipts.withdraw(db, user["id"], withdrawal[1], now)
+                else:
+                    payload, status = practice_receipts.confirm(
+                        db, user["id"], data, repository, now
+                    )
                 return _json(payload, status)
             if participation_methods:
                 user = _session(db, token_hash, now)
