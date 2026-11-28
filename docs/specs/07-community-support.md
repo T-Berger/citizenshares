@@ -2,7 +2,7 @@
 
 A neighbor can attend a meeting, volunteer or give the organizer feedback before deciding whether to invest. On the project page, the investment offer comes first. Community supporters can participate without buying shares.
 
-**Baseline and dependencies.** Resident accounts and private saved-project lists are available. The project pages describe how residents could help. Meetings, volunteer bookings and polls are planned. Attach each activity to the stable project ID from the [project catalog](01-project-discovery.md). Formal shareholder decisions belong in [shareholder reporting](06-shareholder-reporting.md). Optional gifts use the [charitable donations flow](08-charitable-donations.md).
+**Baseline and dependencies.** The village ideas board is public. Signed-in residents can publish and remove their own ideas, and maintain a private saved-project list. The project pages describe how residents could help. Meetings, volunteer bookings and polls are planned. Attach each activity to the stable project ID from the [project catalog](01-project-discovery.md). Formal shareholder decisions belong in [shareholder reporting](06-shareholder-reporting.md). Optional gifts use the [charitable donations flow](08-charitable-donations.md).
 
 ## Tasks
 

@@ -19,6 +19,14 @@ The account database is created on first use. By default it lives at `~/.local/s
 
 The browser communicates with the same-origin `/api/v1/account` API. Registration and sign-in accept a username and password. Password hashes use scrypt. Sessions expire in seven days and use an HttpOnly, SameSite cookie with Secure on hosted HTTPS. The API derives the owner of each saved list from the session. Saved projects and resident accounts have no payment or voting rights attached.
 
+## Try resident participation
+
+1. Open `/ideas` in a signed-out browser to read what residents have posted. Register or sign in from the board, then publish an idea. You choose when to publish it under your username. Your own entries include a removal action.
+2. Open a current share offer and enter a whole number of shares. For Mill roof solar, try ten shares at €25 each. Save the practice investment and find the €250 record in **My account**. A later save for the same project replaces your earlier quantity.
+3. Open a separate signed-out browser. The idea is public. Only the account holder can view or remove the practice investment. Removing it changes neither the fictional offer nor the project's capital raised.
+
+The ideas and practice records live in the resident SQLite database. Existing logins and bookmarks survive the schema upgrade. The browser posts ideas to `/api/v1/account/ideas`. An authenticated PUT to `/api/v1/account/practice-investments/<project-id>` supplies the offer version and unit count. The server looks up the published price and minimum and calculates the amount in euro cents.
+
 ## Try the project-to-offer flow
 
 1. Open the directory, choose **Energetic Projects** and select **Mill roof solar** from the list or map.

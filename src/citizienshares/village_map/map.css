@@ -36,6 +36,10 @@ button { cursor: pointer; }
 .masthead-nav { display: flex; align-items: center; gap: clamp(0.7rem, 2.2vw, 2rem); }
 .masthead-nav a { color: inherit; font-size: 0.9rem; font-weight: 650; text-underline-offset: 0.24em; }
 .masthead-nav a:focus-visible { outline-color: #fff; }
+#resident-access { white-space: nowrap; }
+@media (max-width: 650px) {
+  .masthead-nav:has(#resident-access) .region { display: none; }
+}
 .directory-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);

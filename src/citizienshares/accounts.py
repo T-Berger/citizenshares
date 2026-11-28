@@ -17,6 +17,8 @@ from urllib.parse import urlsplit
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Request, Response
 
+from . import participation
+
 BASE = "/api/v1/account"
 COOKIE = "citizenshares_session"
 SESSION_SECONDS = 7 * 24 * 60 * 60
@@ -28,7 +30,6 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 DUMMY_HASH = "scrypt:32768:8:1$unregistered$" + "0" * 128
 
 SCHEMA = """
-BEGIN IMMEDIATE;
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
     username TEXT COLLATE NOCASE NOT NULL UNIQUE,
@@ -51,8 +52,6 @@ CREATE TABLE IF NOT EXISTS attempts (
 CREATE INDEX IF NOT EXISTS attempts_expiry ON attempts(expires);
 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value BLOB NOT NULL);
 INSERT OR IGNORE INTO settings VALUES ('rate_key', randomblob(32));
-PRAGMA user_version = 1;
-COMMIT;
 """
 
 
@@ -77,8 +76,15 @@ def _database() -> Iterator[sqlite3.Connection]:
     with closing(sqlite3.connect(path, timeout=10)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
-        if db.execute("PRAGMA user_version").fetchone()[0] == 0:
-            db.executescript(SCHEMA)
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version < 2:
+            # Both migrations are idempotent when multiple workers start with an empty database.
+            db.executescript(
+                "BEGIN IMMEDIATE;\n"
+                + (SCHEMA if version == 0 else "")
+                + participation.SCHEMA
+                + "PRAGMA user_version = 2; COMMIT;"
+            )
         with db:
             yield db
 
@@ -255,13 +261,20 @@ def _change_account(
     return _state(db, user)
 
 
-def handle_accounts(request: Request, project_ids: frozenset[str]) -> Response | None:
+def handle_accounts(
+    request: Request,
+    project_ids: frozenset[str],
+    current_offer: participation.CurrentOffer,
+) -> Response | None:
     if request.path != BASE and not request.path.startswith(BASE + "/"):
         return None
     action = request.path[len(BASE) :].removeprefix("/")
+    participation_methods = participation.allowed_methods(action)
     allowed: tuple[str, ...]
     if request.path == BASE:
         allowed = ("GET", "HEAD")
+    elif participation_methods:
+        allowed = participation_methods
     elif action in {"register", "login", "logout", "password"}:
         allowed = ("POST",)
     elif action.startswith("saved/") and action.removeprefix("saved/") in project_ids:
@@ -279,7 +292,7 @@ def handle_accounts(request: Request, project_ids: frozenset[str]) -> Response |
     token = request.cookies.get(COOKIE, "")
     token_hash = hashlib.sha256(token.encode()).digest() if TOKEN.fullmatch(token) else b""
     reading = request.method in {"GET", "HEAD"}
-    if reading and not token_hash:
+    if reading and request.path == BASE and not token_hash:
         return _json({"user": None, "saved_projects": []})
 
     # Hosted browsers always use HTTPS, including through a TLS-terminating proxy.
@@ -301,8 +314,10 @@ def handle_accounts(request: Request, project_ids: frozenset[str]) -> Response |
             return _error("A same-origin account request is required.", 403)
         if request.mimetype != "application/json":
             return _error("Send an application/json object.", 415)
-        body = request.stream.read(BODY_LIMIT + 1)
-        if len(body) > BODY_LIMIT:
+        # Allow the full Unicode idea length even with escaped JSON characters.
+        body_limit = 32_768 if action == "ideas" else BODY_LIMIT
+        body = request.stream.read(body_limit + 1)
+        if len(body) > body_limit:
             return _error("The account request is too large.", 413)
         try:
             parsed = json.loads(body)
@@ -314,10 +329,29 @@ def handle_accounts(request: Request, project_ids: frozenset[str]) -> Response |
     try:
         with _database() as db:
             now = int(time.time())
+            if not reading:
+                # Serialize mutations, including credential verification and session rotation.
+                db.execute("BEGIN IMMEDIATE")
+            if participation_methods:
+                user = _session(db, token_hash, now)
+                if action == "ideas" and request.method == "POST" and user is not None:
+                    blocked = _rate_limit(
+                        db, "ideas", user["username"], request.remote_addr or "local", now
+                    )
+                    if blocked is not None:
+                        return blocked
+                payload, status = participation.handle(
+                    db,
+                    action,
+                    request.method,
+                    data,
+                    user["id"] if user else None,
+                    request.args.get("before"),
+                    current_offer,
+                )
+                return _json(payload, status)
             if reading:
                 return _state(db, _session(db, token_hash, now))
-            # Serialize mutations, including credential verification and session rotation.
-            db.execute("BEGIN IMMEDIATE")
             return _change_account(db, request, action, data, token_hash, secure, now)
     except (sqlite3.OperationalError, OSError):
         return _error("Accounts are temporarily unavailable. Please try again.", 503)

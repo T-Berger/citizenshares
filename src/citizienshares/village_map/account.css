@@ -18,6 +18,11 @@
 #saved-list { list-style: none; padding: 0; margin: 0; }
 #saved-list li { display: flex; gap: 0.7rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-block: 0.55rem; }
 .browse { display: inline-block; margin-top: 1rem; font-weight: 650; }
+.practice-list-panel { grid-column: 1 / -1; }
+.positions { margin: 0; padding: 0; list-style: none; }
+.positions li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--border); }
+.positions small { display: block; margin-top: 0.35rem; color: var(--muted); }
+#practice-list-status:not(:empty) { margin-top: 0.65rem; }
 .settings summary { padding: 0.5rem 0; cursor: pointer; font-weight: 600; }
 button:disabled { opacity: 0.65; cursor: wait; }
 @media (max-width: 690px) { .account-grid { grid-template-columns: 1fr; } }

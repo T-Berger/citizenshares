@@ -58,6 +58,7 @@ def create_app() -> WSGIApplication:
     public_files["/"] = public_files["/index.html"]
 
     public_files["/account"] = public_files["/account.html"]
+    public_files["/ideas"] = public_files["/ideas.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
 
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
@@ -78,7 +79,7 @@ def create_app() -> WSGIApplication:
 
     @Request.application
     def application(request: Request) -> Response:
-        account_response = handle_accounts(request, project_ids)
+        account_response = handle_accounts(request, project_ids, repository.offer)
         if account_response is not None:
             return account_response
         if request.method not in {"GET", "HEAD"}:
