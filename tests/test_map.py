@@ -72,6 +72,30 @@ def test_catalog_covers_the_directory_categories_and_village_use_cases() -> None
         assert project["geometry"]["type"] == "Point"
 
 
+def test_original_documented_projects_show_historical_funding_and_sources(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    client = Client(map_server.create_app())
+    catalog = {p["id"]: p for p in client.get("/projects.json").get_json()}
+    for project_id, amount in (
+        ("cloughjordan-community-farm", "€15,000"),
+        ("farchant-village-shop", "€200"),
+        ("barlissen-village-heat", "€10,000"),
+        ("exelby-green-dragon", "£300,000"),
+        ("lesbury-community-shop", "£44,300"),
+    ):
+        entry = catalog[project_id]
+        assert entry["source"] == "public_reference"
+        assert amount in entry["detail"]
+        note = client.get(f"/api/v1/projects/{project_id}").get_json()["source_note"]
+        assert entry["source_note"] == note
+        assert amount in note["fact"]
+        assert note["additional_title"].strip()
+        assert note["additional_url"].startswith("https://")
+        assert note["additional_url"] != note["url"]
+
+
 def test_french_proposals_use_town_hall_reference_coordinates() -> None:
     catalog = files("citizienshares").joinpath("village_map/projects.json")
     projects = {p["id"]: p for p in json.loads(catalog.read_text(encoding="utf-8"))}
