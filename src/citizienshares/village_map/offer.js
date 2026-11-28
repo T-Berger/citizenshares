@@ -187,6 +187,7 @@ function renderOffer(offer, requestedVersion) {
   const published = formatDate(offer.published_on);
   element("edition").textContent = "Version " + offer.version + " · Published " + published;
   element("permalink").href = pagePath + "?version=" + offer.version;
+  element("solar-chain-link").hidden = projectId !== "mill-roof" || offer.version !== 2;
   const archive = pagePath + "/versions/" + offer.version;
   element("specimen").href = archive + "/specimen";
   element("risks").href = archive + "/risks";

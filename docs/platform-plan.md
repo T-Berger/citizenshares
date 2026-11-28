@@ -39,7 +39,7 @@ Use a rooftop solar operating company and one ordinary share class as the design
 
 ## Agreement and share smart contracts
 
-Prototype both contracts on a local test chain with fictional accounts. Residents can read published project decisions and aggregate share figures without using a wallet.
+The Mill roof solar rehearsal deploys both contracts in each visitor’s tab. The registrar can issue fictional units against a cap and the reviewer can approve evidence submitted by the issuer. Transfers, corrections, returned evidence and amendments remain planned. [Try the rehearsal](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts) Residents can read published project decisions and aggregate share figures without using a wallet.
 
 | Contract | First demonstration | Authoritative record |
 | --- | --- | --- |

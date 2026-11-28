@@ -78,6 +78,10 @@ def test_documents_and_simulator_keep_the_archived_terms_after_revision(tmp_path
 def test_demo_routes_through_public_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
     client = Client(create_app())
+    contracts = client.get("/projects/mill-roof/contracts")
+    assert contracts.status_code == 200 and b"/solar-chain/demo.js" in contracts.data
+    assert client.get("/solar-chain/chain.js").status_code == 200
+    assert client.get("/projects/village-grocery/contracts").status_code == 404
     published = client.get("/api/v1/offers").get_json()
     for offer in published:
         base = f"/projects/{offer['project_id']}/offer"

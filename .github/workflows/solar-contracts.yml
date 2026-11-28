@@ -1,0 +1,36 @@
+name: Mill roof solar contracts
+
+on:
+  push:
+    paths:
+      - "contracts/**"
+      - "src/citizienshares/village_map/solar-chain/**"
+      - "src/citizienshares/offers/mill-roof/2.json"
+      - ".github/workflows/solar-contracts.yml"
+  pull_request:
+    paths:
+      - "contracts/**"
+      - "src/citizienshares/village_map/solar-chain/**"
+      - "src/citizienshares/offers/mill-roof/2.json"
+      - ".github/workflows/solar-contracts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: git diff --exit-code -- ../src/citizienshares/village_map/solar-chain

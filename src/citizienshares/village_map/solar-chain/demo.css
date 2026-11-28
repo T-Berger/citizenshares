@@ -1,0 +1,58 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { line-height: 1.5; }
+.skip-link { position: absolute; top: .5rem; left: .5rem; z-index: 2; transform: translateY(-160%); padding: .5rem 1rem; background: white; color: var(--pine); }
+.skip-link:focus { transform: none; }
+:focus-visible { outline: 3px solid #a3462d; outline-offset: 3px; }
+.rehearsal { width: min(69rem, calc(100% - 2rem)); margin: 1.6rem auto 4rem; }
+.back { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; color: var(--pine); font-weight: 650; text-underline-offset: .2em; }
+.intro { margin-top: 1rem; padding: clamp(1.35rem, 4vw, 3rem); background: var(--pine); color: #f8f4e9; border-radius: var(--radius); }
+.intro .context { margin: 0 0 .65rem; color: var(--lime); font-weight: 670; }
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1, h2 { line-height: 1.1; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(2.15rem, 5.6vw, 4.3rem); }
+h2 { color: var(--pine); font-size: clamp(1.65rem, 3.2vw, 2.35rem); }
+h3, legend { color: var(--pine); font-size: 1rem; font-weight: 700; }
+.intro p:last-child { max-width: 62ch; margin-top: 1rem; font-size: 1.04rem; }
+#feedback { margin: .85rem .3rem; min-height: 1.5rem; color: var(--muted); }
+#feedback[data-error] { color: #943d24; font-weight: 650; }
+.contracts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.contract, .history { border: 1px solid var(--border); border-radius: var(--radius); background: white; padding: clamp(1.1rem, 2.75vw, 2rem); }
+.lead, .history-heading p { margin: .65rem 0 1.35rem; color: var(--muted); }
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.totals div, .evidence { background: #f0f4e9; border-radius: .65rem; padding: .9rem 1rem; }
+.totals dt, .milestone span { color: var(--muted); font-size: .85rem; }
+.totals dd { font-size: 1.8rem; font-weight: 720; letter-spacing: -.045em; color: var(--pine); }
+.totals dd, .holdings dd, .block { font-variant-numeric: tabular-nums; }
+.holdings { margin: .55rem 0 1.1rem; }
+.holdings > div, .decision { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .45rem 1rem; padding: .55rem 0; border-bottom: 1px solid var(--border); }
+.holdings dd { font-weight: 650; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .5rem 0 1rem; }
+label { color: var(--muted); font-size: .88rem; font-weight: 600; }
+input, select, button { font: inherit; }
+select, input { display: block; margin-top: .25rem; width: 100%; min-width: 0; min-height: 2.65rem; padding: .45rem .6rem; border: 1px solid #819489; border-radius: .45rem; background: white; color: var(--ink); font-size: 1rem; }
+button { padding: .55rem 1rem; min-height: 2.65rem; border: 1px solid var(--pine); border-radius: .55rem; color: white; background: var(--pine); font-weight: 650; cursor: pointer; }
+button:hover:enabled { background: #315d50; }
+button:disabled { background: #e8ece7; border-color: #d8dfd9; color: #546159; cursor: default; }
+.evidence p { margin-top: .4rem; }
+.evidence .milestone { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-top: .9rem; padding-top: .65rem; border-top: 1px solid #ccd8c8; }
+.decision { align-items: center; padding: .9rem 0; }
+.references { margin-top: .9rem; }
+.references summary { width: fit-content; padding-block: .3rem; color: var(--pine); font-weight: 650; cursor: pointer; }
+.references dl { margin-top: .5rem; font-size: .88rem; }
+.references dl > div + div { margin-top: .65rem; }
+.history { margin-top: 1.25rem; }
+.history-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .7rem 1rem; }
+.history-heading p { max-width: 65ch; margin-bottom: 0; }
+.secondary { background: white; color: var(--pine); }
+.secondary:hover:enabled { background: #f0f4e9; }
+#transactions { padding: 0; list-style: none; margin-top: 1.25rem; }
+#transactions li { padding: .8rem 0; border-top: 1px solid var(--border); }
+.receipt { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; }
+.block { font-size: .83rem; color: var(--muted); }
+.hash { display: block; margin-top: .25rem; font-size: .83rem; overflow-wrap: anywhere; color: var(--muted); }
+@media (max-width: 44rem) {
+  .contracts { grid-template-columns: minmax(0, 1fr); }
+  .rehearsal { margin-top: .6rem; }
+}
