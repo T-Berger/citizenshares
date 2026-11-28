@@ -119,7 +119,15 @@ function createFundingPanel(project) {
   }
 
   const links = makeNode("div", "popup-project-links", "");
-  addProjectLinks(links, project);
+  const offerLink = addProjectLinks(links, project);
+  if (offerLink && project.id === "valley-cycle-lockers") {
+    offerLink.textContent = offer
+      ? "Read the " + offer.price.replace(/\.00$/, "") + " practice offer"
+      : "Read the practice offer";
+    offerLink.removeAttribute("aria-label");
+    offerLink.classList.add("popup-terms");
+    hero.after(offerLink);
+  }
   const cardLink = makeNode("a", "offer-link", "Show project card");
   cardLink.href = "#card-" + project.id;
   links.append(cardLink);
@@ -207,6 +215,7 @@ function addProjectLinks(container, project) {
     offerLink.href = path + "/offer?version=" + project.offer_version;
     offerLink.setAttribute("aria-label", "Read the share offer for " + project.name);
     container.append(offerLink);
+    return offerLink;
   }
 }
 
