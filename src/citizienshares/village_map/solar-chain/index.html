@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mill roof solar · Smart contract rehearsal · CitizenShares</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/solar-chain/demo.css">
+  <script type="module" src="/solar-chain/demo.js"></script>
+</head>
+<body>
+  <a href="#rehearsal-title" class="skip-link">Skip to rehearsal</a>
+  <!-- site-header -->
+  <main class="rehearsal">
+    <a class="back" href="/projects/mill-roof/offer?version=2"><span aria-hidden="true">←</span> Return to the Mill roof solar offer</a>
+    <header class="intro">
+      <p class="context">Mill roof solar · Offer version 2</p>
+      <h1 id="rehearsal-title" tabindex="-1">Smart contract rehearsal</h1>
+      <p>Issue fictional shares and review the solar installation on a test chain in this browser tab. No money moves and no ownership rights are created.</p>
+    </header>
+    <p id="feedback" role="status">Loading the local test chain…</p>
+    <noscript>Enable JavaScript to run the test chain in this tab.</noscript>
+    <div class="contracts">
+      <section class="contract" aria-labelledby="register-title">
+        <h2 id="register-title">Share register</h2>
+        <p class="lead">The registrar can issue ordinary shares to two fictional holders.</p>
+        <dl class="totals">
+          <div><dt>Total issued</dt><dd id="issued">—</dd></div>
+          <div><dt>Issue cap</dt><dd id="cap">—</dd></div>
+        </dl>
+        <dl class="holdings" aria-label="Fictional share balances">
+          <div><dt>Alder</dt><dd id="alder">—</dd></div>
+          <div><dt>Willow</dt><dd id="willow">—</dd></div>
+        </dl>
+        <form id="issue-form">
+          <fieldset id="issue-fields" disabled>
+            <legend>Issue as registrar</legend>
+            <div class="inputs">
+              <label>Holder
+                <select id="holder"><option value="0">Alder</option><option value="1">Willow</option></select>
+              </label>
+              <label>Number of shares
+                <input id="units" type="number" inputmode="numeric" required min="1" step="1" value="1">
+              </label>
+            </div>
+            <button type="submit">Issue shares</button>
+          </fieldset>
+        </form>
+      </section>
+      <section class="contract" aria-labelledby="agreement-title">
+        <h2 id="agreement-title">Project agreement</h2>
+        <p class="lead">The issuer submits the commissioning report. An independent reviewer checks it and approves the milestone.</p>
+        <div class="evidence">
+          <h3>Evidence for review</h3>
+          <p id="report">Loading the commissioning report…</p>
+          <p class="milestone"><span>Milestone</span> <strong id="milestone">—</strong></p>
+        </div>
+        <div class="decision">
+          <h3>Issuer</h3>
+          <button id="submit" type="button" disabled>Submit evidence</button>
+        </div>
+        <div class="decision">
+          <h3>Independent reviewer</h3>
+          <button id="approve" type="button" disabled>Approve milestone</button>
+        </div>
+        <details class="references">
+          <summary>Contract fingerprints</summary>
+          <dl>
+            <div><dt>Published offer v2 · SHA-256</dt><dd><code id="terms-hash" class="hash">—</code></dd></div>
+            <div><dt>Submitted evidence · SHA-256</dt><dd><code id="evidence-hash" class="hash">—</code></dd></div>
+          </dl>
+        </details>
+      </section>
+    </div>
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <div>
+          <h2 id="history-title">Transaction history</h2>
+          <p>Each deployment and contract action has a block number and transaction hash. This history survives a refresh in this tab.</p>
+        </div>
+        <button class="secondary" id="reset" type="button" disabled>Reset rehearsal</button>
+      </div>
+      <ol id="transactions" aria-label="Transactions, newest first"></ol>
+    </section>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

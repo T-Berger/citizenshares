@@ -4,6 +4,8 @@ A neighbor following the fictional solar project should be able to see what the 
 
 **Start with** the project ID and one published version from [Offer terms](02-offer-terms.md). This contract can be prototyped alongside subscriptions using fictional parties and evidence.
 
+The [Mill roof solar rehearsal](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts) fingerprints the archived version 2 terms and a fictional commissioning report. The issuer submits the report and the reviewer can approve it once. Returning evidence, amendments and disputes are still planned.
+
 ## Subtasks
 
 - [ ] **AGREE-01** Record a project ID, agreement version and fingerprint of its public terms. The fixture matches the original public document and detects a changed copy.

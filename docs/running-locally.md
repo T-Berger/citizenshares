@@ -43,6 +43,22 @@ Use a fictional account and project in a test environment. Record the published 
 uv run --locked pytest tests/test_practice_receipts.py
 ```
 
+## Try the Mill roof solar contracts
+
+Open the [Mill roof solar rehearsal](https://citizenshares-production.up.railway.app/projects/mill-roof/contracts) or visit `/projects/mill-roof/contracts` on the local server. Each tab deploys a share register and project agreement on its own Ethereum test chain. The page plays the registrar, issuer and reviewer with separate fictional accounts.
+
+1. Choose Alder or Willow, enter ten shares and issue them as registrar. The holder balance and the issued total each increase by ten. The register has a 4,000-share cap, derived from the version 2 target of €100,000 at €25 per share.
+2. As issuer, submit the sample commissioning report. As reviewer, approve the submitted evidence. The transaction history shows the block and signed transaction hash for each action.
+3. Reload the same tab to revisit the result, or reset the rehearsal to deploy fresh contracts. The test shares carry no ownership rights. The demo operates independently of resident accounts and payment or subscription records.
+
+The Python package includes the prebuilt browser runtime. To rebuild from the Solidity and JavaScript sources with Node.js 22 or later, run the following from the repository root.
+
+```sh
+npm ci --prefix contracts
+npm run build --prefix contracts
+npm test --prefix contracts
+```
+
 ## Try resident participation
 
 1. Open `/ideas` in a signed-out browser to read what residents have posted. Register or sign in from the board, then publish an idea. You choose when to publish it under your username. Your own entries include a removal action.

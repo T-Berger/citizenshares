@@ -7,5 +7,6 @@ dist/
 .env
 .env.*
 .DS_Store
+contracts/node_modules/
 accounts.sqlite3
 accounts.sqlite3-*
