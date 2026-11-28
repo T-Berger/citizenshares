@@ -1,14 +1,14 @@
-# Citizienshares.com
+# CitizenShares
 
-![Citizienshares.com village wordmark](brand/wordmark.svg)
+<img src="brand/mark.svg" alt="Two village roofs sharing a doorway" width="72" height="72">
 
-Imagine neighbors putting solar panels on the village hall. Who would own the panels, what would electricity sales pay for, and who would have a vote? Citizienshares.com is a proposed investment platform where neighbors could find a local business on a map, read its plans and risks, and decide whether to buy shares. After the shares are issued, shareholders could follow the accounts and see what their investment helped build.
+Imagine neighbors putting solar panels on the village hall. Who would own the panels, what would electricity sales pay for, and who would have a vote? CitizenShares is a proposed investment platform where neighbors could find a local business on a map, read its plans and risks, and decide whether to buy shares. After the shares are issued, shareholders could follow the accounts and see what their investment helped build.
 
 There’s also a place for **community supporters**. A neighbor might help at a village meeting or donate to a local association that helps households with energy bills. Each charitable appeal has its own recipient and goal. Gifts and volunteer work confer no shares.
 
 ## Help shape the project
 
-We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizienshares/issues/new) · [How to contribute](CONTRIBUTING.md)
+We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizenshares/issues/new) · [How to contribute](CONTRIBUTING.md)
 
 ## Short feature plan
 
@@ -22,7 +22,19 @@ We welcome neighbors, organizers, designers and developers. If you know your vil
 
 **Proposed first pilot.** Model one rooftop solar company issuing one class of ordinary shares in one EU country. Start with a fictional offer and a provider sandbox. Choose the jurisdiction, confirm instrument eligibility and agree on the authorized provider and payment arrangements before marketing a real offer. [Use cases and delivery plan](docs/platform-plan.md) · [EU launch brief](docs/eu-launch.md) · [Payment design](docs/mollie.md)
 
-**Available today.** The repository contains the visual identity and a Python starter for the optional donation flow. The investment journey, map, supporter features and smart contracts are planned.
+**Available today.** Try the interactive village map, the visual identity and the optional donation sandbox. Investment subscriptions, supporter accounts and smart contracts are planned.
+
+## Explore the village map
+
+From the repository root, start the local map with [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```sh
+uv run --locked citizenshares map
+```
+
+Open [the local village map](http://127.0.0.1:8000/) to explore three fictional projects around Feldheim, Germany. Select a sector or choose a project from the list to find its solar site, heating route or broadband service area. Use `--port 8001` if port 8000 is busy. Press Ctrl+C in the terminal to stop the server.
+
+The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online with attribution to OpenStreetMap contributors. The local demo needs no API key. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 ## Try the donation sandbox
 
@@ -30,13 +42,13 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run 
 
 ```sh
 uv sync --locked
-uv run citizienshares preview
+uv run citizenshares preview
 ```
 
 To try hosted checkout, put your own Mollie **test** API key in a local, git-ignored `.env` file under `MOLLIE_TEST_API_KEY`. The command prints a single-use link for the test profile. You can simulate payment in Mollie’s checkout and inspect the result in its test dashboard. The starter does not maintain campaign balances. [Mollie test mode](https://docs.mollie.com/reference/testing) · [Payment Links API](https://docs.mollie.com/reference/create-payment-link)
 
 ```sh
-uv run --env-file .env citizienshares checkout
+uv run --env-file .env citizenshares checkout
 ```
 
 ## Design and development

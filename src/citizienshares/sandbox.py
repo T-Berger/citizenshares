@@ -1,4 +1,4 @@
-"""Preview a village donation or create a single-use Mollie test checkout."""
+"""Explore the village map or try a Mollie test donation."""
 
 import argparse
 import json
@@ -6,6 +6,8 @@ import os
 import sys
 
 import httpx
+
+from .map_server import serve_map
 
 LINKS_ENDPOINT = "https://api.mollie.com/v2/payment-links"
 
@@ -42,7 +44,13 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("preview", help="Print the example request offline")
     commands.add_parser("checkout", help="Create a €5.00 single-use test payment link")
+    map_command = commands.add_parser("map", help="Serve the village map on your computer")
+    map_command.add_argument("--port", type=int, default=8000, help="Local port (default 8000)")
     args = parser.parse_args()
+    if args.command == "map":
+        if not 0 <= args.port <= 65535:
+            map_command.error("--port must be between 0 and 65535")
+        return serve_map(args.port)
     if args.command == "preview":
         print(json.dumps(example_donation(), indent=2))
         return 0

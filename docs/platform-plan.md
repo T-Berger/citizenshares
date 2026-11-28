@@ -8,6 +8,10 @@ A neighbor opens the village map to see which local businesses are raising capit
 | Village heating network | Route of proposed heat pipes | Connection fees and heat sales | How many homes must connect to cover construction and running costs? |
 | Rural broadband operator | Proposed service area | Subscriber fees | How would lower take-up affect the business, and how long might investors need to hold their shares? |
 
+## Local map demo
+
+The [village map](../README.md#explore-the-village-map) renders a point, a route and an area using Leaflet with OpenStreetMap tiles. Its sector filter and project list work with fictional locations and projects around Feldheim. Offer terms, subscriptions and live project data are future work.
+
 ## First investment pilot
 
 Use a rooftop solar operating company and one ordinary share class as the design example. A company, country and provider still need to be selected. Each step below is proposed.

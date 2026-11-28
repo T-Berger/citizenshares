@@ -1,0 +1,2 @@
+# Keep the bundled Leaflet release byte-for-byte as distributed upstream.
+src/citizienshares/village_map/vendor/** -text whitespace=trailing-space,cr-at-eol linguist-vendored

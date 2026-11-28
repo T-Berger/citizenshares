@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Village map · Feldheim</title>
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./map.css">
+  <script src="./vendor/leaflet.js" defer></script>
+  <script src="./map.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        Village map
+      </div>
+      <span class="region">Brandenburg, Germany</span>
+    </div>
+  </header>
+  <main>
+    <h1>Projects around Feldheim</h1>
+    <p class="introduction">Explore fictional village investment projects on a real map.</p>
+
+    <div class="workspace">
+      <section class="directory" aria-labelledby="directory-title">
+        <div class="section-heading">
+          <h2 id="directory-title">Project directory</h2>
+          <span id="count" role="status"></span>
+        </div>
+        <label for="sector">Sector</label>
+        <select id="sector">
+          <option value="all">All sectors</option>
+          <option value="solar">Solar</option>
+          <option value="heating">Heating</option>
+          <option value="broadband">Broadband</option>
+        </select>
+        <ul id="projects"></ul>
+        <noscript>
+          <p>Enable JavaScript to use the map. The fictional projects are Mill roof solar (installation site), Village heat loop (pipe route), and Fieldlink broadband (service area).</p>
+        </noscript>
+      </section>
+      <section class="map-panel" aria-label="Project map">
+        <div id="map" aria-label="Feldheim map. Use arrow keys to pan and plus or minus to zoom." role="region"></div>
+        <button type="button" id="reset-view" hidden>Reset view</button>
+        <p id="map-status" role="status" hidden></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
