@@ -23,3 +23,7 @@
 #guide-result dt { margin-top: .6rem; font-weight: 650; }
 #guide-result dd { margin: .15rem 0 0; }
 .project-return { margin-top: 1.4rem; }
+.scic-guide { margin-top: 1.15rem; scroll-margin-top: 1rem; }
+.scic-guide h3 { margin: 1.25rem 0 .4rem; color: var(--pine); }
+.scic-guide p, .scic-guide li { max-width: 75ch; margin-top: .6rem; line-height: 1.55; }
+.scic-guide ul { padding-inline-start: 1.35rem; }

@@ -73,6 +73,22 @@
 .coop-facts dt { color: var(--muted); font-size: .83rem; }
 .coop-facts dd { margin: .2rem 0 0; font-weight: 640; }
 .coop-overview .coop-button, .coop #coop-invite { margin-top: 1rem; }
+#coop-formation-offer { margin-top: .8rem; }
+#coop-formation-start { margin-top: .7rem; }
+#coop-formation-steps { padding-left: 1.5rem; margin: .7rem 0 0; }
+#coop-formation-steps:empty { margin: 0; }
+#coop-formation-steps > li { border-top: 1px solid var(--coop-line); padding-block: .2rem; }
+#coop-formation-steps > li::marker { color: var(--muted); }
+#coop-formation-steps summary { cursor: pointer; padding-block: .65rem; color: var(--pine); font-weight: 650; }
+.coop-step-status { display: inline-block; margin-inline-start: .3em; border-radius: .3rem; padding: .12rem .45rem; font-size: .8rem; background: #f0f2ef; color: var(--ink); }
+.coop-step-status[data-status="blocked"] { background: #fff0e5; color: #783e22; }
+.coop-step-status[data-status="done"] { background: var(--coop-soft); color: var(--pine); }
+.coop-step-fields { margin: .2rem 0 1rem; }
+.coop-step-fields dt { font-size: .85rem; color: var(--muted); margin-top: .55rem; }
+.coop-step-fields dd { margin: .15rem 0 0; }
+#coop-formation-steps form { border-top: 1px solid var(--coop-line); padding-block: 1rem .6rem; }
+.coop-step-hint { font-size: .9rem; }
+.coop-step-conflict { padding: .7rem; color: #783e22; background: #fff0e5; border-left: 3px solid #a65828; }
 .coop-disclosure { margin-top: .9rem; }
 .coop-disclosure summary, .coop-link-button { color: var(--pine); font-weight: 650; }
 .coop-disclosure summary { cursor: pointer; min-height: 2.5rem; padding-block: .55rem; }

@@ -205,6 +205,7 @@ def test_version_five_upgrade_preserves_accounts_and_existing_session(store: Pat
     owner = resident("ReturningOwner")
     owner.put(accounts.BASE + "/saved/mill-roof", json={}, headers=HEADERS)
     with closing(sqlite3.connect(store)) as db:
+        db.execute("DROP TABLE coop_formation_steps")
         db.execute("DROP TABLE project_suggestions")
         for table in ("replies", "updates", "invitations", "members", "projects"):
             db.execute(f"DROP TABLE coop_{table}")
@@ -214,4 +215,94 @@ def test_version_five_upgrade_preserves_accounts_and_existing_session(store: Pat
     assert owner.get(accounts.BASE).get_json()["saved_projects"] == ["mill-roof"]
     assert owner.get(url).get_json()["project"]["role"] == "manager"
     with closing(sqlite3.connect(store)) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+
+
+def test_french_solar_formation_steps_are_private_and_opt_in(store: Path) -> None:
+    manager = resident("SolarManager")
+    member = resident("RoofMember")
+    outsider = resident("OtherRoof")
+    project = create_project(manager)
+    other_project = create_project(manager, "A different project")
+    formation = project + "/formation"
+    entry = {"status": "done", "note": "Brief F-01 reviewed with the roof holder.", "revision": 0}
+    with closing(sqlite3.connect(store)) as db:
+        # An existing version-seven workspace has no formation records to backfill.
+        db.execute("DROP TABLE coop_formation_steps")
+        db.execute("PRAGMA user_version = 7")
+        db.commit()
+
+    assert manager.get(project).get_json()["formation"] is None
+    assert manager.put(formation + "/brief", json=entry, headers=HEADERS).status_code == 404
+    assert manager.post(formation, json={"status": "active"}, headers=HEADERS).status_code == 400
+    assert manager.post(formation, json={}).status_code == 403
+    assert Client(create_app()).post(formation, json={}, headers=HEADERS).status_code == 401
+    assert outsider.post(formation, json={}, headers=HEADERS).status_code == 404
+    token = invitation(manager, project)
+    assert member.post(ROOT + "/redeem", json={"token": token}, headers=HEADERS).status_code == 200
+    assert member.post(formation, json={}, headers=HEADERS).status_code == 403
+    created = manager.post(formation, json={}, headers=HEADERS)
+    assert created.status_code == 201 and created.cache_control.no_store
+    initial = created.get_json()["formation"]["steps"]
+    assert [s["id"] for s in initial] == [
+        "brief",
+        "founders",
+        "governance",
+        "incorporation",
+        "registration",
+        "handoff",
+    ]
+    assert all(s["revision"] == 0 and s["status"] == "open" and s["note"] == "" for s in initial)
+    assert all(all(s[key] for key in ("title", "owner", "action", "completion")) for s in initial)
+    assert member.put(formation + "/brief", json=entry, headers=HEADERS).status_code == 403
+    assert outsider.put(formation + "/brief", json=entry, headers=HEADERS).status_code == 404
+    assert manager.put(formation + "/unknown", json=entry, headers=HEADERS).status_code == 404
+    changed = manager.put(formation + "/brief", json=entry, headers=HEADERS)
+    assert changed.status_code == 200
+    saved = changed.get_json()["formation"]
+    assert saved["steps"][0] == {**initial[0], **entry, "revision": 1}
+    assert saved["steps"][1:] == initial[1:]
+    assert member.get(project).get_json()["formation"] == saved
+    assert manager.get(other_project).get_json()["formation"] is None
+    assert manager.get(project).get_json()["project"]["status"] == "planning"
+    retry = manager.post(formation, json={}, headers=HEADERS)
+    assert retry.status_code == 200 and retry.get_json()["formation"] == saved
+    assert manager.put(formation + "/brief", json=entry, headers=HEADERS).get_json() == {
+        "formation": saved
+    }
+    stale = manager.put(formation + "/brief", json=entry | {"status": "working"}, headers=HEADERS)
+    assert stale.status_code == 409 and stale.get_json()["current_step"] == saved["steps"][0]
+    assert (
+        manager.delete(
+            project + "/members", json={"username": "RoofMember"}, headers=HEADERS
+        ).status_code
+        == 200
+    )
+    assert member.get(project).status_code == 404
+    assert manager.get(project).get_json()["formation"] == saved
+
+
+def test_formation_rejects_invalid_progress_before_saving() -> None:
+    manager = resident("FormationOwner")
+    project = create_project(manager)
+    start = manager.post(project + "/formation", json={}, headers=HEADERS).get_json()
+    url = project + "/formation/registration"
+    valid = {"status": "blocked", "note": "Filing correction with the authorized filer."}
+    for invalid in (
+        {"status": "registered"},
+        {"status": "done", "note": "  "},
+        {"note": ""},
+        {"note": "x" * 301},
+        {"note": 123},
+        {"revision": True},
+        {"revision": -1},
+        {"owner": "Other"},
+    ):
+        assert manager.put(url, json=valid | invalid, headers=HEADERS).status_code == 400
+    assert manager.get(project).get_json()["formation"] == start["formation"]
+    saved = manager.put(url, json=valid, headers=HEADERS)
+    assert saved.status_code == 200
+    assert manager.put(url, json={**valid, "status": "open"}, headers=HEADERS).status_code == 409
+    updated = manager.put(url, json={**valid, "status": "working", "revision": 1}, headers=HEADERS)
+    step = updated.get_json()["formation"]["steps"][4]
+    assert (step["status"], step["revision"]) == ("working", 2)

@@ -145,6 +145,19 @@ def test_older_clients_get_the_undecided_jurisdiction(api: Client) -> None:
     )
 
 
+def test_scic_formation_is_a_french_planning_option(api: Client) -> None:
+    body = {**PLANNING, "jurisdiction": "france", "question": "How would we form a SCIC?"}
+    plan = ask(api, body)
+    assert "legifrance.gouv.fr" in plan["topics"][0]["source"]["url"]
+    assert "founding members" in plan["tasks"][0]["milestone"]
+    assert all(
+        "SCIC" not in row["title"]
+        for row in ask(api, {**body, "jurisdiction": "germany"})["topics"]
+    )
+    guide_page = api.get("/legal-guide").get_data(as_text=True)
+    assert 'id="french-solar-scic"' in guide_page and 'href="/cooperatives"' in guide_page
+
+
 def test_uk_privacy_and_equity_cite_the_appropriate_uk_authorities(api: Client) -> None:
     result = ask(
         api,

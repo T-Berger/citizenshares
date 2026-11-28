@@ -79,6 +79,37 @@
             </dl>
             <button type="button" class="coop-button coop-secondary" id="coop-edit" hidden>Edit project</button>
           </section>
+          <section class="coop-card" id="coop-formation" aria-labelledby="coop-formation-title" hidden>
+            <h2 id="coop-formation-title" tabindex="-1">French solar SCIC formation</h2>
+            <p><a href="/legal-guide#french-solar-scic">Read the French solar cooperative formation guide</a></p>
+            <div id="coop-formation-offer" hidden>
+              <p>Start a checklist for this project to coordinate the founders, agree one vote per member and prepare the filing.</p>
+              <button type="button" class="coop-button coop-secondary" id="coop-formation-start">Start formation checklist</button>
+            </div>
+            <p id="coop-formation-access" class="coop-muted" hidden>Workspace invitations give access to this checklist. The cooperative records legal membership and voting rights in its own register.</p>
+            <p id="coop-formation-progress" class="coop-muted"></p>
+            <ol id="coop-formation-steps" aria-label="Formation steps"></ol>
+            <template id="coop-formation-step">
+              <li>
+                <details>
+                  <summary><span class="coop-step-title"></span> <span class="coop-step-status"></span></summary>
+                  <dl class="coop-step-fields">
+                    <dt>Responsible role</dt><dd data-field="owner"></dd>
+                    <dt>Next action</dt><dd data-field="action"></dd>
+                    <dt>Completion check</dt><dd data-field="completion"></dd>
+                    <dt data-saved-note>Handoff note</dt><dd data-field="note"></dd>
+                  </dl>
+                  <form method="post">
+                    <div><label class="coop-step-select-label">Status</label><select name="status"></select></div>
+                    <label>Handoff note or evidence reference<textarea name="note" rows="2" maxlength="300"></textarea></label>
+                    <p class="coop-muted coop-step-hint"></p>
+                    <p class="coop-step-conflict" role="alert" hidden></p>
+                    <button class="coop-button coop-secondary" type="submit">Save step</button>
+                  </form>
+                </details>
+              </li>
+            </template>
+          </section>
           <section class="coop-card" aria-labelledby="coop-updates-title">
             <h2 id="coop-updates-title" tabindex="-1">Shareholder updates</h2>
             <details id="coop-compose" class="coop-disclosure" hidden>

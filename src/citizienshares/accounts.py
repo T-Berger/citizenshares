@@ -31,6 +31,7 @@ from . import (
     practice_reporting,
     practice_settlement,
     project_suggestions,
+    scic_workflow,
 )
 from .offer_repository import OfferRepository, ProjectConflictError
 
@@ -118,6 +119,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
                 "BEGIN IMMEDIATE;\n"
                 + project_suggestions.SCHEMA
                 + "PRAGMA user_version = 7; COMMIT;"
+            )
+        if version < 8:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + scic_workflow.SCHEMA + "PRAGMA user_version = 8; COMMIT;"
             )
         with db:
             yield db
