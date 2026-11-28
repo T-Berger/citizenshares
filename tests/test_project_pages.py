@@ -59,6 +59,21 @@ def test_navigation_connects_the_public_pages_and_organizer(
     assert client.get("/village-panorama.jpg").status_code == 404
 
 
+def test_directory_serves_its_featured_profile_and_documentary_photos(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    client = Client(create_app())
+    home = client.get("/").text
+    assert 'href="/projects/exelby-green-dragon"' in home
+    assert 'src="/directory-feature.webp"' in home
+    assert client.get("/projects/exelby-green-dragon").status_code == 200
+    for path in ("/directory-feature.webp", "/directory-cloughjordan-community-farm.webp"):
+        asset = client.get(path)
+        assert asset.status_code == 200 and asset.mimetype == "image/webp", path
+        assert asset.data[:4] == b"RIFF" and asset.data[8:12] == b"WEBP", path
+
+
 def test_proposal_planner_is_linked_and_serves_its_public_assets(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

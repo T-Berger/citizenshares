@@ -19,6 +19,8 @@ compare.js
 cooperatives.css
 cooperatives.html
 cooperatives.js
+directory-cloughjordan-community-farm.webp
+directory-feature.webp
 donate.css
 donate.html
 donate.js

@@ -6,6 +6,7 @@ const countrySelect = document.querySelector("#country");
 const regionSelect = document.querySelector("#region");
 const categorySelect = document.querySelector("#category");
 const categoryPills = document.querySelector("#category-pills");
+const filterCount = document.getElementById("filter-count");
 const instrumentSelect = document.querySelector("#instrument");
 const stageSelect = document.querySelector("#offer-stage");
 const count = document.querySelector("#count");
@@ -102,7 +103,7 @@ function createFundingPanel(project) {
   );
   popup.append(hero);
   if (project.location_precision === "town") popup.append(makeNode("p", "popup-summary", project.shape));
-  popup.append(makeNode("p", "popup-summary", reference ? project.source_note.fact : project.detail));
+  popup.append(makeNode("p", "popup-summary", (reference && project.source_note?.fact) || project.detail));
   if (project.geometry.type === "Point") {
     const point = layers.get(project.id).getLatLng();
     const neighbors = projects.filter(other => other.geometry.type === "Point" &&
@@ -200,19 +201,37 @@ function createFundingPanel(project) {
   return popup;
 }
 
-function addProjectLinks(container, project) {
+function addCardFact(list, label, value, quantity) {
+  const term = document.createElement("div");
+  const description = document.createElement("dd");
+  description.append(value);
+  if (quantity) description.append(" ", makeNode("span", "card-quantity", "(" + quantity + ")"));
+  term.append(makeNode("dt", "", label), description);
+  list.append(term);
+}
+
+function addProjectLinks(container, project, cardFacts) {
   const path = "/projects/" + encodeURIComponent(project.id);
   const reference = project.source === "public_reference";
-  const label = "View project details";
+  const label = cardFacts ? "Project profile" : "View project details";
   const detailLink = makeNode("a", "offer-link", label);
   detailLink.href = path;
   detailLink.setAttribute("aria-label", label + " for " + project.name);
   container.append(detailLink);
-  if (reference && URL.canParse(project.source_note.url) && new URL(project.source_note.url).protocol === "https:") {
-    const source = makeNode("a", "offer-link", "Original project page");
-    source.href = project.source_note.url;
-    source.setAttribute("aria-label", "Original project page for " + project.name);
-    container.append(source);
+  if (reference) {
+    const note = project.source_note;
+    let source = note?.publisher || note?.title;
+    if (URL.canParse(note?.url) && new URL(note.url).protocol === "https:") {
+      const link = makeNode("a", "offer-link", (cardFacts && source) || "Original project page");
+      link.href = note.url;
+      link.setAttribute("aria-label", (cardFacts && source ? source + ", source for " : "Original project page for ") + project.name);
+      if (!cardFacts) container.append(link);
+      source = link;
+    }
+    if (cardFacts && source) {
+      addCardFact(cardFacts, "Source", source);
+      cardFacts.hidden = false;
+    }
   }
   if (!reference && project.offer_version) {
     const offerLink = makeNode("a", "offer-link", "Read the share offer");
@@ -291,13 +310,49 @@ async function toggleBookmark(project, button, status) {
   }
 }
 
+const directoryPhotos = new Map([
+  ["exelby-green-dragon", {
+    src: "/directory-feature.webp",
+    caption: "The Green Dragon, Exelby.",
+    photographer: "Ian S",
+    source: "https://www.geograph.org.uk/photo/6619269",
+    licence: "CC BY-SA 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
+  }],
+  ["cloughjordan-community-farm", {
+    src: "/directory-cloughjordan-community-farm.webp",
+    caption: "A guided walk at Cloughjordan Community Farm.",
+    photographer: "CODECS, Practice Abstract 21, p. 4",
+    source: "https://www.horizoncodecs.eu/wp-content/uploads/2026/10/CODECS-WP5_PA21_ON-FARM-DEMO_Cloughjordan-Food-Hub.pdf#page=4",
+    licence: "CC BY",
+    licenceUrl: "https://creativecommons.org/licenses/by/",
+  }],
+]);
+
+function cardPhoto(photo) {
+  const figure = makeNode("figure", "card-photo", "");
+  const image = document.createElement("img");
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.width = 144;
+  image.height = 160;
+  image.alt = "";
+  image.src = photo.src;
+  const credit = makeNode("a", "", photo.photographer);
+  credit.href = photo.source;
+  const licence = makeNode("a", "", photo.licence);
+  licence.href = photo.licenceUrl;
+  const caption = document.createElement("figcaption");
+  caption.append(makeNode("span", "card-photo-caption", photo.caption), credit, " · ", licence);
+  figure.append(image, caption);
+  return figure;
+}
+
 function createCard(project, category) {
   const item = makeNode("li", "project", "");
   item.dataset.category = category.id;
-  const art = makeNode("div", "card-art", "");
-  art.setAttribute("aria-hidden", "true");
-  art.append(icon(document.getElementById("icon-" + category.id) ? category.id : "pin"));
-  const topline = makeNode("div", "card-topline", "");
+  const header = makeNode("header", "card-header", "");
+  const topline = makeNode("p", "card-topline", "");
   const stage = makeNode("span", "card-stage", projectStatus(project));
   const bookmark = makeNode("button", "card-save", "");
   bookmark.type = "button";
@@ -306,13 +361,13 @@ function createCard(project, category) {
   const saveStatus = makeNode("p", "card-save-status", "");
   saveStatus.setAttribute("role", "status");
   bookmark.addEventListener("click", () => toggleBookmark(project, bookmark, saveStatus));
-  topline.append(makeNode("span", "card-category", category.label), stage, bookmark);
+  topline.append(makeNode("span", "card-category", category.label), " · ", stage);
 
-  const body = makeNode("div", "card-body", "");
+  const body = makeNode("article", "card-body", "");
   const village = makeNode("p", "card-village", locationLabel(project));
-  village.prepend(icon("pin"));
   const heading = makeNode("h3", "card-heading", "");
-  const button = makeNode("button", "project-name", project.name);
+  const button = makeNode("button", "project-name", "");
+  button.append(makeNode("span", "", project.name));
   button.type = "button";
   button.id = "card-" + project.id;
   heading.append(button);
@@ -335,12 +390,18 @@ function createCard(project, category) {
   button.setAttribute("aria-expanded", "false");
   button.addEventListener("click", () => selectProject(selectedId === project.id ? null : project.id));
 
-  const offerTerms = makeNode("dl", "card-terms", "");
+  const reference = project.source === "public_reference";
+  const offerTerms = makeNode("dl", reference ? "card-terms card-source" : "card-terms", "");
   offerTerms.hidden = true;
   const links = makeNode("div", "card-links", "");
-  addProjectLinks(links, project);
-  body.append(topline, heading, village, summary, offerTerms, detail, links, saveStatus);
-  item.append(art, body);
+  addProjectLinks(links, project, offerTerms);
+  header.append(topline, heading, village, bookmark);
+  const copy = makeNode("div", "card-copy", "");
+  copy.append(header, summary, offerTerms, detail, links, saveStatus);
+  const photo = reference && directoryPhotos.get(project.id);
+  if (photo) body.append(cardPhoto(photo));
+  body.append(copy);
+  item.append(body);
   directory.append(item);
   cards.set(project.id, { project, item, button, detail, offerTerms, stage, bookmark });
   function highlightPin() {
@@ -368,9 +429,9 @@ function setUpCategories(categories) {
 }
 
 async function displayOfferTerms() {
-  const published = projects.filter(project => project.offer_version);
+  const published = projects.filter(project => project.offer_version && project.source !== "public_reference");
   if (!published.length) return;
-  const { formatDate, formatEuros, formatMinimum } = await import("./offer-format.js");
+  const { formatDate, formatEuros, formatMinimum, formatShares } = await import("./offer-format.js");
   let current = new Map();
   try {
     const offers = await readCatalogFile("/api/v1/offers");
@@ -390,31 +451,29 @@ async function displayOfferTerms() {
         !Number.isSafeInteger(offer.unit_price_minor) || offer.unit_price_minor < 1 || !hasText(offer.share_class)) {
       throw new Error("Unexpected offer record");
     }
-    const stage = offer.closes_on < today ? "past" : offer.published_on > today ? "upcoming" : "current";
+    const closingDate = hasText(offer.closes_on) ? formatDate(offer.closes_on) : null;
+    let stage = null;
+    if (closingDate && hasText(offer.published_on)) {
+      stage = offer.closes_on < today ? "past" : offer.published_on > today ? "upcoming" : "current";
+    }
     const minimum = BigInt(offer.minimum_units) * BigInt(offer.unit_price_minor);
     const card = cards.get(project.id);
-    const facts = [
-      ["Minimum subscription", formatMinimum(offer)], ["Capital target", formatEuros(offer.target_minor)],
-    ];
-    const details = makeNode("dl", "card-terms", "");
-    for (const [label, value] of [["Issuer", offer.issuer], ["Closing date", formatDate(offer.closes_on)]]) {
-      const term = document.createElement("div");
-      term.append(makeNode("dt", "", label), makeNode("dd", "", value));
-      details.append(term);
-    }
-    card.detail.prepend(details);
-    for (const [label, value] of facts) {
-      const term = document.createElement("div");
-      term.append(makeNode("dt", "", label), makeNode("dd", "", value));
-      card.offerTerms.append(term);
+    const details = makeNode("dl", "card-terms card-dated-terms", "");
+    if (hasText(offer.issuer)) addCardFact(details, "Issuer", offer.issuer);
+    if (closingDate) addCardFact(details, "Closing date", closingDate);
+    if (details.childElementCount) card.detail.prepend(details);
+    const entry = formatEuros(minimum).replace(/\.00$/, "");
+    addCardFact(card.offerTerms, "Minimum subscription", entry, formatShares(offer.minimum_units));
+    if (Number.isSafeInteger(offer.target_minor) && offer.target_minor > 0) {
+      addCardFact(card.offerTerms, "Capital target", formatEuros(offer.target_minor).replace(/\.00$/, ""));
     }
     card.offerTerms.hidden = false;
     const labels = { past: "Past practice offer", upcoming: "Upcoming practice offer", current: "Current practice offer" };
-    card.stage.textContent = labels[stage];
+    if (stage) card.stage.textContent = labels[stage];
     const versionQuery = new URLSearchParams({ offer_id: offer.offer_id, version: offer.version, units: 1 });
     offerFilters.set(project.id, {
       instrument: offer.share_class, stage, minimum, minimumLabel: formatMinimum(offer),
-      price: formatEuros(offer.unit_price_minor), entry: formatEuros(minimum).replace(/\.00$/, ""),
+      price: formatEuros(offer.unit_price_minor), entry,
       singleShareUrl: offer.minimum_units === 1
         ? "/projects/" + encodeURIComponent(project.id) + "/offer/provider?" + versionQuery : null,
     });
@@ -499,7 +558,43 @@ function orderedProjects() {
   });
 }
 
+function setupFilterDisclosure() {
+  const compact = window.matchMedia("(max-width: 1100px)");
+  const toggle = document.getElementById("filter-toggle");
+  const fields = document.getElementById("filter-fields");
+  const title = document.getElementById("filter-title");
+  let expanded = false;
+
+  function update() {
+    title.hidden = compact.matches;
+    toggle.hidden = !compact.matches;
+    fields.hidden = compact.matches && !expanded;
+    toggle.setAttribute("aria-expanded", String(!fields.hidden));
+  }
+  toggle.addEventListener("click", () => {
+    expanded = !expanded;
+    if (!expanded && fields.contains(document.activeElement)) toggle.focus();
+    update();
+  });
+  compact.addEventListener("change", () => {
+    if (compact.matches && fields.contains(document.activeElement)) expanded = true;
+    if (!compact.matches && document.activeElement === toggle) {
+      document.getElementById("reset-filters").focus();
+    }
+    update();
+  });
+  update();
+}
+
+function updateFilterCount() {
+  const active = [
+    countrySelect.value, regionSelect.value, documentedOnly.checked, instrumentSelect.value, stageSelect.value,
+  ].filter(Boolean).length;
+  filterCount.textContent = active ? active + " active" : "";
+}
+
 function showProjects({ clearSelection = false, refit = true } = {}) {
+  updateFilterCount();
   group?.clearLayers();
   const category = categorySelect.value;
   for (const pill of categoryPills.children) {
@@ -876,6 +971,7 @@ async function start() {
     (countries ? " · " + countries + (countries === 1 ? " country" : " countries") : "");
   setupViews();
   if (projects.length === 0) {
+    updateFilterCount();
     catalogStatus.textContent = "There are no projects to display.";
     catalogStatus.hidden = false;
     count.textContent = "0 projects";
@@ -926,6 +1022,7 @@ async function start() {
   viewFromHash();
 }
 
+setupFilterDisclosure();
 start();
 
 window.addEventListener("pageshow", () => {

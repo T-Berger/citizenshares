@@ -1,10 +1,16 @@
 # CitizenShares UI refresh
 
+## Homepage and project directory
+
+The homepage features the Green Dragon in Exelby. Its local profile links to the community pub society’s original prospectus and account of the purchase. The directory also includes a photograph from a guided walk at Cloughjordan Community Farm. [Directory photograph credits](directory-photograph.md)
+
+Each listing gives the project name and place. Practice offers show their minimum subscription and capital target. Documented projects identify their source. On smaller screens, secondary filters sit behind a single control that reports how many are active.
+
 ## Plan a village proposal
 
 The homepage links to a proposal planner at `/ideas/plan`. A neighbor describes an intended use, a location, a local need and a first step. The answers form a draft the neighbor can edit, copy for discussion or take to Village ideas for review before publishing. A fictional example is a tool library in Riverbend’s vacant shop. Neighbors who use tools occasionally could borrow them nearby, and a resident could start by asking the owner about a Saturday trial. [Local proposal planner](http://127.0.0.1:8000/ideas/plan) · [Village ideas](../../src/citizienshares/village_map/ideas.html)
 
-The desktop homepage pairs the planning invitation with a workshop photograph. On phones it becomes a single text link above the directory search. A useful next check is to ask a resident to draft a proposal for a familiar place, revise its first step and open it in Village ideas. Look for whether they can explain when their draft becomes public.
+The planning invitation appears above the directory search. The planner itself uses a workshop image. A useful next check is to ask a resident to draft a proposal for a familiar place, revise its first step and open it in Village ideas. Look for whether they can explain when their draft becomes public.
 
 ![The proposal planner showing project notes beside a sample repair-workshop proposal.](proposal-planner.jpg)
 
@@ -19,7 +25,7 @@ The [workshop image](../../src/citizienshares/village_map/proposal-workshop.webp
 
 ## Earlier directory study
 
-The directory findings, mockups and implementation sequence below describe an earlier design exploration. The illustrated hero, new card artwork and mobile filter disclosure are proposals. All measurements refer to the study’s baseline and mockups.
+The directory findings, mockups and implementation sequence below describe an earlier design exploration. All measurements refer to the study’s baseline and mockups.
 
 ## Directory findings
 
