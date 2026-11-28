@@ -19,6 +19,12 @@ uv run --locked citizenshares serve
 
 Open the URL printed in the terminal. Choose **Energetic Projects → Mill roof solar → Read the share offer**. Enter **10 shares** in the calculator to see **€250** at the fictional €25 unit price. You can inspect the terms, risks and dated version without an account or API keys. [Local app](http://127.0.0.1:8000/) · [Local setup, API and verification](docs/running-locally.md)
 
+## Deploy the demo to Railway
+
+1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)
+2. Open the service settings, set **Healthcheck Path** to `/healthz`, and deploy the change. The read-only demo needs no payment credentials, database or volume. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
+3. Under **Networking → Public Networking**, choose **Generate Domain** and open the HTTPS address. You should see the village map at `/` and the fictional share offer at `/projects/mill-roof/offer`. [Railway public domains](https://docs.railway.com/networking/domains/working-with-domains#railway-provided-domains)
+
 ## Help shape the project
 
 We welcome neighbors, organizers, designers and developers. If you know your village shop well, tell us what you would want to learn about it before buying a share. You can also suggest a map improvement, clarify a confusing sentence or contribute code. Ideas and questions are welcome on GitHub today. Investment subscriptions are still at the planning stage. [Open an issue](https://github.com/T-Berger/citizenshares/issues/new) · [How to contribute](CONTRIBUTING.md)

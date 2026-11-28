@@ -20,5 +20,15 @@ jobs:
       - run: uv run --locked ruff check
       - run: uv run --locked mypy
       - run: uv run --locked pytest
+      - name: Verify Railway startup
+        env:
+          PORT: "8137"
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"
+          start_command=$(jq -er '.deploy.startCommand' railpack.json)
+          sh -c "$start_command" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --max-time 5 --retry 8 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/healthz"
       - run: uv run --locked citizienshares preview
       - run: uv build
