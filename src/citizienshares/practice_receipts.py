@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from . import practice_closing
-from .offer_repository import OfferRepository, positive_integer
+from .offer_repository import OfferRepository, positive_integer, share_quantity_range
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS practice_receipts (
@@ -97,7 +97,7 @@ def confirm(
     if practice_closing.is_closed(db, project_id, version):
         return {"error": "This practice offer has already closed."}, 409
     price = offer["unit_price_minor"]
-    minimum, maximum = offer["minimum_units"], offer["target_minor"] // price
+    minimum, maximum = share_quantity_range(offer)
     if not minimum <= units <= maximum:
         return {"error": f"Choose between {minimum} and {maximum} shares for this offer."}, 400
 

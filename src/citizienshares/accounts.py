@@ -21,6 +21,7 @@ from . import (
     charity,
     community,
     cooperatives,
+    mollie_shares,
     participation,
     practice_agreements,
     practice_closing,
@@ -123,6 +124,10 @@ def account_database() -> Iterator[sqlite3.Connection]:
         if version < 8:
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + scic_workflow.SCHEMA + "PRAGMA user_version = 8; COMMIT;"
+            )
+        if version < 9:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + mollie_shares.SCHEMA + "PRAGMA user_version = 9; COMMIT;"
             )
         with db:
             yield db
@@ -343,6 +348,7 @@ def handle_accounts(
     community_route = community.ROUTE.fullmatch(action)
     cooperative_route = cooperatives.ROUTE.fullmatch(action)
     suggestion_route = project_suggestions.ROUTE.fullmatch(action)
+    mollie_route = mollie_shares.ROUTE.fullmatch(action)
     allowed: tuple[str, ...]
     if request.path == BASE or action in {"practice-settlement", "holdings"}:
         allowed = ("GET", "HEAD")
@@ -352,6 +358,8 @@ def handle_accounts(
         allowed = participation_methods
     elif cooperative_route:
         allowed = cooperatives.methods(cooperative_route)
+    elif mollie_route:
+        allowed = ("GET", "HEAD") if mollie_route[1] else ("POST",)
     elif suggestion_route:
         allowed = ("PUT",) if suggestion_route[2] else ("GET", "HEAD")
     elif community_route and repository.has_project(community_route[1]):
@@ -419,6 +427,19 @@ def handle_accounts(
             elif cooperative_route or action in {"practice-settlement", "holdings"}:
                 db.execute("BEGIN")
             now = int(time.time())
+            if mollie_route:
+                user = _session(db, token_hash, now)
+                if user is None:
+                    return _error("Sign in to use your private Mollie test checkout.", 401)
+                if (
+                    not reading
+                    and request.headers.get("X-Draft-Owner", user["username"]) != user["username"]
+                ):
+                    return _error("Your signed-in account changed. Review the offer again.", 409)
+                payload, status = mollie_shares.handle(
+                    db, user["id"], data, repository, request, mollie_route[1], now
+                )
+                return _json(payload, status)
             if cooperative_route:
                 user = _session(db, token_hash, now)
                 if (

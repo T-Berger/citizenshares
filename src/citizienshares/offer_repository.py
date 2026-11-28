@@ -8,7 +8,7 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, TypeGuard
 from uuid import uuid4
 
 from .project_submission import normalize_submission
@@ -49,13 +49,17 @@ class ProjectConflictError(ValueError):
     """The resident already used this submission reference for a different proposal."""
 
 
-def positive_integer(value: object) -> bool:
+def positive_integer(value: object) -> TypeGuard[int]:
     # The browser reads published JSON as JavaScript numbers before calculating costs.
     return type(value) is int and 0 < value < 2**53
 
 
 def has_text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def share_quantity_range(offer: Record) -> tuple[int, int]:
+    return offer["minimum_units"], offer["target_minor"] // offer["unit_price_minor"]
 
 
 def read_offer(source: Path, project_id: str, version: int) -> Record:

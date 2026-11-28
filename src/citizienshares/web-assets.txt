@@ -36,6 +36,7 @@ legal-guide.html
 legal-guide.js
 map.css
 map.js
+mollie-share.js
 new-project.css
 new-project.html
 new-project.js

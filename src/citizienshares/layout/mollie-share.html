@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>$project_name · Test share checkout · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/offer.css">
+  <script src="/mollie-share.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#test-share-title">Skip to test share checkout</a>
+  <!-- site-header -->
+  <main class="offer-page document-page" id="test-share" data-project="$project" data-reference="$reference"
+        data-offer="$offer_id" data-version="$version" data-price="$price" data-available="$available">
+    <nav class="offer-navigation" aria-label="Project navigation">
+      <a class="back-link" href="/offers/compare?mollie_test=1">← Choose another project</a>
+      <a class="back-link" href="$back">$back_name</a>
+    </nav>
+    <article class="offer-card document-sheet">
+      <header>
+        <p class="offer-kind">Mollie test checkout</p>
+        <h1 id="test-share-title" tabindex="-1">Test share payment</h1>
+        <p id="test-share-project-name" class="document-project">$project_name</p>
+      </header>
+      <p>Try a share payment for this project in Mollie’s test environment. No money moves and no shares are issued.</p>
+      <dl id="test-share-terms" class="facts" $overview_hidden>
+        <div><dt>Issuer on the offer</dt><dd>$issuer</dd></div>
+        <div><dt>Offer version</dt><dd>$version</dd></div>
+        <div><dt>Price per share</dt><dd id="test-share-price"></dd></div>
+      </dl>
+      <form id="test-share-form" class="provider-form" method="post" $form_hidden>
+        <label for="test-share-units">Number of test shares</label>
+        <input id="test-share-units" type="number" min="$minimum" max="$maximum" value="$minimum" step="1" required aria-describedby="test-share-range">
+        <p id="test-share-range">Choose $minimum to $maximum shares.</p>
+        <div class="estimate-total">
+          <span id="test-share-total-label">Test payment total</span>
+          <output id="provider-cost" for="test-share-units" aria-labelledby="test-share-total-label" aria-live="polite"></output>
+        </div>
+        <div class="document-actions"><button type="submit" id="test-share-submit" disabled>Continue to Mollie test checkout</button></div>
+      </form>
+      <section id="test-share-result" aria-labelledby="test-share-result-title" hidden>
+        <h2 id="test-share-result-title">Test payment status</h2>
+        <dl class="facts">
+          <div><dt>Verified status</dt><dd id="test-share-state"></dd></div>
+          <div><dt>Test amount</dt><dd id="test-share-amount"></dd></div>
+          <div><dt>Shares at checkout</dt><dd id="test-share-quantity"></dd></div>
+          <div><dt>Offer terms</dt><dd><a id="test-share-version">View archived version</a></dd></div>
+          <div><dt>Payment reference</dt><dd id="test-share-ref"></dd></div>
+        </dl>
+      </section>
+      <p id="test-share-notice" role="status" aria-live="polite">$reason</p>
+      <div class="document-actions">
+        <a id="test-share-login" hidden>Sign in to continue</a>
+        <a id="test-share-resume" hidden>Continue this test payment at Mollie</a>
+        <button type="button" id="test-share-refresh" hidden>Check payment status</button>
+        <a id="test-share-new" href="?mollie_test=1" hidden>Review a new test payment</a>
+      </div>
+      <noscript><p>Enable JavaScript to prepare a test checkout and check payment status.</p></noscript>
+    </article>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

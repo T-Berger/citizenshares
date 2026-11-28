@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import httpx
 
 LINKS_ENDPOINT = "https://api.mollie.com/v2/payment-links"
+NO_PAYMENT_METHODS_ENABLED = "no_payment_methods_enabled"
 
 
 def example_donation() -> dict[str, object]:
@@ -19,8 +20,29 @@ def example_donation() -> dict[str, object]:
     }
 
 
+def valid_test_key(api_key: str) -> bool:
+    return api_key.isascii() and api_key.startswith("test_") and api_key[5:].isalnum()
+
+
+def payment_method_setup_message(error: Exception) -> str | None:
+    if not isinstance(error, httpx.HTTPStatusError) or error.response.status_code != 422:
+        return None
+    try:
+        body = error.response.json()
+    except (ValueError, RecursionError):
+        return None
+    if isinstance(body, dict) and body.get("detail") == (
+        "No payment methods are enabled for this profile. Enable one in your profile settings page."
+    ):
+        return (
+            "To open test checkout, the site owner must enable a payment method "
+            "in Mollie's profile settings."
+        )
+    return None
+
+
 def create_test_link(client: httpx.Client, api_key: str) -> str:
-    if not api_key.startswith("test_") or not api_key.removeprefix("test_").isalnum():
+    if not valid_test_key(api_key):
         raise ValueError("Set MOLLIE_TEST_API_KEY to a Mollie test API key.")
 
     response = client.post(

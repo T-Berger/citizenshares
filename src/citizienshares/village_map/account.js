@@ -46,6 +46,7 @@ function setFormMode(create) {
   get("switch-access").textContent = create ? "Sign in to an existing account" : "Create an account";
   let purpose = "share ideas, save projects and try a practice investment.";
   if (returnProject) purpose = "save " + returnProject.name + ".";
+  else if (returnPage?.includes("?mollie_")) purpose = "return to this project’s Mollie test checkout.";
   else if (returnPage === "/ideas") purpose = "share your idea with the village.";
   else if (returnPage === "/cooperatives") purpose = "open your cooperative workspace.";
   else if (returnPage?.endsWith("#community-support")) purpose = "participate in this project's community activities.";
@@ -453,6 +454,18 @@ async function load() {
       } else {
         returnPage = offerPath + "?version=" + version;
       }
+    } else if (params.get("next") === "mollie-share" && projects.has(params.get("project_id"))) {
+      const offerPath = "/projects/" + encodeURIComponent(params.get("project_id")) + "/offer?";
+      const ref = params.get("mollie_share");
+      const query = new URLSearchParams();
+      if (/^MS-[0-9a-f]{32}$/.test(ref || "")) {
+        query.set("mollie_share", ref);
+      } else {
+        query.set("mollie_test", "1");
+        if (/^[1-9]\d{0,15}$/.test(version || "")) query.set("version", version);
+        if (/^[1-9]\d{0,15}$/.test(params.get("units") || "")) query.set("units", params.get("units"));
+      }
+      returnPage = offerPath + query;
     } else if (params.get("next") === "ideas") {
       returnPage = "/ideas";
     } else if (params.get("next") === "cooperatives") {

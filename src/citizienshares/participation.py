@@ -5,7 +5,7 @@ import sqlite3
 from collections.abc import Callable
 from typing import TypeGuard
 
-from .offer_repository import Record, positive_integer
+from .offer_repository import Record, positive_integer, share_quantity_range
 
 type CurrentOffer = Callable[[str], Record | None]
 type Result = tuple[dict[str, object], int]
@@ -166,7 +166,7 @@ def handle(
     if version != offer["version"]:
         return {"error": "The offer version has changed. Review the current terms."}, 409
     price = offer["unit_price_minor"]
-    minimum, maximum = offer["minimum_units"], offer["target_minor"] // price
+    minimum, maximum = share_quantity_range(offer)
     if not minimum <= units <= maximum:
         return {"error": f"Choose between {minimum} and {maximum} units."}, 400
     db.execute(

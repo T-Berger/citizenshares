@@ -3,6 +3,7 @@ import { formatDate, formatEuros, formatMinimum } from "./offer-format.js";
 const table = document.getElementById("comparison");
 const status = document.getElementById("compare-status");
 const selectors = Array.from(document.querySelectorAll("#pickers select"));
+const mollieTest = new URLSearchParams(location.search).get("mollie_test") === "1";
 
 const terms = [
   ["Issuer", offer => offer.issuer],
@@ -51,6 +52,16 @@ function renderComparison(offers) {
     link.textContent = "Read version " + offer.version;
     link.setAttribute("aria-label", link.textContent + " of " + offer.project_name);
     cell.append(profile, link);
+    if (mollieTest) {
+      const checkout = document.createElement("a");
+      checkout.className = "comparison-version";
+      checkout.href = projectPath + "/offer?" + new URLSearchParams({
+        mollie_test: "1", version: String(offer.version),
+      });
+      checkout.textContent = "Test share checkout";
+      checkout.setAttribute("aria-label", checkout.textContent + " for " + offer.project_name);
+      cell.append(checkout);
+    }
     headings.append(cell);
   }
 

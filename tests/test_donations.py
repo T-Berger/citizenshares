@@ -160,6 +160,7 @@ def test_mollie_page_shows_only_the_test_checkout(
     assert "Try the €5 practice checkout" not in page
     assert "<dd>Village Hall Repair Fund</dd>" in page
     assert 'id="test-donation-form"' in page
+    assert 'href="/offers/compare?mollie_test=1"' in page
 
 
 def test_web_checkout_creates_a_fixed_test_link_and_returns_it_safely(

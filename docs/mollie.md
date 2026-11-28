@@ -21,7 +21,15 @@ For a separate donation campaign, the proposed **Mollie Connect for Platforms** 
 2. Read the payment ID from Mollie’s per-payment webhook, look up the saved donation and fetch the payment from Mollie with the organizer’s credentials. Match the profile, amount, currency and test/live mode. Credit the campaign and issue its payment confirmation once when Mollie reports `paid`. The return page reads the stored status. [Payment status](https://docs.mollie.com/docs/connect-process-payments)
 3. Reconcile payments, fees, refunds and chargebacks against Mollie. Identify who handles disputes and funds refunds. Show the refund as complete only after checking its status. Before launch, exercise duplicate notifications, abandoned checkouts, refunds and a disabled organizer in test mode. [Refund handling](https://docs.mollie.com/docs/refunds) · [Go-live checklist](https://docs.mollie.com/docs/connect-go-live)
 
-## What the CLI does today
+## Test checkouts
+
+### Testing share payments on the platform
+
+Open the [project selector in test mode](https://citizenshares-production.up.railway.app/offers/compare?mollie_test=1), choose an offer, then select **Test share checkout**. Sign in to CitizenShares and choose a whole number of shares. The server checks the subscription period and calculates the EUR total from the published offer version. The checkout uses the website profile's `MOLLIE_TEST_API_KEY`.
+
+Choose a status on Mollie’s hosted test screen. When you return to the project, CitizenShares requests the payment from Mollie and verifies its details before displaying its status. Financing, allocation and legal ownership remain separate from this test. [Mollie testing](https://docs.mollie.com/reference/testing)
+
+### Testing donations
 
 `preview` prints the example donation request offline. With a Mollie test key, `checkout` creates one single-use €5.00 test payment link on that key’s profile. The website’s `/donate` page opens the same hosted checkout. If Mollie rejects the link because the profile has no enabled methods, the website requests the €5.00 donation through the Payments API, which can offer default methods in test mode. Mollie’s test dashboard shows the resulting payment status. [Payment Links API](https://docs.mollie.com/reference/create-payment-link) · [Payments API](https://docs.mollie.com/reference/create-payment) · [Available test methods](https://docs.mollie.com/reference/list-methods)
 

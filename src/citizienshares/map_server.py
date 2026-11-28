@@ -20,6 +20,7 @@ from citizienshares.accounts import account_database, account_database_path, han
 from citizienshares.charity_web import handle_charity
 from citizienshares.donations import handle_test_checkout
 from citizienshares.guide import handle_guide
+from citizienshares.mollie_share_page import share_checkout_page
 from citizienshares.offer_demo import handle_offer_demo
 from citizienshares.offer_repository import OfferRepository
 from citizienshares.organizer import handle_organizer
@@ -172,6 +173,8 @@ def create_app(
             if offer is not None:
                 return json_response(offer)
         if match := OFFER_PAGE.fullmatch(path):
+            if request.args.get("mollie_test") == "1" or "mollie_share" in request.args:
+                return share_checkout_page(request, repository, match[1])
             version = request.args.get("version")
             if repository.offer(match[1]) is not None or (
                 version
