@@ -17,6 +17,8 @@ from werkzeug.wrappers import Request, Response
 
 from citizienshares.accounts import account_database_path, handle_accounts
 from citizienshares.offer_repository import OfferRepository
+from citizienshares.organizer import handle_organizer
+from citizienshares.responses import json_response
 
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
@@ -27,16 +29,19 @@ OFFER_API = re.compile(r"/api/v1/projects/([^/]+)/offer(?:/versions/([1-9][0-9]*
 OFFER_PAGE = re.compile(r"/projects/([^/]+)/offer")
 
 
-def json_response(data: object, status: int = 200) -> Response:
-    return Response(
-        json.dumps(data, ensure_ascii=False) + "\n", status, mimetype="application/json"
-    )
-
-
-def create_app() -> WSGIApplication:
+def create_app(*, local_preview: bool = False, local_organizer: bool = False) -> WSGIApplication:
     configured_path = os.environ.get("CITIZENSHARES_DB_PATH")
+    database = Path(configured_path).expanduser() if configured_path else None
+    if database is None and local_preview:
+        database = account_database_path().with_name("offers.sqlite3")
+    password = os.environ.get("CITIZENSHARES_ORGANIZER_PASSWORD")
+    organizer_enabled = bool(password or local_organizer)
+    if organizer_enabled and database is None:
+        raise ValueError(
+            "Configure persistent storage for organizer offers with CITIZENSHARES_DB_PATH."
+        )
     repository = OfferRepository(
-        Path(configured_path).expanduser() if configured_path else None,
+        database,
         MAP_ASSETS / "projects.json",
         PACKAGE / "offers",
     )
@@ -59,6 +64,16 @@ def create_app() -> WSGIApplication:
 
     public_files["/account"] = public_files["/account.html"]
     public_files["/offers/compare"] = public_files["/compare.html"]
+    directory_page = (
+        public_files["/"]
+        .read_text(encoding="utf-8")
+        .replace(
+            "<!-- organizer-link -->",
+            '<a class="compare-link" href="/admin/offers/new">Create an offer</a>'
+            if organizer_enabled
+            else "",
+        )
+    )
 
     categories = json.loads((MAP_ASSETS / "categories.json").read_text(encoding="utf-8"))
     labels = {category["id"]: category["label"] for category in categories}
@@ -78,15 +93,29 @@ def create_app() -> WSGIApplication:
 
     @Request.application
     def application(request: Request) -> Response:
+        path = request.path
+        if path.startswith("/admin/"):
+            response = handle_organizer(
+                request, repository, public_files, password=password, local=local_organizer
+            )
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            return response
         account_response = handle_accounts(request, project_ids)
         if account_response is not None:
             return account_response
         if request.method not in {"GET", "HEAD"}:
             raise MethodNotAllowed(valid_methods=["GET", "HEAD"])
 
-        path = request.path
+        if path in {"/", "/index.html"}:
+            return Response(directory_page, mimetype="text/html")
         if path in project_records:
-            return json_response(project_records[path])
+            profile = project_records[path].copy()
+            profile.pop("offer_version", None)
+            if current := repository.offer(profile["id"]):
+                profile["offer_version"] = current["version"]
+            return json_response(profile)
         if path == "/healthz":
             return Response('{"status":"ok"}\n', mimetype="application/json")
         if path == "/projects.json":
@@ -115,9 +144,10 @@ def create_app() -> WSGIApplication:
     return application
 
 
-def serve_map(port: int) -> int:
+def serve_map(port: int, *, organizer: bool = False) -> int:
     try:
-        with make_server("127.0.0.1", port, create_app(), threaded=True) as server:
+        app = create_app(local_preview=True, local_organizer=organizer)
+        with make_server("127.0.0.1", port, app, threaded=True) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:

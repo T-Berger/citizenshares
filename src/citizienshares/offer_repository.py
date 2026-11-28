@@ -36,6 +36,10 @@ INTEGER_FIELDS = (
 )
 
 
+class OfferConflictError(ValueError):
+    """The project's first immutable offer version already exists."""
+
+
 def positive_integer(value: object) -> bool:
     # The browser reads published JSON as JavaScript numbers before calculating costs.
     return type(value) is int and 0 < value < 2**53
@@ -46,33 +50,49 @@ def has_text(value: object) -> bool:
 
 
 def read_offer(source: Path, project_id: str, version: int) -> Record:
-    record = json.loads(source.read_text(encoding="utf-8"))
+    try:
+        return validate_offer(json.loads(source.read_text(encoding="utf-8")), project_id, version)
+    except ValueError as error:
+        raise ValueError(f"{source}: {error}") from error
+
+
+def validate_offer(record: object, project_id: str, version: int) -> Record:
     if not isinstance(record, dict) or record.get("project_id") != project_id:
-        raise ValueError(f"Invalid project identity in {source}")
+        raise ValueError("The offer must identify its project.")
     if record.get("version") != version or record.get("currency") != "EUR":
-        raise ValueError(f"Invalid offer version or currency in {source}")
+        raise ValueError("The offer must use its assigned version and EUR currency.")
     for field in TEXT_FIELDS:
         if not has_text(record.get(field)):
-            raise ValueError(f"Missing offer text {field} in {source}")
+            raise ValueError(f"Complete the {field.replace('_', ' ')} field.")
     for field in INTEGER_FIELDS:
         if not positive_integer(record.get(field)):
-            raise ValueError(f"Invalid offer quantity {field} in {source}")
-    if (
-        record["minimum_units"] * record["unit_price_minor"] > record["target_minor"]
-        or record["minimum_raise_minor"] > record["target_minor"]
-    ):
-        raise ValueError(f"Offer minimum exceeds target in {source}")
+            label = field.removesuffix("_minor").replace("_", " ")
+            if field.endswith("_minor"):
+                raise ValueError(
+                    f"Enter an amount from €0.01 to €90,071,992,547,409.91 for {label}."
+                )
+            raise ValueError(
+                f"Enter a positive whole number for {label} within the supported range."
+            )
+    if record["minimum_units"] * record["unit_price_minor"] > record["target_minor"]:
+        raise ValueError("The minimum investment per investor exceeds the capital target.")
+    if record["minimum_raise_minor"] > record["target_minor"]:
+        raise ValueError("The minimum raise to close exceeds the capital target.")
     milestones = record.get("milestones")
     if not isinstance(milestones, list) or not milestones or not all(map(has_text, milestones)):
-        raise ValueError(f"Missing or invalid milestones in {source}")
+        raise ValueError("Enter at least one milestone and give each milestone a description.")
     dates = []
     for field in ("published_on", "closes_on"):
         value = record.get(field)
+        label = "publication date" if field == "published_on" else "closing date"
         if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-            raise ValueError(f"Invalid {field} in {source}")
-        dates.append(date.fromisoformat(value))
+            raise ValueError(f"Enter the {label} in YYYY-MM-DD format.")
+        try:
+            dates.append(date.fromisoformat(value))
+        except ValueError as error:
+            raise ValueError(f"Enter a valid {label}.") from error
     if dates[0] > dates[1]:
-        raise ValueError(f"Closing date precedes publication in {source}")
+        raise ValueError("The closing date must be on or after the publication date.")
     return record
 
 
@@ -109,6 +129,11 @@ class OfferRepository:
                 )
             """)
             db.execute("""
+                CREATE TABLE IF NOT EXISTS organizer_offers (
+                    project_id TEXT PRIMARY KEY REFERENCES projects(project_id)
+                )
+            """)
+            db.execute("""
                 CREATE VIEW IF NOT EXISTS current_offers AS
                 SELECT v.project_id, v.version, v.record FROM offer_versions v
                 JOIN projects p USING (project_id)
@@ -118,6 +143,9 @@ class OfferRepository:
             """)
             # Unlist projects omitted by this release while retaining every published version.
             db.execute("UPDATE projects SET position = NULL")
+            organizer_projects = {
+                row[0] for row in db.execute("SELECT project_id FROM organizer_offers")
+            }
             seen: set[str] = set()
             for position, project in enumerate(projects):
                 project_id = project.get("id") if isinstance(project, dict) else None
@@ -137,8 +165,16 @@ class OfferRepository:
                        ON CONFLICT(project_id) DO UPDATE SET
                            position = excluded.position, publishes_offer = excluded.publishes_offer,
                            record = excluded.record""",
-                    (project_id, position, bool(current_version), encode_record(project)),
+                    (
+                        project_id,
+                        position,
+                        bool(current_version) or project_id in organizer_projects,
+                        encode_record(project),
+                    ),
                 )
+                if project_id in organizer_projects:
+                    # A later packaged example cannot supersede this organizer's publication.
+                    continue
                 offer_id = None
                 for version in range(1, current_version + 1):
                     source = offers / project_id / f"{version}.json"
@@ -159,6 +195,49 @@ class OfferRepository:
                         )
                     elif stored[0] != payload:
                         raise ValueError(f"Published offer {project_id} version {version} changed")
+
+    def eligible_projects(self) -> list[Record]:
+        with closing(sqlite3.connect(self.database)) as db:
+            rows = db.execute("""
+                SELECT p.record FROM projects p WHERE p.position IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM offer_versions v WHERE v.project_id = p.project_id)
+                ORDER BY p.position, p.project_id
+            """)
+            return [json.loads(row[0]) for row in rows]
+
+    def create_offer(self, project_id: str, terms: dict[str, object]) -> Record:
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("PRAGMA foreign_keys = ON")
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                """SELECT p.record, EXISTS (SELECT 1 FROM offer_versions v
+                                            WHERE v.project_id = p.project_id)
+                   FROM projects p WHERE p.project_id = ? AND p.position IS NOT NULL""",
+                (project_id,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("Choose a project from the current village directory.")
+            if row[1]:
+                raise OfferConflictError("This project already has a published offer version.")
+            fields = (*TEXT_FIELDS, *INTEGER_FIELDS, "published_on", "closes_on", "milestones")
+            record: Record = {field: terms.get(field) for field in fields}
+            record.update(
+                project_id=project_id,
+                project_name=json.loads(row[0]).get("name"),
+                offer_id=f"{project_id}-offer",
+                currency="EUR",
+                version=1,
+            )
+            validate_offer(record, project_id, 1)
+            db.execute(
+                "INSERT INTO offer_versions (project_id, version, record) VALUES (?, 1, ?)",
+                (project_id, encode_record(record)),
+            )
+            db.execute("INSERT INTO organizer_offers (project_id) VALUES (?)", (project_id,))
+            db.execute(
+                "UPDATE projects SET publishes_offer = 1 WHERE project_id = ?", (project_id,)
+            )
+        return record
 
     def projects(self) -> list[Record]:
         with closing(sqlite3.connect(self.database)) as db:

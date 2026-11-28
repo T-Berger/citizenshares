@@ -1,0 +1,26 @@
+// Editable form values for the fictional Feldheim café rehearsal.
+export const cafeExample = {
+  issuer: "Mill Lane Bakers’ Cooperative",
+  signatory: "Lena Birke, cooperative chair",
+  share_class: "Voting membership shares",
+  published_on: "2026-09-20",
+  closes_on: "2026-10-31",
+  unit_price: "15",
+  minimum_units: "5",
+  minimum_raise: "45000",
+  target: "75000",
+  revenue_model: "The cooperative would sell bread at the counter and serve coffee and lunches. In a typical month, €11,000 of bread sales and €9,000 of café sales would cover €6,000 for ingredients, €8,000 for staffing, €2,000 for energy and €2,500 for rent and other operating costs. That leaves €1,500 before tax and equipment depreciation.",
+  use_of_proceeds: "At the €75,000 target, €30,000 would buy an oven and ventilation, €18,000 would fit out the café, €7,000 would buy opening stock and small equipment, and €20,000 would cover setup costs and provide working cash.",
+  risk: "In a quiet month, €8,000 of bread sales and €6,000 of café sales bring in €14,000. With €4,500 for ingredients, €8,000 for staffing, €1,800 for energy and €2,500 for rent and other operating costs, the shop would be €2,800 short before tax and depreciation. A long winter could exhaust the working cash and members could lose their investment.",
+  fees: "The cooperative would pay €900 in administration fees from its setup and working cash budget. Members pay €15 per share with no additional subscription fee.",
+  missed_minimum: "Below €45,000, subscriptions would be returned and no shares issued. From €45,000 to below €75,000 the cooperative would start with takeaway bread and coffee, defer the seating fit-out and publish a revised budget. At €75,000 it would fund the full plan.",
+  milestones: [
+    "Confirm the oven quotation and publish the signed fit-out budget.",
+    "Record the opening date and the actual cost of the oven, ventilation and seating.",
+    "Report monthly bread and café sales, staffing and energy costs, and the number of unsold loaves.",
+  ].join("\n"),
+  voting: "Each admitted member has one vote at the general meeting, regardless of the number of membership shares held.",
+  dividends: "The members could vote to distribute part of an available surplus. The cooperative could retain all of it for repairs or winter payroll.",
+  dilution: "Issuing more membership shares could reduce a member’s portion of any surplus distributed per share. Each member would still have one vote.",
+  transfer: "A transfer would require an eligible buyer and board approval. There is no public market or guaranteed redemption date.",
+};

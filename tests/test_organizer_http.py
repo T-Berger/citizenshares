@@ -1,0 +1,177 @@
+from pathlib import Path
+from secrets import token_urlsafe
+
+import pytest
+from werkzeug.test import Client
+
+from citizienshares.map_server import create_app
+
+LOCAL_PEER = {"REMOTE_ADDR": "127.0.0.1"}
+REMOTE_PEER = {"REMOTE_ADDR": "192.0.2.15"}
+FORM = "/admin/offers/new"
+CONTEXT = "/admin/offers/context"
+PUBLISH = "/admin/offers"
+OFFER_API = "/api/v1/projects/heat-loop/offer"
+
+
+@pytest.fixture(autouse=True)
+def isolated_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CITIZENSHARES_DB_PATH", str(tmp_path / "offers.sqlite3"))
+    monkeypatch.setenv("CITIZENSHARES_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("CITIZENSHARES_ORGANIZER_PASSWORD", raising=False)
+
+
+def heating_offer() -> dict[str, str]:
+    return {
+        "project_id": "heat-loop",
+        "issuer": "Fictional Village Heat Company",
+        "signatory": "Aster Linden, fictional director",
+        "share_class": "Ordinary shares",
+        "published_on": "2026-09-01",
+        "closes_on": "2026-10-31",
+        "unit_price": "10.29",
+        "minimum_units": "3",
+        "minimum_raise": "15000.5",
+        "target": "20000.99",
+        "revenue_model": "Sell metered heat to village households.",
+        "use_of_proceeds": "Install insulated heating pipes.",
+        "fees": "The issuer pays the installation and administration costs.",
+        "missed_minimum": "The offer lapses and the subscriptions are returned.",
+        "risk": "Too few connected households could leave the company unable to pay its costs.",
+        "voting": "Each share carries one vote.",
+        "dividends": "Dividends depend on profits and a shareholder decision.",
+        "dilution": "New shares could reduce a holder's percentage of the company.",
+        "transfer": "Transfers need a buyer and issuer approval.",
+        "milestones": "Inspect the pipe route.\n\n  Record connected households.  ",
+    }
+
+
+def test_disabled_and_local_only_access() -> None:
+    public = Client(create_app())
+    for path in (FORM, CONTEXT, "/admin/admin.html", "/admin/admin.js"):
+        assert public.get(path, environ_base=LOCAL_PEER).status_code == 404
+    assert public.post(PUBLISH, environ_base=LOCAL_PEER, json=heating_offer()).status_code == 404
+    assert FORM not in public.get("/").get_data(as_text=True)
+
+    local = Client(create_app(local_organizer=True))
+    assert local.get(FORM, environ_base=LOCAL_PEER).status_code == 200
+    assert FORM in local.get("/").get_data(as_text=True)
+    assert local.get(CONTEXT, environ_base=REMOTE_PEER).status_code == 404
+    assert (
+        local.get(CONTEXT, base_url="http://village.example", environ_base=LOCAL_PEER).status_code
+        == 404
+    )
+    assert local.get(PUBLISH, environ_base=LOCAL_PEER).status_code == 405
+
+
+def test_https_organizer_authentication_and_csrf(monkeypatch: pytest.MonkeyPatch) -> None:
+    password = token_urlsafe()
+    monkeypatch.setenv("CITIZENSHARES_ORGANIZER_PASSWORD", password)
+    client = Client(create_app())
+    https = "https://village.example"
+    auth = ("organizer", password)
+    challenge = client.get(CONTEXT, base_url=https, environ_base=REMOTE_PEER)
+    assert challenge.status_code == 401
+    assert challenge.headers["WWW-Authenticate"].startswith("Basic ")
+    assert (
+        client.get(
+            CONTEXT, base_url=https, environ_base=REMOTE_PEER, auth=("organizer", password + "x")
+        ).status_code
+        == 401
+    )
+    assert (
+        client.get(
+            CONTEXT, base_url="http://village.example", environ_base=REMOTE_PEER, auth=auth
+        ).status_code
+        == 403
+    )
+
+    context = client.get(CONTEXT, base_url=https, environ_base=REMOTE_PEER, auth=auth)
+    assert context.status_code == 200
+    assert context.cache_control.no_store
+    cookie = context.headers["Set-Cookie"]
+    assert "Secure" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
+    token = context.get_json()["csrf_token"]
+    for headers in (
+        {"Origin": https},
+        {"X-CSRF-Token": token},
+        {"Origin": "https://other.example", "X-CSRF-Token": token},
+        {"Origin": https, "X-CSRF-Token": token_urlsafe(32)},
+    ):
+        rejected = client.post(
+            PUBLISH,
+            base_url=https,
+            environ_base=REMOTE_PEER,
+            auth=auth,
+            headers=headers,
+            json=heating_offer(),
+        )
+        assert rejected.status_code == 403
+    assert client.get(OFFER_API).status_code == 404
+    accepted = client.post(
+        PUBLISH,
+        base_url=https,
+        environ_base=REMOTE_PEER,
+        auth=auth,
+        headers={"Origin": https, "X-CSRF-Token": token},
+        json=heating_offer(),
+    )
+    assert accepted.status_code == 201
+
+
+def test_publish_persists_across_public_views_and_rejects_replacement() -> None:
+    organizer = Client(create_app(local_organizer=True))
+    context = organizer.get(CONTEXT, environ_base=LOCAL_PEER).get_json()
+    assert {"id": "heat-loop", "name": "Village heat loop"} in context["projects"]
+    assert "mill-roof" not in {p["id"] for p in context["projects"]}
+    headers = {"Origin": "http://localhost", "X-CSRF-Token": context["csrf_token"]}
+    terms = heating_offer()
+
+    for patch in ({"unit_price": "10.291"}, {"target": "1"}, {"project_id": "missing"}):
+        invalid = organizer.post(
+            PUBLISH, environ_base=LOCAL_PEER, headers=headers, json={**terms, **patch}
+        )
+        assert invalid.status_code == 400
+        assert invalid.get_json()["error"]
+    oversized = organizer.post(
+        PUBLISH, environ_base=LOCAL_PEER, headers=headers, json={**terms, "risk": "x" * 131072}
+    )
+    assert oversized.status_code == 413
+    assert organizer.get(OFFER_API).status_code == 404
+
+    result = organizer.post(PUBLISH, environ_base=LOCAL_PEER, headers=headers, json=terms)
+    assert result.status_code == 201
+    offer_url = "/projects/heat-loop/offer?version=1"
+    assert result.headers["Location"] == result.get_json()["offer_url"] == offer_url
+    compare_url = result.get_json()["compare_url"]
+    assert compare_url == "/offers/compare?project=heat-loop"
+    assert "heat-loop" not in {
+        p["id"] for p in organizer.get(CONTEXT, environ_base=LOCAL_PEER).get_json()["projects"]
+    }
+    conflict = organizer.post(
+        PUBLISH, environ_base=LOCAL_PEER, headers=headers, json={**terms, "unit_price": "999"}
+    )
+    assert conflict.status_code == 409
+    assert conflict.get_json()["error"]
+
+    for client in (organizer, Client(create_app())):
+        assert client.get(offer_url).status_code == 200
+        assert client.get(compare_url).status_code == 200
+        current = client.get(OFFER_API).get_json()
+        assert client.get(f"{OFFER_API}/versions/1").get_json() == current
+        assert current["unit_price_minor"] == 1029
+        assert current["minimum_raise_minor"] == 1_500_050
+        assert current["target_minor"] == 2_000_099
+        assert current["minimum_units"] == 3
+        assert current["milestones"] == ["Inspect the pipe route.", "Record connected households."]
+        assert [
+            o for o in client.get("/api/v1/offers").get_json() if o["project_id"] == "heat-loop"
+        ] == [current]
+        project = next(p for p in client.get("/projects.json").get_json() if p["id"] == "heat-loop")
+        assert (
+            project["offer_version"]
+            == client.get("/api/v1/projects/heat-loop").get_json()["offer_version"]
+            == 1
+        )
+        for path in ("/projects.json", "/api/v1/offers", OFFER_API, f"{OFFER_API}/versions/1"):
+            assert client.post(path, json=terms).status_code == 405

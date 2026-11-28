@@ -48,11 +48,14 @@ def main() -> int:
         "serve", aliases=["map"], help="Serve the local village map and offer pages"
     )
     serve.add_argument("--port", type=int, default=8000, help="Local port (default 8000)")
+    serve.add_argument(
+        "--organizer", action="store_true", help="Enable offer publishing on this trusted computer"
+    )
     args = parser.parse_args()
     if args.command in {"serve", "map"}:
         if not 0 <= args.port <= 65535:
             serve.error("--port must be between 0 and 65535")
-        return serve_map(args.port)
+        return serve_map(args.port, organizer=args.organizer)
     if args.command == "preview":
         print(json.dumps(example_donation(), indent=2))
         return 0

@@ -89,6 +89,9 @@ function renderOffer(offer, requestedVersion) {
   element("permalink").setAttribute("aria-label", "Permanent link to version " + offer.version);
   element("current-offer").hidden = requestedVersion === null;
   element("closing-date").textContent = formatDate(offer.closes_on);
+  if (offer.closes_on < new Date().toISOString().slice(0, 10)) {
+    element("offer-kind").textContent = "Fictional share offer · Historical example";
+  }
   element("price").textContent = formatEuros(price);
   element("minimum").textContent = formatMinimum(offer);
   element("threshold").textContent = formatEuros(offer.minimum_raise_minor);

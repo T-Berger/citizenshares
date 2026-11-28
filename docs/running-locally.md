@@ -43,7 +43,7 @@ curl --fail http://127.0.0.1:8000/api/v1/projects/mill-roof/offer/versions/1
 | `/projects/<id>`, `/api/v1/projects/<id>` | The project page and its public profile, including geography, risks and milestones |
 | `/account`, `/api/v1/account` | The resident account page and current session state |
 | `/projects.json`, `/categories.json` | Project IDs, GeoJSON geometries, descriptions and the ordered category list |
-| `/offers/compare` | Compare the current published offers and open the version shown for either project |
+| `/offers/compare` | Compare up to three current offers and open the version shown for each project |
 | `/api/v1/offers` | An array of the current published offer records in directory catalog order |
 | `/projects/mill-roof/offer` | The offer page and calculator. Add `?version=1` to read a specific version. |
 | `/api/v1/projects/mill-roof/offer` | The currently published record for this project |
@@ -59,7 +59,23 @@ Unknown projects and unpublished versions return HTTP 404 from the offer API. Th
 - **The browser** loads the map and directory from the same project catalog. Selecting a project with terms opens an HTML page that requests the current or bookmarked version from the API. Only the street tiles need an external service after installation. The directory, map shapes, offer and calculator work locally. [Map code](../src/citizienshares/village_map/map.js) · [Offer code](../src/citizienshares/village_map/offer.js)
 - **Payments** have their own entry point. The offer and calculator are read-only. The optional `citizenshares preview` command prints a sample donation request offline. Only `citizenshares checkout` contacts Mollie and requires a test key. [Test checkout setup](../README.md#try-the-donation-sandbox)
 
-## Add an offer
+## Publish an offer
+
+Start the local server in organizer mode on your trusted computer.
+
+```sh
+uv run --locked citizenshares serve --organizer
+```
+
+1. Choose **Create an offer** in the directory. Select a mapped project that has never had a published offer. Enter the issuer, share class, price in euros, minimum number of shares and funding terms.
+2. For the village café and bakery rehearsal, choose **Fill café example**. The form fills empty fields with fictional terms. Review the budget, monthly sales and expenses, shareholder rights and closing policy.
+3. Choose **Publish offer**. Follow **Read the published offer** to its permanent version 1 link, or **Compare offers** to compare the café with the grocery and solar companies. Publishing also adds the link to the project's map pin, directory entry and profile. The public pages remain read-only.
+
+The local server stores publications in `~/.local/share/citizenshares/offers.sqlite3` by default. Both browsing and organizer mode use the same file. `CITIZENSHARES_DATA_DIR` sets the local data directory and `CITIZENSHARES_DB_PATH` sets the offer database path directly. Duplicate submissions leave the original terms intact. [Local organizer form](http://127.0.0.1:8000/admin/offers/new)
+
+Hosted organizer access is opt-in. Set `CITIZENSHARES_DB_PATH` to a file on a persistent volume and set `CITIZENSHARES_ORGANIZER_PASSWORD` as a deployment secret. Over HTTPS, open `/admin/offers/new` and sign in at the browser prompt with username `organizer` and that password. If TLS terminates at a reverse proxy, configure the WSGI server to recognize HTTPS from that trusted proxy. Resident accounts continue to use their existing sign-in for private bookmarks.
+
+## Package an example for a fresh installation
 
 1. Add the project name, village, category, description and geometry to the catalog. The village supplies the search suggestion. Add its profile under the same project ID. [Project catalog](../src/citizienshares/village_map/projects.json) · [Project profiles](../src/citizienshares/project_profiles.json)
 2. Add `src/citizienshares/offers/<project-id>/1.json` using the grocery record as the example. Set the project ID, offer ID, version, fictional issuer and terms. Give the business a specific source of revenue, a downside and a milestone that neighbors could check. [Grocery offer record](../src/citizienshares/offers/village-grocery/1.json)

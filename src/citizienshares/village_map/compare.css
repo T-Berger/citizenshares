@@ -54,6 +54,7 @@
 .comparison td + td, .comparison thead th + th + th { border-left: 1px solid var(--border); }
 .comparison ul { margin: 0; padding-left: 1.15em; }
 .comparison li + li { margin-top: 0.45em; }
+.mobile-project-name { display: none; }
 
 @media (max-width: 650px) {
   .comparison, .comparison thead, .comparison tbody { display: block; }
@@ -73,4 +74,36 @@
     color: var(--pine);
   }
   .comparison td { padding-top: 0.2rem; }
+}
+
+@media (max-width: 760px) {
+  .three-offers, .three-offers thead, .three-offers tbody, .three-offers tr { display: block; }
+  .three-offers thead { position: static; }
+  .three-offers thead th:first-child { display: none; }
+  .three-offers thead th[scope="col"]:not(:first-child) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-left: 0;
+    border-bottom-width: 1px;
+  }
+  .three-offers thead a { flex-shrink: 0; }
+  .three-offers tbody th {
+    display: block;
+    background: #e7efe5;
+    color: var(--pine);
+    padding: 0.65rem;
+  }
+  .three-offers td {
+    display: block;
+    padding: 0.6rem 0.65rem;
+  }
+  .three-offers td + td { border-left: 0; }
+  .three-offers .mobile-project-name {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
 }

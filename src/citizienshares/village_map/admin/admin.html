@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish a share offer · CitizenShares</title>
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/offer.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" type="module"></script>
+</head>
+<body>
+  <a href="#title" class="skip-link">Skip to offer form</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="site-name">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path d="M2 30 16 16l14 14v6c-7 0-12 5-12 12v2H2Zm32 0 14-14 14 14v20H46v-2c0-7-5-12-12-12Z" fill="currentColor"/>
+        </svg>
+        CitizenShares
+      </div>
+      <span class="region">Organizer workspace</span>
+    </div>
+  </header>
+  <main class="offer-page admin-page">
+    <nav class="offer-navigation" aria-label="Village projects">
+      <a href="/" class="back-link"><span aria-hidden="true">←</span> Village map</a>
+      <a href="/offers/compare" class="back-link">Compare offers</a>
+    </nav>
+    <header class="offer-heading">
+      <h1 id="title" tabindex="-1">Publish a share offer</h1>
+      <p>Use fictional project and signatory details. Publishing makes the terms visible in the village directory and offer comparison.</p>
+    </header>
+    <p id="context-status" role="status"></p>
+    <button type="button" id="retry" class="secondary" hidden>Reload projects</button>
+    <noscript><p>Enable JavaScript to complete the organizer form.</p></noscript>
+
+    <form id="offer-form" method="post" action="/admin/offers" hidden>
+      <section class="offer-card" aria-labelledby="project-title">
+        <h2 id="project-title">Village project</h2>
+        <label for="project">Project</label>
+        <select name="project_id" id="project" required>
+          <option value="" disabled selected>Choose a project</option>
+        </select>
+        <button type="button" id="fill-example" class="secondary" hidden>Fill café example</button>
+        <p id="example-status" role="status"></p>
+      </section>
+
+      <fieldset id="terms" disabled>
+        <legend class="visually-hidden">Offer details</legend>
+        <section class="offer-card" aria-labelledby="issuer-title">
+          <h2 id="issuer-title">Issuer and offer dates</h2>
+          <div class="fields">
+            <label>Issuer’s legal name<input name="issuer" required></label>
+            <label>Fictional signatory and role<input name="signatory" required></label>
+            <label class="full">Share class<input name="share_class" required></label>
+            <label>Publication date<input type="date" name="published_on" required></label>
+            <label>Closing date<input type="date" name="closes_on" required></label>
+          </div>
+        </section>
+        <section class="offer-card" aria-labelledby="capital-title">
+          <h2 id="capital-title">Capital and share price</h2>
+          <div class="fields">
+            <label>Price per share (€)<input type="number" name="unit_price" inputmode="decimal" min="0.01" step="0.01" required></label>
+            <label>Minimum shares per investor<input type="number" name="minimum_units" inputmode="numeric" min="1" step="1" required></label>
+            <label>Minimum raise to close (€)<input type="number" name="minimum_raise" inputmode="decimal" min="0.01" step="0.01" required></label>
+            <label>Capital target (€)<input type="number" name="target" inputmode="decimal" min="0.01" step="0.01" required></label>
+          </div>
+        </section>
+        <section class="offer-card" aria-labelledby="business-title">
+          <h2 id="business-title">Business and project plan</h2>
+          <div class="fields">
+            <label>How the project earns money<textarea name="revenue_model" rows="4" required></textarea></label>
+            <label>What the money buys<textarea name="use_of_proceeds" rows="4" required></textarea></label>
+            <label>Risks and possible losses<textarea name="risk" rows="4" required></textarea></label>
+            <label>Fees and who pays them<textarea name="fees" rows="4" required></textarea></label>
+            <label class="full">If the minimum raise is missed<textarea name="missed_minimum" rows="3" required></textarea></label>
+            <label class="full">Milestones <span class="field-hint">Enter one milestone per line.</span><textarea name="milestones" rows="4" required></textarea></label>
+          </div>
+        </section>
+        <section class="offer-card" aria-labelledby="rights-title">
+          <h2 id="rights-title">Shareholder rights</h2>
+          <div class="fields">
+            <label>Voting rights<textarea name="voting" rows="3" required></textarea></label>
+            <label>Dividends<textarea name="dividends" rows="3" required></textarea></label>
+            <label>Dilution<textarea name="dilution" rows="3" required></textarea></label>
+            <label>Transfer restrictions<textarea name="transfer" rows="3" required></textarea></label>
+          </div>
+        </section>
+        <p id="submit-error" role="alert" tabindex="-1"></p>
+        <button type="submit" id="publish" class="primary">Publish offer</button>
+      </fieldset>
+    </form>
+
+    <section id="result" class="offer-card" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">Offer published</h2>
+      <nav class="offer-navigation" aria-label="Published offer">
+        <a id="published-offer">Read the published offer</a>
+        <a id="published-comparison">Compare offers</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

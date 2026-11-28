@@ -19,6 +19,8 @@ uv run --locked citizenshares serve
 
 Open the URL printed in the terminal. Choose **Retail → Village grocery → Read the share offer**, or open the offer from the shop’s map pin. Choose **Compare offers** to see the shop and Mill roof solar side by side. The grocery example starts at €60 for three shares and the solar example at €100 for four. [Local app](http://127.0.0.1:8000/) · [Compare the offers](http://127.0.0.1:8000/offers/compare) · [Local setup, API and verification](docs/running-locally.md)
 
+To publish a fictional offer on your computer, start the app with `uv run --locked citizenshares serve --organizer` and choose **Create an offer**. On a fresh installation, **Fill café example** supplies editable terms for the village café and bakery. Review them, publish and choose **Compare offers** to see all three businesses together. [Organizer form](http://127.0.0.1:8000/admin/offers/new) · [Organizer setup and storage](docs/running-locally.md#publish-an-offer)
+
 ## Deploy the app to Railway
 
 1. In Railway, choose **New Project → GitHub repo** and select the CitizenShares repository or your fork. Deploy the branch containing `railpack.json` from the repository root. Railpack installs the locked Python dependencies and starts Gunicorn on the port Railway assigns. [Deploy from GitHub](https://docs.railway.com/quick-start#deploying-your-project---from-github)

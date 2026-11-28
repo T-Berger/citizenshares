@@ -66,29 +66,38 @@ function renderComparison(offers) {
       } else {
         cell.textContent = value;
       }
+      if (offers.length === 3) {
+        const projectLabel = document.createElement("span");
+        projectLabel.className = "mobile-project-name";
+        projectLabel.setAttribute("aria-hidden", "true");
+        projectLabel.textContent = offer.project_name;
+        cell.prepend(projectLabel);
+      }
     }
   }
   table.style.setProperty("--offer-count", offers.length);
+  table.classList.toggle("three-offers", offers.length === 3);
   table.hidden = false;
 }
 
 function setUpPickers(offers) {
-  const requested = new URLSearchParams(location.search).get("project");
-  const firstProject = Math.max(0, offers.findIndex(offer => offer.project_id === requested));
-  const secondProject = firstProject === 0 ? 1 : 0;
-  const initial = [firstProject, secondProject];
+  const byId = new Map(offers.map(offer => [offer.project_id, offer]));
   for (const [index, select] of selectors.entries()) {
+    if (select.id === "third-project") select.add(new Option("No third project", ""));
     for (const offer of offers) {
       select.add(new Option(offer.project_name, offer.project_id));
     }
-    select.selectedIndex = initial[index];
+    select.value = offers[index].project_id;
     select.addEventListener("change", update);
   }
   function update() {
-    const [first, second] = selectors;
-    for (const option of first.options) option.disabled = option.value === second.value;
-    for (const option of second.options) option.disabled = option.value === first.value;
-    renderComparison(selectors.map(select => offers[select.selectedIndex]));
+    const selected = selectors.map(select => select.value).filter(Boolean);
+    for (const select of selectors) {
+      for (const option of select.options) {
+        option.disabled = option.value !== select.value && selected.includes(option.value);
+      }
+    }
+    renderComparison(selected.map(id => byId.get(id)));
   }
   document.getElementById("pickers").hidden = false;
   update();
@@ -103,14 +112,17 @@ async function loadOffers() {
     if (!Array.isArray(offers) || offers.some(offer => offer.currency !== "EUR")) {
       throw new Error("Unexpected offer collection");
     }
+    const requestedId = new URLSearchParams(location.search).get("project");
+    const requested = offers.find(offer => offer.project_id === requestedId);
+    const ordered = requested ? [requested, ...offers.filter(offer => offer !== requested)] : offers;
     status.textContent = "";
     if (!offers.length) {
       status.textContent = "There are no published share offers to compare.";
-    } else if (offers.length > 2) {
-      setUpPickers(offers);
+    } else if (offers.length > selectors.length) {
+      setUpPickers(ordered);
     } else {
       if (offers.length === 1) status.textContent = "One share offer is available.";
-      renderComparison(offers);
+      renderComparison(ordered);
     }
   } catch {
     table.hidden = true;
