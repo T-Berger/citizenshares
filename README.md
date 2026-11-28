@@ -57,11 +57,15 @@ The delivery backlog breaks this plan into small tasks and acceptance scenarios,
 
 ## Explore the village map
 
-The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village to filter both the map and the list. **Clear search** removes the village filter and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
+**Live map:** [Open the deployed CitizenShares site](https://citizenshares-production.up.railway.app/).
+
+The **Village Infrastructure Projects** directory includes proposals from residents and 16 illustrative projects around Feldheim, Germany. Choose one of the seven categories and search by village or project name to filter both the map and list. **Clear search** removes the search and keeps your category. Select a site, route or service area to read its project profile. [Open the local village map](http://127.0.0.1:8000/) · [Project categories and use cases](docs/specs/10-project-use-cases.md)
 
 Use `uv run --locked citizenshares serve --port 8001` if port 8000 is busy. The existing `citizenshares map` command also starts the app. Press Ctrl+C in the terminal to stop it.
 
 The map uses **Leaflet** and **OpenStreetMap**. The repository bundles the mapping library and example projects. The street basemap loads online without an API key and credits OpenStreetMap contributors. [Leaflet](https://leafletjs.com/) · [OpenStreetMap data license](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+
+Map pins open an interactive popup with illustrative routes for community shares and separate charitable giving. No payment is taken from the map.
 
 ## Explore a proposal and save it
 
